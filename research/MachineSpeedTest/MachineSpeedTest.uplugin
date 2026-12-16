@@ -1,0 +1,21 @@
+{
+  "FileVersion": 3,
+  "Version": 0,
+  "VersionName": "0.0.1",
+  "SemVersion": "0.0.1",
+  "FriendlyName": "Machine Speed Test",
+  "Description": "Throwaway test: spawns sped-up smelters and miners on a dedicated server and logs what they produce. Not for normal play.",
+  "CreatedBy": "josh-tf",
+  "Category": "Production",
+  "CanContainContent": false,
+  "EnabledByDefault": true,
+  "IsBetaVersion": true,
+  "GameVersion": ">=520140",
+  "AcceptsAnyRemoteVersion": true,
+  "Modules": [
+    { "Name": "MachineSpeedTest", "Type": "Runtime", "LoadingPhase": "PostDefault" }
+  ],
+  "Plugins": [
+    { "Name": "SML", "Enabled": true, "SemVersion": "^3.12.1" }
+  ]
+}

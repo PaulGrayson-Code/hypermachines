@@ -1,0 +1,145 @@
+#pragma once
+#include "CoreMinimal.h"
+#include "FGRecipe.h"
+#include "FGRemoteCallObject.h"
+#include "FGSaveInterface.h"
+#include "FGSchematic.h"
+#include "Module/GameInstanceModule.h"
+#include "Module/GameWorldModule.h"
+#include "Resources/FGBuildingDescriptor.h"
+#include "Subsystem/ModSubsystem.h"
+#include "UI/FGInteractWidget.h"
+#include "Unlocks/FGUnlockRecipe.h"
+#include "Hypermachines.generated.h"
+
+DECLARE_LOG_CATEGORY_EXTERN(LogHypermachines, Log, All);
+
+/** Build menu entry; one Blueprint child per building (scripts/make-assets.py). Filled in at startup. */
+UCLASS(Blueprintable)
+class HYPERMACHINES_API UHypermachinesDescriptor : public UFGBuildingDescriptor
+{
+    GENERATED_BODY()
+  public:
+    /** Named ours, placed just after the vanilla building it is built on, with its icons. */
+    void Setup(UClass *Buildable, UClass *VanillaDescriptor, const FText &Name, const FText &Description, float Order);
+};
+
+UCLASS(Blueprintable)
+class HYPERMACHINES_API UHypermachinesRecipe : public UFGRecipe
+{
+    GENERATED_BODY()
+  public:
+    UHypermachinesRecipe();
+    void Setup(TSubclassOf<UFGItemDescriptor> Descriptor, const TArray<FItemAmount> &Cost)
+    {
+        mProduct = {FItemAmount(Descriptor, 1)};
+        mIngredients = Cost;
+    }
+};
+
+UCLASS()
+class HYPERMACHINES_API UHypermachinesUnlock : public UFGUnlockRecipe
+{
+    GENERATED_BODY()
+  public:
+    void Add(TSubclassOf<UFGRecipe> Recipe) { mRecipes.AddUnique(Recipe); }
+};
+
+/** Hidden schematic the subsystem grants on every save, so the machines are in the build menu from the start (test build). */
+UCLASS()
+class HYPERMACHINES_API UHypermachinesSchematic : public UFGSchematic
+{
+    GENERATED_BODY()
+  public:
+    UHypermachinesSchematic();
+};
+
+/** A Flux machine's typed rate. */
+USTRUCT()
+struct FHypermachinesRate
+{
+    GENERATED_BODY()
+    UPROPERTY(SaveGame)
+    TObjectPtr<class AFGBuildableFactory> Machine;
+    UPROPERTY(SaveGame)
+    float PerMinute = 0.f;
+};
+
+/** Keeps the Flux rates (saved, and sent to clients for the window) and sets every Hypermachine's rate on the game thread. */
+UCLASS()
+class HYPERMACHINES_API AHypermachinesSubsystem : public AModSubsystem, public IFGSaveInterface
+{
+    GENERATED_BODY()
+  public:
+    AHypermachinesSubsystem();
+    virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty> &OutLifetimeProps) const override;
+    virtual void BeginPlay() override;
+    virtual void Tick(float DeltaSeconds) override;
+    virtual bool ShouldSave_Implementation() const override { return true; }
+
+    /** A Flux machine's rate, or the default until one is typed in. */
+    float FluxRate(const class AFGBuildableFactory *Machine) const;
+    /** Server. */
+    void SetFluxRate(class AFGBuildableFactory *Machine, float PerMinute);
+
+  private:
+    void Unlock();
+    FTimerHandle Retry;
+    UPROPERTY(SaveGame, Replicated)
+    TArray<FHypermachinesRate> Rates;
+};
+
+UCLASS()
+class HYPERMACHINES_API UHypermachinesGameInstanceModule : public UGameInstanceModule
+{
+    GENERATED_BODY()
+  public:
+    UHypermachinesGameInstanceModule();
+    virtual void DispatchLifecycleEvent(ELifecyclePhase Phase) override;
+};
+
+UCLASS()
+class HYPERMACHINES_API UHypermachinesWorldModule : public UGameWorldModule
+{
+    GENERATED_BODY()
+  public:
+    UHypermachinesWorldModule();
+};
+
+/** Carries a typed rate to the server. */
+UCLASS(NotBlueprintable)
+class HYPERMACHINES_API UHypermachinesRemoteCallObject : public UFGRemoteCallObject
+{
+    GENERATED_BODY()
+  public:
+    virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty> &OutLifetimeProps) const override;
+    UFUNCTION(Server, Reliable)
+    void Server_SetRate(class AFGBuildableFactory *Machine, float PerMinute);
+
+  private:
+    UPROPERTY(Replicated)
+    bool mForceNetField_UHypermachinesRemoteCallObject = false;
+};
+
+/** A Flux machine's rate box, styled as Hyperbelt's Flux window, with a button through to the machine's own window. */
+UCLASS()
+class HYPERMACHINES_API UHypermachinesRateWidget : public UFGInteractWidget
+{
+    GENERATED_BODY()
+  public:
+    UHypermachinesRateWidget(const FObjectInitializer &ObjectInitializer);
+    virtual TSharedRef<SWidget> RebuildWidget() override;
+    virtual void NativeConstruct() override;
+    virtual FReply NativeOnPreviewKeyDown(const FGeometry &Geometry, const FKeyEvent &Key) override;
+    virtual FReply NativeOnKeyDown(const FGeometry &Geometry, const FKeyEvent &Key) override;
+    virtual void OnEscapePressed_Implementation() override { Close(); }
+    virtual void ReleaseSlateResources(bool ReleaseChildren) override;
+
+  private:
+    FReply Apply();
+    FReply Close();
+    FReply MachineMenu();
+    TSharedPtr<class SBox> ContentRoot;
+    TSharedPtr<class SEditableTextBox> Field;
+    bool bClosing = false;
+};

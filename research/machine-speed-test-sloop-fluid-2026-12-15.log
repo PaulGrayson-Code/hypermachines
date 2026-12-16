@@ -1,0 +1,233 @@
+LogMachineSpeedTest: Display: Found the game world
+LogMachineSpeedTest: Display: Found the game world
+LogMachineSpeedTest: Display: Recipe Recipe_IngotIron_C in Build_SmelterMk1_C, 2.0 s, ingredient Desc_OreIron_C
+LogMachineSpeedTest: Display: Build_SmelterMk1_C_2147465184: min producing 2.00 s, min stopped 5.00 s -> 0
+LogMachineSpeedTest: Display: Smelter x4000 batch: input slot 5000, output slot 5000
+LogMachineSpeedTest: Display: Build_SmelterMk1_C_2147465180: min producing 2.00 s, min stopped 5.00 s -> 0
+LogMachineSpeedTest: Display: Smelter x13333 batch: input slot 5000, output slot 5000
+LogMachineSpeedTest: Display: Build_SmelterMk1_C_2147465179: min producing 2.00 s, min stopped 5.00 s -> 0
+LogMachineSpeedTest: Display: Smelter x40000 batch: input slot 5000, output slot 5000
+LogMachineSpeedTest: Display: Smelter x1: speed now 1.0, cycle 2.0000 s
+LogMachineSpeedTest: Display: Smelter x10: speed now 10.0, cycle 0.2000 s
+LogMachineSpeedTest: Display: Smelter x30: speed now 30.0, cycle 0.0667 s
+LogMachineSpeedTest: Display: Smelter x60: speed now 60.0, cycle 0.0333 s
+LogMachineSpeedTest: Display: Smelter x100: speed now 100.0, cycle 0.0200 s
+LogMachineSpeedTest: Display: Smelter x300: speed now 300.0, cycle 0.0067 s
+LogMachineSpeedTest: Display: Smelter x1000: speed now 1000.0, cycle 0.0020 s
+LogMachineSpeedTest: Display: Smelter x300 sliced: speed now 300.0, cycle 0.0067 s
+LogMachineSpeedTest: Display: Smelter x1000 sliced: speed now 1000.0, cycle 0.0020 s
+LogMachineSpeedTest: Display: Smelter x4000 sliced: speed now 4000.0, cycle 0.0005 s
+LogMachineSpeedTest: Display: Smelter x13333 sliced: speed now 13333.0, cycle 0.0002 s
+LogMachineSpeedTest: Display: Miner class Build_MinerMk3_C, 127 free iron nodes
+LogMachineSpeedTest: Display: Miner 0.002s x1 (RP_Normal node): cycle now 0.0020 s, 1 per cycle, output slots 1
+LogMachineSpeedTest: Display: Miner 0.050s x50 (RP_Normal node): cycle now 0.0500 s, 50 per cycle, output slots 1
+LogMachineSpeedTest: Display: Miner 0.500s x100 (RP_Normal node): cycle now 0.5000 s, 100 per cycle, output slots 1
+LogMachineSpeedTest: Display: Recipe_IngotIron is /Game/FactoryGame/Recipes/Smelter/Recipe_IngotIron.Recipe_IngotIron_C
+LogMachineSpeedTest: Display: Recipe_IronRod is /Game/FactoryGame/Recipes/Constructor/Recipe_IronRod.Recipe_IronRod_C
+LogMachineSpeedTest: Display: Chains: rod recipe Recipe_IronRod_C in Build_ConstructorMk1_C
+LogMachineSpeedTest: Display: Build_SmelterMk1_C_2147465158: min producing 2.00 s, min stopped 5.00 s -> 0
+LogMachineSpeedTest: Display: Build_ConstructorMk1_C_2147465157: min producing 0.00 s, min stopped 0.00 s -> 0
+LogMachineSpeedTest: Display: Mk.6 100k>100k>100k: node BP_ResourceNode_C RP_Normal, miner really 100000/min
+LogMachineSpeedTest: Display: Mk.6 100k>100k>100k: belt class Build_HyperbeltMk6_C, belts Build_HyperbeltMk6_C_2147465155 (44 m) and Build_HyperbeltMk6_C_2147465143 (30 m)
+LogMachineSpeedTest: Display: Build_SmelterMk1_C_2147465140: min producing 2.00 s, min stopped 5.00 s -> 0
+LogMachineSpeedTest: Display: Build_ConstructorMk1_C_2147465139: min producing 0.00 s, min stopped 0.00 s -> 0
+LogMachineSpeedTest: Display: Mk.6 200k>400k>400k: node BP_ResourceNode_C RP_Normal, miner really 200000/min
+LogMachineSpeedTest: Display: Mk.6 200k>400k>400k: belt class Build_HyperbeltMk6_C, belts Build_HyperbeltMk6_C_2147465138 (44 m) and Build_HyperbeltMk6_C_2147465137 (30 m)
+LogMachineSpeedTest: Display: Build_SmelterMk1_C_2147465134: min producing 2.00 s, min stopped 5.00 s -> 0
+LogMachineSpeedTest: Display: Build_ConstructorMk1_C_2147465133: min producing 0.00 s, min stopped 0.00 s -> 0
+LogMachineSpeedTest: Display: Mk.6 100k>60k>60k: node BP_ResourceNode_C RP_Normal, miner really 100000/min
+LogMachineSpeedTest: Display: Mk.6 100k>60k>60k: belt class Build_HyperbeltMk6_C, belts Build_HyperbeltMk6_C_2147465132 (44 m) and Build_HyperbeltMk6_C_2147465131 (30 m)
+LogMachineSpeedTest: Display: Build_SmelterMk1_C_2147465128: min producing 2.00 s, min stopped 5.00 s -> 0
+LogMachineSpeedTest: Display: Build_ConstructorMk1_C_2147465127: min producing 0.00 s, min stopped 0.00 s -> 0
+LogMachineSpeedTest: Display: Mk.6 100k>400k>60k: node BP_ResourceNode_C RP_Normal, miner really 100000/min
+LogMachineSpeedTest: Display: Mk.6 100k>400k>60k: belt class Build_HyperbeltMk6_C, belts Build_HyperbeltMk6_C_2147465126 (44 m) and Build_HyperbeltMk6_C_2147465125 (30 m)
+LogMachineSpeedTest: Display: Build_SmelterMk1_C_2147465122: min producing 2.00 s, min stopped 5.00 s -> 0
+LogMachineSpeedTest: Display: Build_ConstructorMk1_C_2147465121: min producing 0.00 s, min stopped 0.00 s -> 0
+LogMachineSpeedTest: Display: Mk.6 300k>130k>130k: node BP_ResourceNode_C RP_Normal, miner really 300000/min
+LogMachineSpeedTest: Display: Mk.6 300k>130k>130k: belt class Build_HyperbeltMk6_C, belts Build_HyperbeltMk6_C_2147465120 (44 m) and Build_HyperbeltMk6_C_2147465119 (30 m)
+LogMachineSpeedTest: Display: Build_SmelterMk1_C_2147465116: min producing 2.00 s, min stopped 5.00 s -> 0
+LogMachineSpeedTest: Display: Build_ConstructorMk1_C_2147465115: min producing 0.00 s, min stopped 0.00 s -> 0
+LogMachineSpeedTest: Display: Mk.6 100k>130k>60k: node BP_ResourceNode_C RP_Normal, miner really 100000/min
+LogMachineSpeedTest: Display: Mk.6 100k>130k>60k: belt class Build_HyperbeltMk6_C, belts Build_HyperbeltMk6_C_2147465114 (44 m) and Build_HyperbeltMk6_C_2147465113 (30 m)
+LogMachineSpeedTest: Display: Build_SmelterMk1_C_2147465110: min producing 2.00 s, min stopped 5.00 s -> 0
+LogMachineSpeedTest: Display: Build_ConstructorMk1_C_2147465109: min producing 0.00 s, min stopped 0.00 s -> 0
+LogMachineSpeedTest: Display: Mk.5 200k>100k>100k: node BP_ResourceNode_C RP_Normal, miner really 200000/min
+LogMachineSpeedTest: Display: Mk.5 200k>100k>100k: belt class Build_HyperbeltMk5_C, belts Build_HyperbeltMk5_C_2147465108 (44 m) and Build_HyperbeltMk5_C_2147465096 (30 m)
+LogMachineSpeedTest: Display: Build_SmelterMk1_C_2147465093: min producing 2.00 s, min stopped 5.00 s -> 0
+LogMachineSpeedTest: Display: Build_ConstructorMk1_C_2147465092: min producing 0.00 s, min stopped 0.00 s -> 0
+LogMachineSpeedTest: Display: Mk.4 30k>30k>30k: node BP_ResourceNode_C RP_Normal, miner really 30000/min
+LogMachineSpeedTest: Display: Mk.4 30k>30k>30k: belt class Build_HyperbeltMk4_C, belts Build_HyperbeltMk4_C_2147465091 (44 m) and Build_HyperbeltMk4_C_2147465079 (30 m)
+LogMachineSpeedTest: Display: Recipe_IngotIron is /Game/FactoryGame/Recipes/Smelter/Recipe_IngotIron.Recipe_IngotIron_C
+LogMachineSpeedTest: Display: Recipe_IngotIron: Desc_WAT1_C (shard 1), tried 1, slots hold 0 0 0 1; max boost 2.00, pending 2.00, current 1.00
+LogMachineSpeedTest: Display: IngotIron x1 sloop 2.0: boost now 1.00, slots in 0 / out 0
+LogMachineSpeedTest: Display: Recipe_IngotIron is /Game/FactoryGame/Recipes/Smelter/Recipe_IngotIron.Recipe_IngotIron_C
+LogMachineSpeedTest: Display: Build_SmelterMk1_C_2147465077: min producing 2.00 s, min stopped 5.00 s -> 0
+LogMachineSpeedTest: Display: Recipe_IngotIron: Desc_WAT1_C (shard 1), tried 1, slots hold 0 0 0 1; max boost 2.00, pending 2.00, current 1.00
+LogMachineSpeedTest: Display: IngotIron x4000 batch sloop 2.0: boost now 1.00, slots in 5000 / out 5000
+LogMachineSpeedTest: Display: Recipe_IngotIron is /Game/FactoryGame/Recipes/Smelter/Recipe_IngotIron.Recipe_IngotIron_C
+LogMachineSpeedTest: Display: Build_SmelterMk1_C_2147465076: min producing 2.00 s, min stopped 5.00 s -> 0
+LogMachineSpeedTest: Display: Recipe_IngotIron: Desc_WAT1_C (shard 1), tried 1, slots hold 0 0 0 1; max boost 2.00, pending 1.50, current 1.00
+LogMachineSpeedTest: Display: IngotIron x4000 batch sloop 1.5: boost now 1.00, slots in 5000 / out 5000
+LogMachineSpeedTest: Display: Recipe_Plastic is /Game/FactoryGame/Recipes/OilRefinery/Recipe_Plastic.Recipe_Plastic_C
+LogMachineSpeedTest: Display: Plastic x1 sloop 1.0: boost now 1.00, slots in 50000 / out 0
+LogMachineSpeedTest: Display: Recipe_Plastic is /Game/FactoryGame/Recipes/OilRefinery/Recipe_Plastic.Recipe_Plastic_C
+LogMachineSpeedTest: Display: Recipe_Plastic: Desc_WAT1_C (shard 1), tried 1, slots hold 0 0 0 1; max boost 1.50, pending 1.50, current 1.00
+LogMachineSpeedTest: Display: Plastic x1 sloop 1.5: boost now 1.00, slots in 50000 / out 0
+LogMachineSpeedTest: Display: Recipe_Plastic is /Game/FactoryGame/Recipes/OilRefinery/Recipe_Plastic.Recipe_Plastic_C
+LogMachineSpeedTest: Display: Build_OilRefinery_C_2147465070: min producing 2.00 s, min stopped 5.00 s -> 0
+LogMachineSpeedTest: Display: Plastic x3000 batch sloop 1.0: boost now 1.00, slots in 2500000 / out 5000
+LogMachineSpeedTest: Display: Recipe_Plastic is /Game/FactoryGame/Recipes/OilRefinery/Recipe_Plastic.Recipe_Plastic_C
+LogMachineSpeedTest: Display: Build_OilRefinery_C_2147465069: min producing 2.00 s, min stopped 5.00 s -> 0
+LogMachineSpeedTest: Display: Recipe_Plastic: Desc_WAT1_C (shard 1), tried 1, slots hold 0 0 0 1; max boost 1.50, pending 1.50, current 1.00
+LogMachineSpeedTest: Display: Plastic x3000 batch sloop 1.5: boost now 1.00, slots in 2500000 / out 5000
+LogMachineSpeedTest: Display: Warm-up over, measuring
+LogMachineSpeedTest: Display: --- 30 s, 29.9 frames/s, 85.5 TickProducing calls/s per smelter ---
+LogMachineSpeedTest: Display: Smelter x4000 batch                target    120000/min  got    119999/min (100.0%)  max 77 in one frame  producing
+LogMachineSpeedTest: Display: Smelter x13333 batch               target    399990/min  got    399989/min (100.0%)  max 258 in one frame  producing
+LogMachineSpeedTest: Display: Smelter x40000 batch               target   1200000/min  got   1200000/min (100.0%)  max 774 in one frame  producing
+LogMachineSpeedTest: Display: Smelter x1                         target        30/min  got        30/min ( 99.9%)  max 1 in one frame  producing
+LogMachineSpeedTest: Display: Smelter x10                        target       300/min  got       300/min ( 99.9%)  max 1 in one frame  producing
+LogMachineSpeedTest: Display: Smelter x30                        target       900/min  got       901/min (100.1%)  max 1 in one frame  producing
+LogMachineSpeedTest: Display: Smelter x60                        target      1800/min  got      1800/min (100.0%)  max 2 in one frame  producing
+LogMachineSpeedTest: Display: Smelter x100                       target      3000/min  got      3001/min (100.0%)  max 2 in one frame  producing
+LogMachineSpeedTest: Display: Smelter x300                       target      9000/min  got      3592/min ( 39.9%)  max 2 in one frame  producing
+LogMachineSpeedTest: Display: Smelter x1000                      target     30000/min  got      3592/min ( 12.0%)  max 2 in one frame  producing
+LogMachineSpeedTest: Display: Smelter x300 sliced                target      9000/min  got      9000/min (100.0%)  max 6 in one frame  producing
+LogMachineSpeedTest: Display: Smelter x1000 sliced               target     30000/min  got     30001/min (100.0%)  max 20 in one frame  producing
+LogMachineSpeedTest: Display: Smelter x4000 sliced               target    120000/min  got    119999/min (100.0%)  max 77 in one frame  producing
+LogMachineSpeedTest: Display: Smelter x13333 sliced              target    399990/min  got     52941/min ( 13.2%)  max 100 in one frame  producing
+LogMachineSpeedTest: Display: Miner 0.002s x1 (RP_Normal node)   target     30000/min  got     29999/min (100.0%)  max 19 in one frame  producing
+LogMachineSpeedTest: Display: Miner 0.050s x50 (RP_Normal node)  target     60000/min  got     59934/min ( 99.9%)  max 50 in one frame  producing
+LogMachineSpeedTest: Display: Miner 0.500s x100 (RP_Normal node) target     12000/min  got      7392/min ( 61.6%)  max 100 in one frame  producing
+LogMachineSpeedTest: Display: Mk.6 100k>100k>100k                target    100000/min  got     99993/min (100.0%)  max 60 in one frame  producing
+LogMachineSpeedTest: Display:     miner power 1 node BP_ResourceNode109 progress 0.651
+LogMachineSpeedTest: Display:     Build_MinerMk3_C             in    0  out    0  producing
+LogMachineSpeedTest: Display:     Build_SmelterMk1_C           in   84  out    0  producing
+LogMachineSpeedTest: Display: Mk.6 200k>400k>400k                target    120000/min  got    119991/min (100.0%)  max 77 in one frame  producing
+LogMachineSpeedTest: Display:     miner power 1 node BP_ResourceNode153 progress 0.302
+LogMachineSpeedTest: Display:     Build_MinerMk3_C             in    0  out   34  producing
+LogMachineSpeedTest: Display:     Build_SmelterMk1_C           in   67  out   10  NOT producing
+LogMachineSpeedTest: Display: Mk.6 100k>60k>60k                  target     60000/min  got     59996/min (100.0%)  max 36 in one frame  producing
+LogMachineSpeedTest: Display:     miner power 1 node BP_ResourceNode108 progress 0.651
+LogMachineSpeedTest: Display:     Build_MinerMk3_C             in    0  out   66  producing
+LogMachineSpeedTest: Display:     Build_SmelterMk1_C           in  100  out    0  producing
+LogMachineSpeedTest: Display: Mk.6 100k>400k>60k                 target     60000/min  got     60000/min (100.0%)  max 39 in one frame  producing
+LogMachineSpeedTest: Display:     miner power 1 node BP_ResourceNode168 progress 0.651
+LogMachineSpeedTest: Display:     Build_MinerMk3_C             in    0  out   67  producing
+LogMachineSpeedTest: Display:     Build_SmelterMk1_C           in  100  out 4967  NOT producing
+LogMachineSpeedTest: Display: Mk.6 300k>130k>130k                target    120000/min  got    119991/min (100.0%)  max 73 in one frame  producing
+LogMachineSpeedTest: Display:     miner power 1 node BP_ResourceNode128_5242 progress 0.958
+LogMachineSpeedTest: Display:     Build_MinerMk3_C             in    0  out   34  producing
+LogMachineSpeedTest: Display:     Build_SmelterMk1_C           in   67  out   10  producing
+LogMachineSpeedTest: Display: Mk.6 100k>130k>60k                 target     60000/min  got     60000/min (100.0%)  max 39 in one frame  producing
+LogMachineSpeedTest: Display:     miner power 1 node BP_ResourceNode167 progress 0.651
+LogMachineSpeedTest: Display:     Build_MinerMk3_C             in    0  out   67  producing
+LogMachineSpeedTest: Display:     Build_SmelterMk1_C           in  100  out 4967  producing
+LogMachineSpeedTest: Display: Mk.5 200k>100k>100k                target     90000/min  got     89994/min (100.0%)  max 56 in one frame  producing
+LogMachineSpeedTest: Display:     miner power 1 node BP_ResourceNode462_UAID_40B076DF2F7902E201_1630060169 progress 0.302
+LogMachineSpeedTest: Display:     Build_MinerMk3_C             in    0  out   50  producing
+LogMachineSpeedTest: Display:     Build_SmelterMk1_C           in   50  out    7  producing
+LogMachineSpeedTest: Display: Mk.4 30k>30k>30k                   target     30000/min  got     29999/min (100.0%)  max 18 in one frame  producing
+LogMachineSpeedTest: Display:     miner power 1 node BP_ResourceNode551 progress 0.695
+LogMachineSpeedTest: Display:     Build_MinerMk3_C             in    0  out    0  producing
+LogMachineSpeedTest: Display:     Build_SmelterMk1_C           in   32  out    0  producing
+LogMachineSpeedTest: Display: IngotIron x1 sloop 2.0             target        60/min  got        60/min ( 99.9%)  max 2 in one frame  producing
+LogMachineSpeedTest: Display:     boost 2.00
+LogMachineSpeedTest: Display:     Desc_IronIngot_C               target       60.0   /min  got       59.9 ( 99.9%)
+LogMachineSpeedTest: Display: IngotIron x4000 batch sloop 2.0    target    240000/min  got    239998/min (100.0%)  max 154 in one frame  producing
+LogMachineSpeedTest: Display:     boost 2.00
+LogMachineSpeedTest: Display:     Desc_IronIngot_C               target   240000.0   /min  got   239998.1 (100.0%)
+LogMachineSpeedTest: Display: IngotIron x4000 batch sloop 1.5    target    180000/min  got    239998/min (133.3%)  max 154 in one frame  producing
+LogMachineSpeedTest: Display:     boost 2.00
+LogMachineSpeedTest: Display:     Desc_IronIngot_C               target   180000.0   /min  got   239998.1 (133.3%)
+LogMachineSpeedTest: Display: Plastic x1 sloop 1.0               target        20/min  got     10009/min (50044.5%)  max 1002 in one frame  producing
+LogMachineSpeedTest: Display:     boost 1.00
+LogMachineSpeedTest: Display:     Desc_Plastic_C                 target       20.0   /min  got       20.0 ( 99.9%)
+LogMachineSpeedTest: Display:     Desc_HeavyOilResidue_C         target       10.0 m3/min  got       10.0 ( 99.9%)
+LogMachineSpeedTest: Display: Plastic x1 sloop 1.5               target        30/min  got     15013/min (50044.5%)  max 1503 in one frame  producing
+LogMachineSpeedTest: Display:     boost 1.50
+LogMachineSpeedTest: Display:     Desc_Plastic_C                 target       30.0   /min  got       30.0 ( 99.9%)
+LogMachineSpeedTest: Display:     Desc_HeavyOilResidue_C         target       15.0 m3/min  got       15.0 ( 99.9%)
+LogMachineSpeedTest: Display: Plastic x3000 batch sloop 1.0      target     60000/min  got  30060757/min (50101.3%)  max 20040 in one frame  producing
+LogMachineSpeedTest: Display:     boost 1.00
+LogMachineSpeedTest: Display:     Desc_Plastic_C                 target    60000.0   /min  got    60001.5 (100.0%)
+LogMachineSpeedTest: Display:     Desc_HeavyOilResidue_C         target    30000.0 m3/min  got    30000.8 (100.0%)
+LogMachineSpeedTest: Display: Plastic x3000 batch sloop 1.5      target     90000/min  got  45091136/min (50101.3%)  max 30060 in one frame  producing
+LogMachineSpeedTest: Display:     boost 1.50
+LogMachineSpeedTest: Display:     Desc_Plastic_C                 target    90000.0   /min  got    90002.3 (100.0%)
+LogMachineSpeedTest: Display:     Desc_HeavyOilResidue_C         target    45000.0 m3/min  got    45001.1 (100.0%)
+LogMachineSpeedTest: Display: --- 30 s, 29.9 frames/s, 85.6 TickProducing calls/s per smelter ---
+LogMachineSpeedTest: Display: Smelter x4000 batch                target    120000/min  got    120002/min (100.0%)  max 68 in one frame  producing
+LogMachineSpeedTest: Display: Smelter x13333 batch               target    399990/min  got    399991/min (100.0%)  max 225 in one frame  producing
+LogMachineSpeedTest: Display: Smelter x40000 batch               target   1200000/min  got   1200000/min (100.0%)  max 674 in one frame  producing
+LogMachineSpeedTest: Display: Smelter x1                         target        30/min  got        30/min ( 99.9%)  max 1 in one frame  producing
+LogMachineSpeedTest: Display: Smelter x10                        target       300/min  got       300/min ( 99.9%)  max 1 in one frame  producing
+LogMachineSpeedTest: Display: Smelter x30                        target       900/min  got       899/min ( 99.9%)  max 1 in one frame  producing
+LogMachineSpeedTest: Display: Smelter x60                        target      1800/min  got      1801/min (100.0%)  max 2 in one frame  producing
+LogMachineSpeedTest: Display: Smelter x100                       target      3000/min  got      3000/min (100.0%)  max 2 in one frame  producing
+LogMachineSpeedTest: Display: Smelter x300                       target      9000/min  got      3593/min ( 39.9%)  max 2 in one frame  producing
+LogMachineSpeedTest: Display: Smelter x1000                      target     30000/min  got      3593/min ( 12.0%)  max 2 in one frame  producing
+LogMachineSpeedTest: Display: Smelter x300 sliced                target      9000/min  got      8999/min (100.0%)  max 6 in one frame  producing
+LogMachineSpeedTest: Display: Smelter x1000 sliced               target     30000/min  got     30000/min (100.0%)  max 17 in one frame  producing
+LogMachineSpeedTest: Display: Smelter x4000 sliced               target    120000/min  got    120002/min (100.0%)  max 68 in one frame  producing
+LogMachineSpeedTest: Display: Smelter x13333 sliced              target    399990/min  got     54956/min ( 13.7%)  max 100 in one frame  NOT producing
+LogMachineSpeedTest: Display: Miner 0.002s x1 (RP_Normal node)   target     30000/min  got     30000/min (100.0%)  max 17 in one frame  producing
+LogMachineSpeedTest: Display: Miner 0.050s x50 (RP_Normal node)  target     60000/min  got     60052/min (100.1%)  max 50 in one frame  producing
+LogMachineSpeedTest: Display: Miner 0.500s x100 (RP_Normal node) target     12000/min  got      7994/min ( 66.6%)  max 100 in one frame  producing
+LogMachineSpeedTest: Display: Mk.6 100k>100k>100k                target    100000/min  got    100000/min (100.0%)  max 56 in one frame  producing
+LogMachineSpeedTest: Display:     miner power 1 node BP_ResourceNode109 progress 0.817
+LogMachineSpeedTest: Display:     Build_MinerMk3_C             in    0  out    0  producing
+LogMachineSpeedTest: Display:     Build_SmelterMk1_C           in   85  out    0  producing
+LogMachineSpeedTest: Display: Mk.6 200k>400k>400k                target    120000/min  got    120002/min (100.0%)  max 67 in one frame  NOT producing
+LogMachineSpeedTest: Display:     miner power 1 node BP_ResourceNode153 progress 0.635
+LogMachineSpeedTest: Display:     Build_MinerMk3_C             in    0  out   33  producing
+LogMachineSpeedTest: Display:     Build_SmelterMk1_C           in   67  out   10  producing
+LogMachineSpeedTest: Display: Mk.6 100k>60k>60k                  target     60000/min  got     60000/min (100.0%)  max 34 in one frame  producing
+LogMachineSpeedTest: Display:     miner power 1 node BP_ResourceNode108 progress 0.817
+LogMachineSpeedTest: Display:     Build_MinerMk3_C             in    0  out   67  producing
+LogMachineSpeedTest: Display:     Build_SmelterMk1_C           in  100  out    0  producing
+LogMachineSpeedTest: Display: Mk.6 100k>400k>60k                 target     60000/min  got     60002/min (100.0%)  max 34 in one frame  producing
+LogMachineSpeedTest: Display:     miner power 1 node BP_ResourceNode168 progress 0.817
+LogMachineSpeedTest: Display:     Build_MinerMk3_C             in    0  out   67  producing
+LogMachineSpeedTest: Display:     Build_SmelterMk1_C           in  100  out 4967  producing
+LogMachineSpeedTest: Display: Mk.6 300k>130k>130k                target    120000/min  got    120002/min (100.0%)  max 67 in one frame  producing
+LogMachineSpeedTest: Display:     miner power 1 node BP_ResourceNode128_5242 progress 0.460
+LogMachineSpeedTest: Display:     Build_MinerMk3_C             in    0  out   33  producing
+LogMachineSpeedTest: Display:     Build_SmelterMk1_C           in   67  out   10  producing
+LogMachineSpeedTest: Display: Mk.6 100k>130k>60k                 target     60000/min  got     60002/min (100.0%)  max 34 in one frame  producing
+LogMachineSpeedTest: Display:     miner power 1 node BP_ResourceNode167 progress 0.817
+LogMachineSpeedTest: Display:     Build_MinerMk3_C             in    0  out   67  producing
+LogMachineSpeedTest: Display:     Build_SmelterMk1_C           in  100  out 4967  NOT producing
+LogMachineSpeedTest: Display: Mk.5 200k>100k>100k                target     90000/min  got     90000/min (100.0%)  max 51 in one frame  producing
+LogMachineSpeedTest: Display:     miner power 1 node BP_ResourceNode462_UAID_40B076DF2F7902E201_1630060169 progress 0.635
+LogMachineSpeedTest: Display:     Build_MinerMk3_C             in    0  out   50  producing
+LogMachineSpeedTest: Display:     Build_SmelterMk1_C           in   50  out    7  producing
+LogMachineSpeedTest: Display: Mk.4 30k>30k>30k                   target     30000/min  got     30000/min (100.0%)  max 17 in one frame  producing
+LogMachineSpeedTest: Display:     miner power 1 node BP_ResourceNode551 progress 0.744
+LogMachineSpeedTest: Display:     Build_MinerMk3_C             in    0  out    0  producing
+LogMachineSpeedTest: Display:     Build_SmelterMk1_C           in   33  out    0  producing
+LogMachineSpeedTest: Display: IngotIron x1 sloop 2.0             target        60/min  got        60/min ( 99.9%)  max 2 in one frame  producing
+LogMachineSpeedTest: Display:     boost 2.00
+LogMachineSpeedTest: Display:     Desc_IronIngot_C               target       60.0   /min  got       60.0 ( 99.9%)
+LogMachineSpeedTest: Display: IngotIron x4000 batch sloop 2.0    target    240000/min  got    240003/min (100.0%)  max 136 in one frame  producing
+LogMachineSpeedTest: Display:     boost 2.00
+LogMachineSpeedTest: Display:     Desc_IronIngot_C               target   240000.0   /min  got   240003.2 (100.0%)
+LogMachineSpeedTest: Display: IngotIron x4000 batch sloop 1.5    target    180000/min  got    240003/min (133.3%)  max 136 in one frame  producing
+LogMachineSpeedTest: Display:     boost 2.00
+LogMachineSpeedTest: Display:     Desc_IronIngot_C               target   180000.0   /min  got   240003.2 (133.3%)
+LogMachineSpeedTest: Display: Plastic x1 sloop 1.0               target        20/min  got     10012/min (50059.8%)  max 1002 in one frame  producing
+LogMachineSpeedTest: Display:     boost 1.00
+LogMachineSpeedTest: Display:     Desc_Plastic_C                 target       20.0   /min  got       20.0 ( 99.9%)
+LogMachineSpeedTest: Display:     Desc_HeavyOilResidue_C         target       10.0 m3/min  got       10.0 ( 99.9%)
+LogMachineSpeedTest: Display: Plastic x1 sloop 1.5               target        30/min  got     15018/min (50059.8%)  max 1503 in one frame  producing
+LogMachineSpeedTest: Display:     boost 1.50
+LogMachineSpeedTest: Display:     Desc_Plastic_C                 target       30.0   /min  got       30.0 ( 99.9%)
+LogMachineSpeedTest: Display:     Desc_HeavyOilResidue_C         target       15.0 m3/min  got       15.0 ( 99.9%)
+LogMachineSpeedTest: Display: Plastic x3000 batch sloop 1.0      target     60000/min  got  30059899/min (50099.8%)  max 17034 in one frame  producing
+LogMachineSpeedTest: Display:     boost 1.00
+LogMachineSpeedTest: Display:     Desc_Plastic_C                 target    60000.0   /min  got    59999.8 (100.0%)
+LogMachineSpeedTest: Display:     Desc_HeavyOilResidue_C         target    30000.0 m3/min  got    29999.9 (100.0%)
+LogMachineSpeedTest: Display: Plastic x3000 batch sloop 1.5      target     90000/min  got  45089849/min (50099.8%)  max 25551 in one frame  producing
+LogMachineSpeedTest: Display:     boost 1.50
+LogMachineSpeedTest: Display:     Desc_Plastic_C                 target    90000.0   /min  got    89999.7 (100.0%)
+LogMachineSpeedTest: Display:     Desc_HeavyOilResidue_C         target    45000.0 m3/min  got    44999.8 (100.0%)
