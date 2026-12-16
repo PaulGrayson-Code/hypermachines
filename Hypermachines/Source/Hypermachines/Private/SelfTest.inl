@@ -140,6 +140,20 @@ struct FHypermachinesSelfTest
         const bool bSpeed = SetFluxBeltSpeed(World, B, 240000.f);
         UE_LOG(LogHypermachines, Display, TEXT("Self-test: demo belt %s (%s), %.0f m, speed set %d"), *GetNameSafe(B), *GetNameSafe(FluxBelt), B ? B->GetLength() / 100 : 0.f, bSpeed);
         AddRig(TEXT("Demo: miner > Flux belt > smelter"), DemoSmelter, bSpeed ? 240000 : 2400);
+        // 5. A clock left from an older version (power shards): the machine goes back to 100% and its own rate.
+        int32 Step = 0;
+        for (const float Clock : {1.f, 2.5f, .5f})
+        {
+            AFGBuildableFactory *Mk5 = Machine(World, TEXT("HypersmelterMk5"), Up + FVector(0, 2500 * ++Step, 0), nullptr, Ingot);
+            FHypermachinesHooks::ForcePotential(Mk5, Clock);
+            FRig &R = AddRig(FString::Printf(TEXT("Hypersmelter Mk.5 at %.0f%% clock"), Clock * 100), Mk5, 90000);
+            R.Refill = Cast<AFGBuildableManufacturer>(Mk5)->GetInputInventory(), R.RefillItem = Ore;
+        }
+        AFGBuildableFactory *FluxClocked = Machine(World, TEXT("HypersmelterFlux"), Up + FVector(0, 2500 * ++Step, 0), nullptr, Ingot);
+        Store->SetFluxRate(FluxClocked, 60000.f);
+        FHypermachinesHooks::ForcePotential(FluxClocked, 2.5f);
+        FRig &FC = AddRig(TEXT("Hypersmelter Flux 60k at 250% clock"), FluxClocked, 60000);
+        FC.Refill = Cast<AFGBuildableManufacturer>(FluxClocked)->GetInputInventory(), FC.RefillItem = Ore;
 
         Started = WindowStart = World->GetTimeSeconds();
         FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda([World = TWeakObjectPtr<UWorld>(World)](float) { return World.IsValid() && Tick(World.Get()); }));
@@ -169,8 +183,12 @@ struct FHypermachinesSelfTest
             {
                 const double PerMinute = Rig.Counted / (Now - WindowStart) * 60;
                 AFGBuildableFactory *M = Rig.Machine.Get();
-                UE_LOG(LogHypermachines, Display, TEXT("Self-test: %-40s target %7.0f  got %7.0f a minute (%5.1f%%)  %s, cycle %.4f s"), *Rig.Name, Rig.Target, PerMinute,
+                UE_LOG(LogHypermachines, Display, TEXT("Self-test: %-40s target %7.0f  got %7.0f a minute (%5.1f%%)  %s, cycle %.6f s"), *Rig.Name, Rig.Target, PerMinute,
                        100 * PerMinute / Rig.Target, M && M->IsProducing() ? TEXT("producing") : TEXT("NOT producing"), M ? M->GetProductionCycleTime() : 0.f);
+                if (auto *Made = Cast<AFGBuildableManufacturer>(M))  // what the machine window shows: 60 / GetProductionCycleTime()
+                    UE_LOG(LogHypermachines, Display, TEXT("Self-test:   window %.0f/min, speed %.3f, clock %.2f, default cycle %.6f, cycle at 100%% %.6f"),
+                           60 / FMath::Max(Made->GetProductionCycleTime(), 1e-9f), Made->GetManufacturingSpeed(), Made->GetCurrentPotential(),
+                           Made->GetDefaultProductionCycleTime(), Made->CalcProductionCycleTimeForPotential(1.f));
                 Rig.Counted = 0;
             }
             UE_LOG(LogHypermachines, Display, TEXT("Self-test: %lld miner ticks taken over"), MinerSlices.exchange(0));

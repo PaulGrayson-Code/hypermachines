@@ -199,6 +199,16 @@ class FHypermachinesHooks
         // The game keeps a stopped machine stopped for a while, and a started one going; a machine faster than its belts stops
         // and starts every frame and would spend that time idle.
         Machine->mMinimumProducingTime = Machine->mMinimumStoppedTime = 0.f;
+        // No clock and no Somersloops (the panel hides both): a tier runs at its rate, the Flux at the typed one. Shards
+        // already in a machine stay in its slots and come back when it is dismantled.
+        Machine->mCanChangePotential = Machine->mCanChangeProductionBoost = false;
+        if (Machine->HasAuthority())
+        {
+            if (Machine->GetPendingPotential() != 1.f)
+                Machine->SetPendingPotential(1.f);
+            if (Machine->GetPendingProductionBoost() != Machine->GetMinProductionBoost())
+                Machine->SetPendingProductionBoost(Machine->GetMinProductionBoost());
+        }
         if (Kind.bMiner)
             ConfigureMiner(Cast<AFGBuildableResourceExtractor>(Machine), Kind, Rate);
         else
@@ -222,7 +232,7 @@ class FHypermachinesHooks
         }
         else if (!FMath::IsNearlyEqual(Miner->GetProductionCycleTime(), Cycle, Cycle * 1e-3f))
         {
-            // The Flux makes the typed rate on any node at any clock: undo what purity and clock do to the cycle.
+            // The Flux makes the typed rate on any node: undo what purity does to the cycle.
             Miner->mExtractCycleTime = Cycle;
             Miner->CalculateProductionCycleTime();
             const float Effective = Miner->GetProductionCycleTime();
@@ -249,10 +259,8 @@ class FHypermachinesHooks
         const float Duration = UFGRecipe::GetManufacturingDuration(Recipe);
         if (!Products.Num() || Duration <= 0.f)
             return;
-        // The rate is of the recipe's first product; the clock still scales the tiers but not the Flux.
-        float Speed = Rate / (60.f / Duration * FMath::Max(1, Products[0].Amount));
-        if (Kind.Tier == Tiers)
-            Speed /= FMath::Max(Smelter->GetCurrentPotential(), .01f);
+        // The rate is of the recipe's first product.
+        const float Speed = Rate / (60.f / Duration * FMath::Max(1, Products[0].Amount));
         Update(Smelter->mManufacturingSpeed, Speed);
         GrowSlots(Smelter->GetInputInventory());
         GrowSlots(Smelter->GetOutputInventory());
@@ -268,6 +276,14 @@ class FHypermachinesHooks
         Batch->Carry.Init(0.0, Products.Num());
         Batch->Recipe = Recipe;
     }
+
+#if HYPERMACHINES_SELFTEST
+    static void ForcePotential(AFGBuildableFactory *Machine, float Potential)
+    {
+        if (Machine)
+            Machine->mPendingPotential = Machine->mCurrentPotential = Potential;
+    }
+#endif
 
     static void Forget(const TSet<const AFGBuildableFactory *> &Live)
     {
