@@ -1,0 +1,142 @@
+# Hypermachines Polish translation.
+# 
+msgid ""
+msgstr ""
+"Project-Id-Version: Hypermachines\n"
+"Language-Team: \n"
+"Language: pl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchMachines"
+msgid "the {0} and {1}"
+msgstr "{0} i {1}"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchFluxName"
+msgid "Hypermachines Flux"
+msgstr "Hypermachines Flux"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchName"
+msgid "Hypermachines Mk.{0}"
+msgstr "Hypermachines Mk.{0}"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchFluxInfo"
+msgid "Unlocks {0}: the rate you type, up to {1} a minute."
+msgstr "Odblokowuje {0}: wydajność, którą wpiszesz, do {1} na minutę."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchInfo"
+msgid "Unlocks {0}: {1} a minute."
+msgstr "Odblokowuje {0}: {1} na minutę."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,MinerFluxInfo"
+msgid "Mines the rate you type, up to {0} a minute, on any node. Use it to set the rate."
+msgstr "Wydobywa z wpisaną wydajnością, do {0} na minutę, na dowolnym złożu. Po zbudowaniu użyj go, aby ustawić wydajność."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,MinerInfo"
+msgid "Mines {0} a minute on a normal node: half on an impure node, double on a pure one."
+msgstr "Wydobywa {0} na minutę na normalnym złożu: połowę na zanieczyszczonym, dwa razy więcej na czystym."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,SmelterFluxInfo"
+msgid "Smelts at the rate you type, up to {0} of its product a minute. Use it to set the rate."
+msgstr "Przetapia z wpisaną wydajnością, do {0} produktu na minutę. Po zbudowaniu użyj go, aby ustawić wydajność."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,SmelterInfo"
+msgid "Smelts {0} of its product a minute."
+msgstr "Przetapia {0} produktu na minutę."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Schematic"
+msgid "Hypermachines"
+msgstr "Hypermachines"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchTree"
+msgid "Hypermachines"
+msgstr "Hypermachines"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchTreeInfo"
+msgid "Miners and smelters far faster than vanilla, in six tiers and a Flux."
+msgstr "Koparki i huty o wiele szybsze niż w podstawowej grze, w sześciu poziomach i wersji Flux."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Miner"
+msgid "Hyperminer"
+msgstr "Hyperminer"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Smelter"
+msgid "Hypersmelter"
+msgstr "Hypersmelter"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,FluxName"
+msgid "{0} Flux"
+msgstr "{0} Flux"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,TierName"
+msgid "{0} Mk.{1}"
+msgstr "{0} Mk.{1}"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxNow"
+msgid "Current rate"
+msgstr "Obecna wydajność"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxRate"
+msgid "{0} / MIN"
+msgstr "{0} / MIN"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxHintMiner"
+msgid "Items mined a minute, on any node. Up to {0}."
+msgstr "Przedmioty wydobyte na minutę, na dowolnym złożu. Do {0}."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxHintSmelter"
+msgid "Items of the recipe's product a minute. Up to {0}."
+msgstr "Przedmioty produktu receptury na minutę. Do {0}."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxLabel"
+msgid "RATE (ITEMS PER MINUTE)"
+msgstr "WYDAJNOŚĆ (PRZEDMIOTY NA MINUTĘ)"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxSet"
+msgid "Set rate"
+msgstr "Ustaw wydajność"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxMachine"
+msgid "Machine menu"
+msgstr "Menu maszyny"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxKeys"
+msgid "Enter to set · E or Esc to close"
+msgstr "Enter – ustaw · E lub Esc – zamknij"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxCancel"
+msgid "Cancel"
+msgstr "Anuluj"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxRange"
+msgid "Type a rate from {0} to {1}."
+msgstr "Wpisz wydajność od {0} do {1}."
+

@@ -1,0 +1,142 @@
+# Hypermachines Chinese (Simplified) translation.
+# 
+msgid ""
+msgstr ""
+"Project-Id-Version: Hypermachines\n"
+"Language-Team: \n"
+"Language: zh-Hans\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchMachines"
+msgid "the {0} and {1}"
+msgstr "{0}和{1}"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchFluxName"
+msgid "Hypermachines Flux"
+msgstr "Hypermachines Flux"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchName"
+msgid "Hypermachines Mk.{0}"
+msgstr "Hypermachines Mk.{0}"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchFluxInfo"
+msgid "Unlocks {0}: the rate you type, up to {1} a minute."
+msgstr "解锁{0}：按你输入的速率，每分钟至多{1}个。"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchInfo"
+msgid "Unlocks {0}: {1} a minute."
+msgstr "解锁{0}：每分钟{1}个。"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,MinerFluxInfo"
+msgid "Mines the rate you type, up to {0} a minute, on any node. Use it to set the rate."
+msgstr "在任意资源节点上按你输入的速率采矿，每分钟至多{0}个。建造后使用互动键即可设置速率。"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,MinerInfo"
+msgid "Mines {0} a minute on a normal node: half on an impure node, double on a pure one."
+msgstr "在中纯度资源节点上每分钟采矿{0}个：低纯度减半，高纯度翻倍。"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,SmelterFluxInfo"
+msgid "Smelts at the rate you type, up to {0} of its product a minute. Use it to set the rate."
+msgstr "按你输入的速率冶炼，每分钟至多产出{0}个产物。建造后使用互动键即可设置速率。"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,SmelterInfo"
+msgid "Smelts {0} of its product a minute."
+msgstr "每分钟冶炼产出{0}个产物。"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Schematic"
+msgid "Hypermachines"
+msgstr "Hypermachines"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchTree"
+msgid "Hypermachines"
+msgstr "Hypermachines"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchTreeInfo"
+msgid "Miners and smelters far faster than vanilla, in six tiers and a Flux."
+msgstr "远快于原版的采矿机和冶炼站，共六个等级外加Flux。"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Miner"
+msgid "Hyperminer"
+msgstr "Hyperminer"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Smelter"
+msgid "Hypersmelter"
+msgstr "Hypersmelter"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,FluxName"
+msgid "{0} Flux"
+msgstr "{0} Flux"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,TierName"
+msgid "{0} Mk.{1}"
+msgstr "{0} Mk.{1}"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxNow"
+msgid "Current rate"
+msgstr "当前速率"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxRate"
+msgid "{0} / MIN"
+msgstr "{0} / 分钟"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxHintMiner"
+msgid "Items mined a minute, on any node. Up to {0}."
+msgstr "每分钟采集的物品数，任意资源节点均相同。至多{0}。"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxHintSmelter"
+msgid "Items of the recipe's product a minute. Up to {0}."
+msgstr "每分钟产出的配方产物数。至多{0}。"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxLabel"
+msgid "RATE (ITEMS PER MINUTE)"
+msgstr "速率（每分钟物品数）"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxSet"
+msgid "Set rate"
+msgstr "设置速率"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxMachine"
+msgid "Machine menu"
+msgstr "机器菜单"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxKeys"
+msgid "Enter to set · E or Esc to close"
+msgstr "Enter键设置 · E或Esc键关闭"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxCancel"
+msgid "Cancel"
+msgstr "取消"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxRange"
+msgid "Type a rate from {0} to {1}."
+msgstr "请输入{0}至{1}之间的速率。"
+

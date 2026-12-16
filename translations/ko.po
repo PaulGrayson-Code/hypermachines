@@ -1,0 +1,142 @@
+# Hypermachines Korean translation.
+# 
+msgid ""
+msgstr ""
+"Project-Id-Version: Hypermachines\n"
+"Language-Team: \n"
+"Language: ko\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchMachines"
+msgid "the {0} and {1}"
+msgstr "{0} 및 {1}"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchFluxName"
+msgid "Hypermachines Flux"
+msgstr "Hypermachines Flux"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchName"
+msgid "Hypermachines Mk.{0}"
+msgstr "Hypermachines Mk.{0}"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchFluxInfo"
+msgid "Unlocks {0}: the rate you type, up to {1} a minute."
+msgstr "{0} 해금: 입력한 속도로 분당 최대 {1}개."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchInfo"
+msgid "Unlocks {0}: {1} a minute."
+msgstr "{0} 해금: 분당 {1}개."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,MinerFluxInfo"
+msgid "Mines the rate you type, up to {0} a minute, on any node. Use it to set the rate."
+msgstr "어떤 자원 노드에서든 입력한 속도로 분당 최대 {0}개를 채굴합니다. 설치한 뒤 사용하면 속도를 설정할 수 있습니다."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,MinerInfo"
+msgid "Mines {0} a minute on a normal node: half on an impure node, double on a pure one."
+msgstr "순도 보통 노드에서 분당 {0}개를 채굴합니다. 순도 낮음 노드에서는 절반, 순도 높음 노드에서는 두 배입니다."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,SmelterFluxInfo"
+msgid "Smelts at the rate you type, up to {0} of its product a minute. Use it to set the rate."
+msgstr "입력한 속도로 생산품을 분당 최대 {0}개 제련합니다. 설치한 뒤 사용하면 속도를 설정할 수 있습니다."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,SmelterInfo"
+msgid "Smelts {0} of its product a minute."
+msgstr "생산품을 분당 {0}개 제련합니다."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Schematic"
+msgid "Hypermachines"
+msgstr "Hypermachines"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchTree"
+msgid "Hypermachines"
+msgstr "Hypermachines"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchTreeInfo"
+msgid "Miners and smelters far faster than vanilla, in six tiers and a Flux."
+msgstr "기본 게임보다 훨씬 빠른 채굴기와 제련소. 6개 등급과 Flux."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Miner"
+msgid "Hyperminer"
+msgstr "Hyperminer"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Smelter"
+msgid "Hypersmelter"
+msgstr "Hypersmelter"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,FluxName"
+msgid "{0} Flux"
+msgstr "{0} Flux"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,TierName"
+msgid "{0} Mk.{1}"
+msgstr "{0} Mk.{1}"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxNow"
+msgid "Current rate"
+msgstr "현재 속도"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxRate"
+msgid "{0} / MIN"
+msgstr "{0} / 분"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxHintMiner"
+msgid "Items mined a minute, on any node. Up to {0}."
+msgstr "분당 채굴 아이템 수. 어떤 노드에서든 같습니다. 최대 {0}개."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxHintSmelter"
+msgid "Items of the recipe's product a minute. Up to {0}."
+msgstr "레시피 생산품의 분당 아이템 수. 최대 {0}개."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxLabel"
+msgid "RATE (ITEMS PER MINUTE)"
+msgstr "속도(분당 아이템 수)"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxSet"
+msgid "Set rate"
+msgstr "속도 설정"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxMachine"
+msgid "Machine menu"
+msgstr "기계 메뉴"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxKeys"
+msgid "Enter to set · E or Esc to close"
+msgstr "Enter로 설정 · E 또는 Esc로 닫기"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxCancel"
+msgid "Cancel"
+msgstr "취소"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxRange"
+msgid "Type a rate from {0} to {1}."
+msgstr "{0}~{1} 사이의 속도를 입력하세요."
+

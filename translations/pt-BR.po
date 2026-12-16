@@ -1,0 +1,142 @@
+# Hypermachines Portuguese (Brazil) translation.
+# 
+msgid ""
+msgstr ""
+"Project-Id-Version: Hypermachines\n"
+"Language-Team: \n"
+"Language: pt-BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchMachines"
+msgid "the {0} and {1}"
+msgstr "{0} e {1}"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchFluxName"
+msgid "Hypermachines Flux"
+msgstr "Hypermachines Flux"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchName"
+msgid "Hypermachines Mk.{0}"
+msgstr "Hypermachines Mk.{0}"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchFluxInfo"
+msgid "Unlocks {0}: the rate you type, up to {1} a minute."
+msgstr "Desbloqueia {0}: na taxa que você digitar, até {1} por minuto."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchInfo"
+msgid "Unlocks {0}: {1} a minute."
+msgstr "Desbloqueia {0}: {1} por minuto."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,MinerFluxInfo"
+msgid "Mines the rate you type, up to {0} a minute, on any node. Use it to set the rate."
+msgstr "Extrai na taxa que você digitar, até {0} por minuto, em qualquer fonte de recurso. Interaja com ela depois de construída para definir a taxa."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,MinerInfo"
+msgid "Mines {0} a minute on a normal node: half on an impure node, double on a pure one."
+msgstr "Extrai {0} por minuto em uma fonte normal: metade em uma impura e o dobro em uma pura."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,SmelterFluxInfo"
+msgid "Smelts at the rate you type, up to {0} of its product a minute. Use it to set the rate."
+msgstr "Funde na taxa que você digitar, até {0} do seu produto por minuto. Interaja com ela depois de construída para definir a taxa."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,SmelterInfo"
+msgid "Smelts {0} of its product a minute."
+msgstr "Funde {0} do seu produto por minuto."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Schematic"
+msgid "Hypermachines"
+msgstr "Hypermachines"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchTree"
+msgid "Hypermachines"
+msgstr "Hypermachines"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchTreeInfo"
+msgid "Miners and smelters far faster than vanilla, in six tiers and a Flux."
+msgstr "Mineradoras e fundições muito mais rápidas que as do jogo base, em seis níveis e uma versão Flux."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Miner"
+msgid "Hyperminer"
+msgstr "Hyperminer"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Smelter"
+msgid "Hypersmelter"
+msgstr "Hypersmelter"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,FluxName"
+msgid "{0} Flux"
+msgstr "{0} Flux"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,TierName"
+msgid "{0} Mk.{1}"
+msgstr "{0} Mk.{1}"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxNow"
+msgid "Current rate"
+msgstr "Taxa atual"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxRate"
+msgid "{0} / MIN"
+msgstr "{0} / MIN"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxHintMiner"
+msgid "Items mined a minute, on any node. Up to {0}."
+msgstr "Itens extraídos por minuto, em qualquer fonte. Até {0}."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxHintSmelter"
+msgid "Items of the recipe's product a minute. Up to {0}."
+msgstr "Itens do produto da receita por minuto. Até {0}."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxLabel"
+msgid "RATE (ITEMS PER MINUTE)"
+msgstr "TAXA (ITENS POR MINUTO)"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxSet"
+msgid "Set rate"
+msgstr "Definir taxa"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxMachine"
+msgid "Machine menu"
+msgstr "Menu da máquina"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxKeys"
+msgid "Enter to set · E or Esc to close"
+msgstr "Enter para definir · E ou Esc para fechar"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxCancel"
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxRange"
+msgid "Type a rate from {0} to {1}."
+msgstr "Digite uma taxa de {0} a {1}."
+

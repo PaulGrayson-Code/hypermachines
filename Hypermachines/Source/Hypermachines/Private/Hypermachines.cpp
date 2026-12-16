@@ -1,28 +1,31 @@
-// Hypermachines (test build): Hyperminers and Hypersmelters in six tiers to match Hyperbelt's, and a Flux of each that runs at
-// a typed rate up to 240,000 a minute.
+// Hypermachines: Hyperminers and Hypersmelters in six tiers to match Hyperbelt's, and a Flux of each that runs at a typed rate
+// up to 240,000 a minute. Each tier is a MAM research in the Hypermachines tree.
 //
 // The game finishes at most one production cycle per machine per factory step (about 3,600 a minute on a 30 Hz server). Miners
 // already finish several, so a Hyperminer just gets more items per cycle and a shorter cycle. A Hypersmelter instead runs in
 // batches: every cycle due in a step is done in one go, with slots far over the stack size (research/findings.md).
 #include "Hypermachines.h"
-#include <atomic>
 #include "Brushes/SlateColorBrush.h"
 #include "Buildables/FGBuildableManufacturer.h"
 #include "Buildables/FGBuildableResourceExtractor.h"
 #include "FGFactoryConnectionComponent.h"
 #include "Resources/FGExtractableResourceInterface.h"
 #include "Resources/FGItemDescriptor.h"
+#include "Resources/FGPowerShardDescriptor.h"
 #include "Engine/Font.h"
+#include "Engine/Texture2D.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "FGCharacterPlayer.h"
+#include "Hologram/FGResourceExtractorHologram.h"
+#include "FGFactoryClipboard.h"
 #include "FGHUD.h"
 #include "FGInputLibrary.h"
 #include "FGInventoryComponent.h"
 #include "FGPlayerController.h"
+#include "FGResearchTree.h"
 #include "FGSchematicManager.h"
 #include "Framework/Application/SlateApplication.h"
-#include "Containers/Ticker.h"
 #include "Misc/ScopeRWLock.h"
 #include "Modules/ModuleManager.h"
 #include "Net/UnrealNetwork.h"
@@ -41,12 +44,15 @@
 #include "Widgets/SNullWidget.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
+#if HYPERMACHINES_SELFTEST
+#include <atomic>
+#endif
 
 DEFINE_LOG_CATEGORY(LogHypermachines);
 
 namespace
 {
-// Tiers Mk.1 to Mk.6, as Hyperbelt's belts, then the Flux (Kind 6).
+// Tiers Mk.1 to Mk.6, as Hyperbelt's belts, then the Flux (Tier 6).
 constexpr int32 Tiers = 6;
 constexpr float TierRates[Tiers] = {2400.f, 10000.f, 30000.f, 60000.f, 90000.f, 120000.f};
 constexpr float FluxMax = 240000.f, FluxMin = 1.f, FluxDefault = 2400.f;
@@ -59,6 +65,16 @@ struct FKind
     int32 Tier = 0; // Tiers for the Flux
 };
 TMap<const UClass *, FKind> Kinds; // filled at startup, read only after
+
+// Power: the vanilla building's draw scaled by rate^0.6 (Mk3 miner 45 MW at 240/min, smelter 4 MW at 30/min), whole MW.
+// Bigger machines cost less per item; a 240,000/min Flux miner draws 2,839 MW against 45 GW for the 1,000 Mk3s it replaces.
+// ponytail: exponent is a first pass, balance once played.
+constexpr float PowerExponent = .6f;
+float PowerFor(const FKind &Kind, float Rate)
+{
+    const float Base = Kind.bMiner ? 45.f : 4.f, BaseRate = Kind.bMiner ? 240.f : 30.f;
+    return FMath::Max(1.f, float(FMath::RoundToInt(Base * FMath::Pow(FMath::Max(Rate, 0.f) / BaseRate, PowerExponent))));
+}
 const FKind *KindOf(const UObject *Machine) { return Machine ? Kinds.Find(Machine->GetClass()) : nullptr; }
 bool IsFlux(const UObject *Machine)
 {
@@ -79,35 +95,38 @@ AHypermachinesSubsystem *Store(const UObject *Context)
     return Manager ? Manager->GetSubsystemActor<AHypermachinesSubsystem>() : nullptr;
 }
 
-// A smelter's batch: its recipe's amounts, with fractions of boosted products carried to the next batch.
+// A smelter's batch: its recipe's amounts. Never changed once made: a new recipe gets a new batch, and a factory worker still
+// holding the old one keeps it alive. The batch's progress is the machine's own (saved, and shown in its window).
 struct FBatch
 {
     TSubclassOf<UFGRecipe> Recipe;
     TArray<FItemAmount> In, Out;
-    TArray<double> Carry;
-    float Progress = 0.f;
 };
+using FBatchRef = TSharedPtr<const FBatch, ESPMode::ThreadSafe>;
 // Per smelter. Production ticks read this on the game's factory workers; the subsystem adds and drops entries on the game
-// thread, so the map is behind a lock. ponytail: an entry is rebuilt in place when its recipe changes, which could race that
-// machine's own tick in the same instant; a per-entry lock if it ever shows.
+// thread, so the map is behind a lock.
 FRWLock BatchLock;
-TMap<const AFGBuildableFactory *, TUniquePtr<FBatch>> Batches;
-FBatch *BatchOf(const AFGBuildableFactory *Machine)
+TMap<const AFGBuildableFactory *, FBatchRef> Batches;
+FBatchRef BatchOf(const AFGBuildableFactory *Machine)
 {
-    FReadScopeLock Lock(BatchLock);
-    const TUniquePtr<FBatch> *Found = Batches.Find(Machine);
-    return Found && (*Found)->Recipe && static_cast<const AFGBuildableManufacturer *>(Machine)->GetCurrentRecipe() == (*Found)->Recipe ? Found->Get() : nullptr;
+    // Every vanilla manufacturer comes through here three times a factory step: no lock for them.
+    if (!KindOf(Machine))
+        return nullptr;
+    FBatchRef Found;
+    {
+        FReadScopeLock Lock(BatchLock);
+        if (const FBatchRef *Entry = Batches.Find(Machine))
+            Found = *Entry;
+    }
+    return Found && static_cast<const AFGBuildableManufacturer *>(Machine)->GetCurrentRecipe() == Found->Recipe ? Found : nullptr;
 }
 
-// Per Hyperminer: production time not yet spent on a cycle. Entries are made on the game thread (Configure), values written
-// by that miner's own tick.
-TMap<const AFGBuildableFactory *, float> Spares;
-std::atomic<int64> MinerSlices{0}; // self-test: miner ticks taken over
-float *SpareOf(const AFGBuildableFactory *Machine)
-{
-    FReadScopeLock Lock(BatchLock);
-    return Spares.Find(Machine);
-}
+#if HYPERMACHINES_SELFTEST
+std::atomic<int64> MinerSlices{0}; // miner ticks taken over
+void CountMinerSlice() { ++MinerSlices; }
+#else
+void CountMinerSlice() {}
+#endif
 
 int32 AtIndex(UFGInventoryComponent *Inventory, int32 Index)
 {
@@ -122,36 +141,9 @@ int64 CyclesPossible(AFGBuildableManufacturer *M, const FBatch &B, int64 Want)
         return 0;
     for (const FItemAmount &A : B.In)
         Want = FMath::Min<int64>(Want, In->GetNumItems(A.ItemClass) / FMath::Max(1, A.Amount));
-    const double Boost = FMath::Max(1.f, M->GetCurrentProductionBoost());
     for (int32 I = 0; I < B.Out.Num(); ++I)
-        Want = FMath::Min<int64>(Want, int64((Out->GetSlotSize(I, B.Out[I].ItemClass) - AtIndex(Out, I) - B.Carry[I]) / (FMath::Max(1, B.Out[I].Amount) * Boost)));
+        Want = FMath::Min<int64>(Want, (Out->GetSlotSize(I, B.Out[I].ItemClass) - AtIndex(Out, I)) / FMath::Max(1, B.Out[I].Amount));
     return FMath::Max<int64>(Want, 0);
-}
-
-void BatchTick(AFGBuildableManufacturer *M, FBatch &B, float Dt)
-{
-    // The game applies a changed somersloop boost only when a machine starts producing, and a batch machine rarely stops.
-    if (M->GetPendingProductionBoost() != M->GetCurrentProductionBoost())
-        M->SetCurrentProductionBoost(M->GetPendingProductionBoost());
-    B.Progress += Dt / FMath::Max(M->GetProductionCycleTime(), 1e-6f);
-    const int64 N = CyclesPossible(M, B, FMath::FloorToInt64(B.Progress));
-    if (N > 0)
-    {
-        for (const FItemAmount &A : B.In)
-            M->GetInputInventory()->Remove(A.ItemClass, int32(N * A.Amount));
-        const double Boost = FMath::Max(1.f, M->GetCurrentProductionBoost());
-        for (int32 I = 0; I < B.Out.Num(); ++I)
-        {
-            const double Made = N * B.Out[I].Amount * Boost + B.Carry[I];
-            const int32 Whole = int32(FMath::FloorToDouble(Made));
-            B.Carry[I] = Made - Whole;
-            if (Whole > 0)
-                M->GetOutputInventory()->AddStackToIndex(I, FInventoryStack(Whole, B.Out[I].ItemClass), true);
-        }
-        B.Progress -= N;
-    }
-    // Starved or blocked: wait with at most one cycle ready, as the game does, rather than bank time for a burst.
-    B.Progress = FMath::Min(B.Progress, 1.f);
 }
 
 void GrowSlots(UFGInventoryComponent *Inventory)
@@ -171,19 +163,24 @@ bool Update(float &Field, float Value)
     return true;
 }
 
+// The Flux rate on the clipboard, with the settings object the game made for that copy.
+TWeakObjectPtr<UFGFactoryClipboardSettings> CopiedSettings;
+float CopiedRate = 0.f;
+
 bool bBypassUse = false; // the rate box's "Machine menu" button opens the vanilla window through the use hook
 FUseState LastUse;
 
-template <typename T> T *Real(T *Received)
+template <typename Interface = IFGUseableInterface, typename T> T *Real(T *Received)
 {
-    // Use hooks land on the interface's stub, before `this` moves back from the interface part to the object (as Hyperbelt).
+    // Hooks on an interface's methods land on its stub, before `this` moves back from the interface part to the object (as
+    // Hyperbelt).
     const int32 Index = GUObjectArray.ObjectToIndex(Received);
     const FUObjectItem *Item = Index >= 0 ? GUObjectArray.IndexToObject(Index) : nullptr;
     if (Item && Item->GetObject() == Received)
         return Received;
     static const PTRINT Offset = [] {
         const AFGBuildable *Sample = GetDefault<AFGBuildableManufacturer>();
-        return PTRINT(static_cast<const IFGUseableInterface *>(Sample)) - PTRINT(Sample);
+        return PTRINT(static_cast<const Interface *>(Sample)) - PTRINT(Sample);
     }();
     return reinterpret_cast<T *>(PTRINT(Received) - Offset);
 }
@@ -209,10 +206,21 @@ class FHypermachinesHooks
             if (Machine->GetPendingProductionBoost() != Machine->GetMinProductionBoost())
                 Machine->SetPendingProductionBoost(Machine->GetMinProductionBoost());
         }
+        // Not saved or replicated: clients work it out from the same rate. A Flux follows its typed rate.
+        if (Update(Machine->mPowerConsumption, PowerFor(Kind, Rate)) && Machine->GetPowerInfo())
+            Machine->RecalculateProducingPowerConsumption();
         if (Kind.bMiner)
             ConfigureMiner(Cast<AFGBuildableResourceExtractor>(Machine), Kind, Rate);
         else
-            ConfigureSmelter(Cast<AFGBuildableManufacturer>(Machine), Kind, Rate);
+            ConfigureSmelter(Cast<AFGBuildableManufacturer>(Machine), Rate);
+    }
+
+    /** The build menu's figure and every new machine's starting draw. A new Flux starts at the last rate typed, so its figure
+     * follows that (the subsystem's tick keeps it current, on server and clients). */
+    static void SetDefaultPower(const UClass *Buildable, const FKind &Kind, float Rate)
+    {
+        if (AFGBuildableFactory *Default = Buildable->GetDefaultObject<AFGBuildableFactory>())
+            Default->mPowerConsumption = PowerFor(Kind, Rate);
     }
 
     static void ConfigureMiner(AFGBuildableResourceExtractor *Miner, const FKind &Kind, float Rate)
@@ -243,14 +251,9 @@ class FHypermachinesHooks
             }
         }
         GrowSlots(Miner->GetOutputInventory());
-        if (Miner->HasAuthority() && !SpareOf(Miner))
-        {
-            FWriteScopeLock Lock(BatchLock);
-            Spares.Add(Miner, 0.f);
-        }
     }
 
-    static void ConfigureSmelter(AFGBuildableManufacturer *Smelter, const FKind &Kind, float Rate)
+    static void ConfigureSmelter(AFGBuildableManufacturer *Smelter, float Rate)
     {
         TSubclassOf<UFGRecipe> Recipe = Smelter ? Smelter->GetCurrentRecipe() : nullptr;
         if (!Recipe)
@@ -266,15 +269,34 @@ class FHypermachinesHooks
         GrowSlots(Smelter->GetOutputInventory());
         if (!Smelter->HasAuthority())
             return;
-        FWriteScopeLock Lock(BatchLock);
-        TUniquePtr<FBatch> &Batch = Batches.FindOrAdd(Smelter);
-        if (Batch && Batch->Recipe == Recipe)
+        if (BatchOf(Smelter))
             return;
-        Batch = MakeUnique<FBatch>();
+        auto Batch = MakeShared<FBatch, ESPMode::ThreadSafe>();
         Batch->In = UFGRecipe::GetIngredients(Smelter, Recipe);
         Batch->Out = Products;
-        Batch->Carry.Init(0.0, Products.Num());
         Batch->Recipe = Recipe;
+        FWriteScopeLock Lock(BatchLock);
+        Batches.Add(Smelter, Batch);
+    }
+
+    static void BatchTick(AFGBuildableManufacturer *M, const FBatch &B, float Dt)
+    {
+        // The game applies Configure's boost reset only when a machine starts, and a batch machine rarely stops. Products
+        // ignore the boost; this keeps the window's numbers right.
+        if (M->GetPendingProductionBoost() != M->GetCurrentProductionBoost())
+            M->SetCurrentProductionBoost(M->GetPendingProductionBoost());
+        float Progress = M->mCurrentManufacturingProgress + Dt / FMath::Max(M->GetProductionCycleTime(), 1e-6f);
+        const int64 N = CyclesPossible(M, B, FMath::FloorToInt64(Progress));
+        if (N > 0)
+        {
+            for (const FItemAmount &A : B.In)
+                M->GetInputInventory()->Remove(A.ItemClass, int32(N * A.Amount));
+            for (int32 I = 0; I < B.Out.Num(); ++I)
+                M->GetOutputInventory()->AddStackToIndex(I, FInventoryStack(int32(N * B.Out[I].Amount), B.Out[I].ItemClass), true);
+            Progress -= N;
+        }
+        // Starved or blocked: wait with at most one cycle ready, as the game does, rather than bank time for a burst.
+        M->mCurrentManufacturingProgress = FMath::Min(Progress, 1.f);
     }
 
 #if HYPERMACHINES_SELFTEST
@@ -291,17 +313,21 @@ class FHypermachinesHooks
         for (auto It = Batches.CreateIterator(); It; ++It)
             if (!Live.Contains(It.Key()))
                 It.RemoveCurrent();
-        for (auto It = Spares.CreateIterator(); It; ++It)
-            if (!Live.Contains(It.Key()))
-                It.RemoveCurrent();
     }
 
     static void Install()
     {
 #if !WITH_EDITOR
+        // The window's target rate. The game divides by mManufacturingSpeed twice here (vanilla speed is 1), so a Mk.4 smelter
+        // showed 120,000,000 a minute. Hooked on clients too, whose windows these are.
+        SUBSCRIBE_METHOD_VIRTUAL(AFGBuildableManufacturer::GetDefaultProductionCycleTime, GetMutableDefault<AFGBuildableManufacturer>(),
+                                 [](auto &Scope, const AFGBuildableManufacturer *Self) {
+                                     if (KindOf(Self))
+                                         Scope.Override(Self->GetProductionCycleTimeForRecipe(Self->GetCurrentRecipe()));
+                                 });
         SUBSCRIBE_METHOD_VIRTUAL(AFGBuildableManufacturer::CanProduce_Implementation, GetMutableDefault<AFGBuildableManufacturer>(),
                                  [](auto &Scope, const AFGBuildableManufacturer *Self) {
-                                     if (FBatch *B = BatchOf(Self))
+                                     if (const FBatchRef B = BatchOf(Self))
                                      {
                                          auto *M = const_cast<AFGBuildableManufacturer *>(Self);
                                          Scope.Override(CyclesPossible(M, *B, 1) > 0 && Self->AFGBuildableFactory::CanProduce_Implementation());
@@ -309,10 +335,10 @@ class FHypermachinesHooks
                                  });
         SUBSCRIBE_METHOD_VIRTUAL(AFGBuildableManufacturer::Factory_TickProducing, GetMutableDefault<AFGBuildableManufacturer>(),
                                  [](auto &Scope, auto *Self, float Dt) {
-                                     if (FBatch *B = BatchOf(Self))
+                                     if (const FBatchRef B = BatchOf(Self))
                                      {
                                          Scope.Cancel();
-                                         // The base step applies pending clock and somersloop changes; keep it.
+                                         // The base step applies Configure's clock and boost resets; keep it.
                                          Self->AFGBuildableFactory::Factory_TickProducing(Dt);
                                          BatchTick(static_cast<AFGBuildableManufacturer *>(Self), *B, Dt);
                                      }
@@ -322,7 +348,7 @@ class FHypermachinesHooks
         // belts until its bigger slots are full.
         SUBSCRIBE_METHOD_VIRTUAL_AFTER(AFGBuildableManufacturer::Factory_CollectInput_Implementation, GetMutableDefault<AFGBuildableManufacturer>(),
                                        [](auto *Self) {
-                                           FBatch *B = BatchOf(Self);
+                                           const FBatchRef B = BatchOf(Self);
                                            UFGInventoryComponent *In = B ? Self->GetInputInventory() : nullptr;
                                            if (!In)
                                                return;
@@ -349,27 +375,83 @@ class FHypermachinesHooks
                                  [](auto &Scope, auto *Self, float Dt) {
                                      const FKind *Kind = KindOf(Self);
                                      auto *Miner = static_cast<AFGBuildableResourceExtractor *>(Self);
-                                     float *Spare = Kind && Kind->bMiner && Miner->IsStartupComplete() ? SpareOf(Self) : nullptr;
-                                     IFGExtractableResourceInterface *Node = Spare ? Miner->GetExtractableResource().GetInterface() : nullptr;
+                                     const bool bOurs = Kind && Kind->bMiner && Miner->HasAuthority() && Miner->IsStartupComplete();
+                                     IFGExtractableResourceInterface *Node = bOurs ? Miner->GetExtractableResource().GetInterface() : nullptr;
                                      TSubclassOf<UFGItemDescriptor> Ore = Node ? TSubclassOf<UFGItemDescriptor>(Node->GetResourceClass()) : nullptr;
                                      UFGInventoryComponent *Out = Miner->GetOutputInventory();
                                      if (!Ore || !Out || UFGItemDescriptor::GetForm(Ore) != EResourceForm::RF_SOLID)
                                          return;
                                      Scope.Cancel();
-                                     ++MinerSlices;
+                                     CountMinerSlice(); // no #if in a macro's arguments: MSVC rejects it
+                                     // Progress in cycles, kept in the miner's own field: saved, and shown in its window.
                                      const float Cycle = FMath::Max(Self->GetProductionCycleTime(), 1e-4f);
                                      const int32 Items = FMath::Max(1, Miner->GetNumExtractedItemsPerCycle());
-                                     *Spare += Dt;
+                                     float Progress = Miner->mCurrentExtractProgress + Dt / Cycle;
                                      const int32 Room = (Out->GetSlotSize(0, Ore) - AtIndex(Out, 0)) / Items;
-                                     const int32 Cycles = FMath::Min(FMath::FloorToInt(*Spare / Cycle), Room);
+                                     const int32 Cycles = FMath::Min(FMath::FloorToInt(Progress), Room);
                                      if (Cycles > 0)
                                      {
                                          Out->AddStackToIndex(0, FInventoryStack(Cycles * Items, Ore), true);
-                                         *Spare -= Cycles * Cycle;
+                                         Progress -= Cycles;
                                      }
                                      // Blocked: no time banked for a burst, as the game does.
-                                     *Spare = FMath::Min(*Spare, Cycle);
+                                     Miner->mCurrentExtractProgress = FMath::Min(Progress, 1.f);
                                  });
+        // A Flux built over another miner keeps that miner's rate. Only miners can be built over one another. (The game's
+        // Upgrade_Implementation is empty, too short to hook; the hologram's construct has both machines.)
+        SUBSCRIBE_METHOD_VIRTUAL_AFTER(AFGBuildableHologram::Construct, GetMutableDefault<AFGResourceExtractorHologram>(),
+                                       [](AActor *const &Built, AFGBuildableHologram *Hologram, TArray<AActor *> &, FNetConstructionID) {
+                                           if (IsFlux(Built))
+                                               KeepRate(Cast<AFGBuildableResourceExtractor>(Hologram->GetUpgradedActor()), Cast<AFGBuildableFactory>(Built));
+                                       });
+        // Copy and Paste carry a Flux's rate. The copy is the local player's; the paste goes to the server as a typed rate does.
+        const auto Copied = [](const UObject *Self, UFGFactoryClipboardSettings *Settings) {
+            if (IsFlux(Self))
+                if (AHypermachinesSubsystem *Subsystem = Store(Self))
+                    CopiedSettings = Settings, CopiedRate = Subsystem->FluxRate(static_cast<const AFGBuildableFactory *>(Self));
+        };
+        const auto Pasted = [](AFGBuildableFactory *Self, UFGFactoryClipboardSettings *Settings, AFGPlayerController *Player) {
+            if (!IsFlux(Self) || !Settings || Settings != CopiedSettings.Get())
+                return;
+            if (Self->HasAuthority())
+            {
+                if (AHypermachinesSubsystem *Subsystem = Store(Self))
+                    Subsystem->SetFluxRate(Self, CopiedRate);
+            }
+            else if (auto *Remote = Player ? Player->GetRemoteCallObjectOfClass<UHypermachinesRemoteCallObject>() : nullptr)
+                Remote->Server_SetRate(Self, CopiedRate);
+        };
+        SUBSCRIBE_METHOD_VIRTUAL_AFTER(AFGBuildableManufacturer::CopySettings_Implementation, GetMutableDefault<AFGBuildableManufacturer>(),
+                                       [Copied](UFGFactoryClipboardSettings *const &Settings, AFGBuildableManufacturer *Self) {
+                                           Copied(Real<IFGFactoryClipboardInterface>(Self), Settings);
+                                       });
+        SUBSCRIBE_METHOD_VIRTUAL_AFTER(AFGBuildableResourceExtractorBase::CopySettings_Implementation, GetMutableDefault<AFGBuildableResourceExtractor>(),
+                                       [Copied](UFGFactoryClipboardSettings *const &Settings, AFGBuildableResourceExtractorBase *Self) {
+                                           Copied(Real<IFGFactoryClipboardInterface>(Self), Settings);
+                                       });
+        SUBSCRIBE_METHOD_VIRTUAL_AFTER(AFGBuildableManufacturer::PasteSettings_Implementation, GetMutableDefault<AFGBuildableManufacturer>(),
+                                       [Pasted](const bool &, AFGBuildableManufacturer *Self, UFGFactoryClipboardSettings *Settings, AFGPlayerController *Player) {
+                                           Pasted(Real<IFGFactoryClipboardInterface>(Self), Settings, Player);
+                                       });
+        SUBSCRIBE_METHOD_VIRTUAL_AFTER(AFGBuildableResourceExtractorBase::PasteSettings_Implementation, GetMutableDefault<AFGBuildableResourceExtractor>(),
+                                       [Pasted](const bool &, AFGBuildableResourceExtractorBase *Self, UFGFactoryClipboardSettings *Settings, AFGPlayerController *Player) {
+                                           Pasted(Real<IFGFactoryClipboardInterface>(Self), Settings, Player);
+                                       });
+        // A clipboard copied from a vanilla machine carries its clock and shards: a Hypermachine takes only the recipe.
+        SUBSCRIBE_METHOD_VIRTUAL(UFGManufacturerClipboardRCO::Server_PasteSettings_Implementation, GetMutableDefault<UFGManufacturerClipboardRCO>(),
+                                 [](auto &Scope, UFGManufacturerClipboardRCO *Self, AFGBuildableManufacturer *M, AFGCharacterPlayer *By, TSubclassOf<UFGRecipe> Recipe, float,
+                                    float, TSubclassOf<UFGPowerShardDescriptor>, TSubclassOf<UFGPowerShardDescriptor>) {
+                                     if (KindOf(M))
+                                         Scope(Self, M, By, Recipe, 1.f, 1.f, nullptr, nullptr);
+                                 });
+        SUBSCRIBE_METHOD_VIRTUAL(UFGResourceExtractorClipboardRCO::Server_PasteSettings_Implementation, GetMutableDefault<UFGResourceExtractorClipboardRCO>(),
+                                 [](auto &Scope, UFGResourceExtractorClipboardRCO *Self, AFGBuildableResourceExtractorBase *X, AFGCharacterPlayer *By, float, float,
+                                    TSubclassOf<UFGPowerShardDescriptor>, TSubclassOf<UFGPowerShardDescriptor>) {
+                                     if (KindOf(X))
+                                         Scope(Self, X, By, 1.f, 1.f, nullptr, nullptr);
+                                 });
+        // Hypermachine slots hold up to BigSlot items; a refund is handed out a stack to a slot, so give it in whole stacks.
+        SUBSCRIBE_METHOD_VIRTUAL_AFTER(AFGBuildable::GetDismantleRefund_Implementation, GetMutableDefault<AFGBuildableManufacturer>(), &SplitRefund);
         // Using a Flux opens its rate box instead of the machine's window, unless the box's own button asked for the window.
         SUBSCRIBE_METHOD_VIRTUAL(AFGBuildable::OnUse_Implementation, GetMutableDefault<AFGBuildableManufacturer>(),
                                  [](auto &Scope, AFGBuildable *Received, AFGCharacterPlayer *By, const FUseState &State) {
@@ -387,6 +469,28 @@ class FHypermachinesHooks
 #endif
     }
 
+    /** Server: a Flux built over Old starts at Old's rate. */
+    static void KeepRate(AFGBuildableResourceExtractor *Old, AFGBuildableFactory *New)
+    {
+        if (AHypermachinesSubsystem *Subsystem = Old && IsFlux(New) ? Store(New) : nullptr)
+            Subsystem->SetFluxRate(New, IsFlux(Old) ? Subsystem->FluxRate(Old)
+                                                   : 60.f * Old->GetNumExtractedItemsPerCycle() / FMath::Max(Old->GetProductionCycleTime(), 1e-4f));
+    }
+
+    static void SplitRefund(const AFGBuildable *Received, TArray<FInventoryStack> &Refund, bool)
+    {
+        if (!KindOf(Real<IFGDismantleInterface>(Received)))
+            return;
+        TArray<FInventoryStack> Whole;
+        for (const FInventoryStack &Stack : Refund)
+        {
+            const int32 Size = Stack.Item.GetItemClass() ? FMath::Max(1, UFGItemDescriptor::GetStackSize(Stack.Item.GetItemClass())) : MAX_int32;
+            for (int32 Left = Stack.NumItems; Left > 0; Left -= Size)
+                Whole.Add_GetRef(Stack).NumItems = FMath::Min(Left, Size);
+        }
+        Refund = MoveTemp(Whole);
+    }
+
     /** The vanilla window, through the hook above. */
     static void OpenMachineWindow(AFGBuildable *Machine, AFGCharacterPlayer *By)
     {
@@ -399,6 +503,13 @@ namespace
 {
 const TCHAR *const VanillaFactory = TEXT("/Game/FactoryGame/Buildable/Factory/");
 UClass *Load(const FString &Asset) { return LoadClass<UObject>(nullptr, *FString::Printf(TEXT("/Hypermachines/%s.%s_C"), *Asset, *Asset)); }
+FString TierSuffix(int32 Tier) { return Tier == Tiers ? FString(TEXT("Flux")) : FString::Printf(TEXT("Mk%d"), Tier + 1); }
+UClass *LoadResearch(int32 Tier) { return Load(TEXT("Research_Hypermachines") + TierSuffix(Tier)); }
+UTexture2D *Icon(int32 Tier)
+{
+    const FString Name = TEXT("T_Hyperminer") + TierSuffix(Tier) + TEXT("_512");
+    return LoadObject<UTexture2D>(nullptr, *FString::Printf(TEXT("/Hypermachines/Icons/%s.%s"), *Name, *Name));
+}
 
 TArray<FItemAmount> Items(std::initializer_list<TPair<const TCHAR *, int32>> List)
 {
@@ -427,11 +538,53 @@ void SetUp()
     };
     const FMachine Machines[] = {{TEXT("Hyperminer"), TEXT("MinerMk3/Desc_MinerMk3.Desc_MinerMk3_C"), true},
                                  {TEXT("Hypersmelter"), TEXT("SmelterMk1/Desc_SmelterMk1.Desc_SmelterMk1_C"), false}};
-    auto *Unlock = Cast<UHypermachinesUnlock>(UFGSchematic::GetUnlocks(UHypermachinesSchematic::StaticClass())[0]);
+    // Each tier unlocks at the same game stage as the Hyperbelt of its rate, so its belts are there when it is: Mk.1 on Alclad,
+    // Mk.2 alongside Tier 8, Mk.3 on Ficsite and Time Crystal, Mk.4 to Mk.6 and the Flux on Tier 9's SAM, dark matter and
+    // singularity parts. ponytail: amounts are a first pass; balance once played. One table for every machine, a per-machine
+    // scale when one needs it.
+    const TArray<FItemAmount> Research[Tiers + 1] = {
+        Items({{TEXT("ModularFrameHeavy"), 50}, {TEXT("Computer"), 100}, {TEXT("AluminumPlate"), 200}, {TEXT("AluminumCasing"), 200}}),
+        Items({{TEXT("ModularFrameFused"), 50}, {TEXT("ComputerSuper"), 50}, {TEXT("MotorLightweight"), 50}, {TEXT("SteelPipe"), 500}}),
+        Items({{TEXT("FicsiteMesh"), 200}, {TEXT("TimeCrystal"), 100}, {TEXT("QuantumOscillator"), 50}}),
+        Items({{TEXT("ModularFrameFused"), 50}, {TEXT("CoolingSystem"), 100}, {TEXT("ModularFrameLightweight"), 50}, {TEXT("SAMFluctuator"), 250}}),
+        Items({{TEXT("DarkMatter"), 200}, {TEXT("PressureConversionCube"), 50}, {TEXT("TemporalProcessor"), 50}}),
+        Items({{TEXT("SingularityCell"), 100}, {TEXT("TemporalProcessor"), 100}, {TEXT("QuantumOscillator"), 100}, {TEXT("ModularFrameFused"), 250}}),
+        Items({{TEXT("SingularityCell"), 200}, {TEXT("TemporalProcessor"), 200}, {TEXT("DarkMatter"), 500}, {TEXT("QuantumOscillator"), 200}}),
+    };
+    const TArray<FItemAmount> Build[Tiers + 1] = {
+        Items({{TEXT("ModularFrameHeavy"), 10}, {TEXT("Computer"), 20}, {TEXT("AluminumPlate"), 50}, {TEXT("AluminumCasing"), 50}}),
+        Items({{TEXT("ModularFrameFused"), 10}, {TEXT("ComputerSuper"), 5}, {TEXT("MotorLightweight"), 5}, {TEXT("SteelPipe"), 100}}),
+        Items({{TEXT("ModularFrameFused"), 20}, {TEXT("FicsiteMesh"), 50}, {TEXT("TimeCrystal"), 25}, {TEXT("QuantumOscillator"), 5}}),
+        Items({{TEXT("ModularFrameFused"), 20}, {TEXT("CoolingSystem"), 10}, {TEXT("ModularFrameLightweight"), 10}, {TEXT("SAMFluctuator"), 50}}),
+        Items({{TEXT("ModularFrameFused"), 25}, {TEXT("DarkMatter"), 50}, {TEXT("PressureConversionCube"), 10}, {TEXT("TemporalProcessor"), 5}}),
+        Items({{TEXT("ModularFrameFused"), 50}, {TEXT("DarkMatter"), 100}, {TEXT("SingularityCell"), 10}, {TEXT("TemporalProcessor"), 10}, {TEXT("QuantumOscillator"), 10}}),
+        Items({{TEXT("ModularFrameFused"), 50}, {TEXT("DarkMatter"), 200}, {TEXT("SingularityCell"), 20}, {TEXT("TemporalProcessor"), 20}, {TEXT("QuantumOscillator"), 20}}),
+    };
+    // One research per tier, unlocking that tier of every machine.
+    UHypermachinesUnlock *Unlocks[Tiers + 1] = {};
+    for (int32 Tier = 0; Tier <= Tiers; ++Tier)
+    {
+        UClass *Node = LoadResearch(Tier);
+        if (!Node)
+        {
+            UE_LOG(LogHypermachines, Error, TEXT("Could not load Research_Hypermachines%s; that tier cannot be unlocked"), *TierSuffix(Tier));
+            continue;
+        }
+        Node->AddToRoot();
+        Unlocks[Tier] = Cast<UHypermachinesUnlock>(UFGSchematic::GetUnlocks(Node)[0]);
+        const FText Both = FText::Format(NSLOCTEXT("Hypermachines", "ResearchMachines", "the {0} and {1}"), KindName({true, Tier}), KindName({false, Tier}));
+        Node->GetDefaultObject<UHypermachinesResearch>()->Setup(
+            Tier == Tiers ? NSLOCTEXT("Hypermachines", "ResearchFluxName", "Hypermachines Flux")
+                          : FText::Format(NSLOCTEXT("Hypermachines", "ResearchName", "Hypermachines Mk.{0}"), FText::AsNumber(Tier + 1)),
+            Tier == Tiers ? FText::Format(NSLOCTEXT("Hypermachines", "ResearchFluxInfo", "Unlocks {0}: the rate you type, up to {1} a minute."), Both,
+                                          FText::AsNumber(int32(FluxMax)))
+                          : FText::Format(NSLOCTEXT("Hypermachines", "ResearchInfo", "Unlocks {0}: {1} a minute."), Both, FText::AsNumber(int32(TierRates[Tier]))),
+            Research[Tier], Icon(Tier));
+    }
     for (const FMachine &Machine : Machines)
         for (int32 Tier = 0; Tier <= Tiers; ++Tier)
         {
-            const FString Asset = FString(Machine.Asset) + (Tier == Tiers ? FString(TEXT("Flux")) : FString::Printf(TEXT("Mk%d"), Tier + 1));
+            const FString Asset = FString(Machine.Asset) + TierSuffix(Tier);
             UClass *Buildable = Load(TEXT("Build_") + Asset), *Descriptor = Load(TEXT("Desc_") + Asset), *Recipe = Load(TEXT("Recipe_") + Asset);
             UClass *Vanilla = LoadClass<UObject>(nullptr, *(FString(VanillaFactory) + Machine.VanillaDescriptor));
             if (!Buildable || !Descriptor || !Recipe)
@@ -444,25 +597,23 @@ void SetUp()
                 Class->AddToRoot();
             const FKind Kind{Machine.bMiner, Tier};
             Kinds.Add(Buildable, Kind);
+            FHypermachinesHooks::SetDefaultPower(Buildable, Kind, Tier == Tiers ? FluxDefault : TierRates[Tier]);
             const FText Name = KindName(Kind);
             const FText Rate = FText::AsNumber(int32(Tier == Tiers ? FluxMax : TierRates[Tier]));
             const FText Description =
                 Machine.bMiner ? (Tier == Tiers ? FText::Format(NSLOCTEXT("Hypermachines", "MinerFluxInfo",
-                                                                          "Mines the rate you type, up to {0} a minute, on any node at any clock speed. Use it to set the rate."), Rate)
+                                                                          "Mines the rate you type, up to {0} a minute, on any node. Use it to set the rate."), Rate)
                                                 : FText::Format(NSLOCTEXT("Hypermachines", "MinerInfo",
-                                                                          "Mines {0} a minute on a normal node at 100%: half on an impure node, double on a pure one."), Rate))
+                                                                          "Mines {0} a minute on a normal node: half on an impure node, double on a pure one."), Rate))
                                : (Tier == Tiers ? FText::Format(NSLOCTEXT("Hypermachines", "SmelterFluxInfo",
-                                                                          "Smelts at the rate you type, up to {0} of its product a minute, at any clock speed. Use it to set the rate."), Rate)
-                                                : FText::Format(NSLOCTEXT("Hypermachines", "SmelterInfo", "Smelts {0} of its product a minute at 100%."), Rate));
+                                                                          "Smelts at the rate you type, up to {0} of its product a minute. Use it to set the rate."), Rate)
+                                                : FText::Format(NSLOCTEXT("Hypermachines", "SmelterInfo", "Smelts {0} of its product a minute."), Rate));
             SetText(Buildable->GetDefaultObject(), TEXT("mDisplayName"), Name);
             SetText(Buildable->GetDefaultObject(), TEXT("mDescription"), Description);
             Descriptor->GetDefaultObject<UHypermachinesDescriptor>()->Setup(Buildable, Vanilla, Name, Description, .01f * (Tier + 1));
-            // ponytail: one cost per machine for the test build; tiers and a MAM tree when it is balanced.
-            Recipe->GetDefaultObject<UHypermachinesRecipe>()->Setup(
-                Descriptor, Machine.bMiner ? Items({{TEXT("ModularFrame"), 5}, {TEXT("Motor"), 5}, {TEXT("Cable"), 20}})
-                                           : Items({{TEXT("IronPlateReinforced"), 5}, {TEXT("Rotor"), 5}, {TEXT("Cable"), 20}}));
-            if (Unlock)
-                Unlock->Add(Recipe);
+            Recipe->GetDefaultObject<UHypermachinesRecipe>()->Setup(Descriptor, Build[Tier]);
+            if (Unlocks[Tier])
+                Unlocks[Tier]->Add(Recipe);
         }
     UE_LOG(LogHypermachines, Display, TEXT("%d Hypermachines set up"), Kinds.Num());
 }
@@ -497,7 +648,23 @@ UHypermachinesSchematic::UHypermachinesSchematic()
 {
     mType = ESchematicType::EST_Custom;
     mDisplayName = NSLOCTEXT("Hypermachines", "Schematic", "Hypermachines");
-    mUnlocks.Add(CreateDefaultSubobject<UHypermachinesUnlock>(TEXT("HypermachinesRecipes")));
+}
+
+UHypermachinesResearch::UHypermachinesResearch()
+{
+    mType = ESchematicType::EST_MAM;
+    mTimeToComplete = 3.f;
+    mUnlocks.Add(CreateDefaultSubobject<UHypermachinesUnlock>(TEXT("Recipes")));
+}
+
+void UHypermachinesResearch::Setup(const FText &Name, const FText &Description, const TArray<FItemAmount> &Cost, UTexture2D *IconTexture)
+{
+    mDisplayName = Name;
+    mDescription = Description;
+    mCost = Cost;
+    mSmallSchematicIcon = IconTexture;
+    mSchematicIcon.SetResourceObject(IconTexture);
+    mSchematicIcon.ImageSize = FVector2D(256.f, 256.f);
 }
 
 UHypermachinesGameInstanceModule::UHypermachinesGameInstanceModule()
@@ -522,6 +689,38 @@ UHypermachinesWorldModule::UHypermachinesWorldModule()
     mSchematics.Add(UHypermachinesSchematic::StaticClass());
 }
 
+void UHypermachinesWorldModule::DispatchLifecycleEvent(ELifecyclePhase Phase)
+{
+    if (Phase == ELifecyclePhase::CONSTRUCTION)
+    {
+        // Before SML registers this module's content: the MAM tree and its researches.
+        if (UClass *Tree = Load(TEXT("ResearchTree_Hypermachines")))
+        {
+            mResearchTrees.AddUnique(Tree);
+            UObject *Defaults = Tree->GetDefaultObject();
+            if (UTexture2D *TreeIcon = Icon(Tiers))
+                if (auto *Brush = FindFProperty<FStructProperty>(UFGResearchTree::StaticClass(), TEXT("mResearchTreeIcon")))
+                {
+                    FSlateBrush *Value = Brush->ContainerPtrToValuePtr<FSlateBrush>(Defaults);
+                    Value->SetResourceObject(TreeIcon);
+                    Value->ImageSize = FVector2D(256.f, 256.f);
+                }
+            const FText Name = NSLOCTEXT("Hypermachines", "ResearchTree", "Hypermachines");
+            const FText Info = NSLOCTEXT("Hypermachines", "ResearchTreeInfo", "Miners and smelters far faster than vanilla, in six tiers and a Flux.");
+            SetText(Defaults, TEXT("mDisplayName"), Name);
+            SetText(Defaults, TEXT("mPreUnlockDisplayName"), Name);
+            SetText(Defaults, TEXT("mPreUnlockDescription"), Info);
+            SetText(Defaults, TEXT("mPostUnlockDescription"), Info);
+        }
+        else
+            UE_LOG(LogHypermachines, Error, TEXT("Could not load the Hypermachines research tree; nothing can be unlocked"));
+        for (int32 Tier = 0; Tier <= Tiers; ++Tier)
+            if (UClass *Node = LoadResearch(Tier))
+                mSchematics.AddUnique(Node);
+    }
+    Super::DispatchLifecycleEvent(Phase);
+}
+
 #if HYPERMACHINES_SELFTEST
 #include "SelfTest.inl"
 #endif
@@ -536,6 +735,7 @@ void AHypermachinesSubsystem::GetLifetimeReplicatedProps(TArray<FLifetimePropert
 {
     Super::GetLifetimeReplicatedProps(OutLifetimeProps);
     DOREPLIFETIME(AHypermachinesSubsystem, Rates);
+    DOREPLIFETIME(AHypermachinesSubsystem, LastTyped);
 }
 
 void AHypermachinesSubsystem::BeginPlay()
@@ -550,6 +750,11 @@ void AHypermachinesSubsystem::BeginPlay()
 #endif
 }
 
+void AHypermachinesSubsystem::PostLoadGame_Implementation(int32 SaveVersion, int32 GameVersion)
+{
+    UE_LOG(LogHypermachines, Display, TEXT("%d Flux rates loaded, last set %.0f a minute"), Rates.Num(), LastTyped);
+}
+
 void AHypermachinesSubsystem::Unlock()
 {
     AFGSchematicManager *Manager = AFGSchematicManager::Get(GetWorld());
@@ -559,15 +764,19 @@ void AHypermachinesSubsystem::Unlock()
         GetWorldTimerManager().SetTimer(Retry, this, &AHypermachinesSubsystem::Unlock, 1.f, false);
         return;
     }
+    // A save made with a test build (which granted the marker to every save) keeps every tier; new saves research them.
     if (!Manager->IsSchematicPurchased(UHypermachinesSchematic::StaticClass()))
-        Manager->GiveAccessToSchematic(UHypermachinesSchematic::StaticClass(), nullptr,
-                                       ESchematicUnlockFlags::Force | ESchematicUnlockFlags::SuppressNarrativeMessages | ESchematicUnlockFlags::BlockTelemetry);
+        return;
+    for (int32 Tier = 0; Tier <= Tiers; ++Tier)
+        if (UClass *Node = LoadResearch(Tier); Node && !Manager->IsSchematicPurchased(Node))
+            Manager->GiveAccessToSchematic(Node, nullptr,
+                                           ESchematicUnlockFlags::Force | ESchematicUnlockFlags::SuppressNarrativeMessages | ESchematicUnlockFlags::BlockTelemetry);
 }
 
 float AHypermachinesSubsystem::FluxRate(const AFGBuildableFactory *Machine) const
 {
     const FHypermachinesRate *Found = Rates.FindByPredicate([Machine](const FHypermachinesRate &Rate) { return Rate.Machine == Machine; });
-    return Found ? Found->PerMinute : FluxDefault;
+    return Found ? Found->PerMinute : LastTyped > 0.f ? LastTyped : FluxDefault;
 }
 
 void AHypermachinesSubsystem::SetFluxRate(AFGBuildableFactory *Machine, float PerMinute)
@@ -579,6 +788,7 @@ void AHypermachinesSubsystem::SetFluxRate(AFGBuildableFactory *Machine, float Pe
         Found->PerMinute = PerMinute;
     else
         Rates.Add({Machine, PerMinute});
+    LastTyped = PerMinute;
     UE_LOG(LogHypermachines, Display, TEXT("%s set to %.0f a minute"), *Machine->GetName(), PerMinute);
 }
 
@@ -590,12 +800,19 @@ void AHypermachinesSubsystem::Tick(float DeltaSeconds)
     // ponytail: every Hypermachine every frame, found by class; fine for hundreds, a registry if saves grow to thousands.
     TSet<const AFGBuildableFactory *> Live;
     for (const auto &[Class, Kind] : Kinds)
+    {
+        if (Kind.Tier == Tiers)
+            FHypermachinesHooks::SetDefaultPower(Class, Kind, LastTyped > 0.f ? LastTyped : FluxDefault);
         for (TActorIterator<AFGBuildableFactory> It(GetWorld(), const_cast<UClass *>(Class)); It; ++It)
             if (It->GetClass() == Class && !It->IsActorBeingDestroyed())
             {
                 Live.Add(*It);
+                // A new Flux (built, Blueprinted or pasted) starts at the last rate set, and keeps it.
+                if (Kind.Tier == Tiers && HasAuthority() && !Rates.ContainsByPredicate([M = *It](const FHypermachinesRate &Rate) { return Rate.Machine == M; }))
+                    Rates.Add({*It, FluxRate(*It)});
                 FHypermachinesHooks::Configure(*It, Kind, Kind.Tier == Tiers ? FluxRate(*It) : TierRates[Kind.Tier]);
             }
+    }
     FHypermachinesHooks::Forget(Live);
 }
 
@@ -709,16 +926,20 @@ TSharedRef<SWidget> UHypermachinesRateWidget::RebuildWidget()
                 return FText::Format(NSLOCTEXT("Hypermachines", "BoxRate", "{0} / MIN"), FText::AsNumber(PerMinute()));
             })],
         PanelRaised, FMargin(16, 10));
+    // The tier rates, then the Flux's most.
     auto Presets = SNew(SHorizontalBox);
-    for (const int32 Preset : {2400, 10000, 30000, 60000, 120000, 240000})
-        Presets->AddSlot().FillWidth(1).Padding(0, 0, Preset == 240000 ? 0 : 6, 0)[Action(FText::AsNumber(Preset), [this, Preset] {
+    for (int32 Tier = 0; Tier <= Tiers; ++Tier)
+    {
+        const int32 Preset = int32(Tier == Tiers ? FluxMax : TierRates[Tier]);
+        Presets->AddSlot().FillWidth(1).Padding(0, 0, Tier == Tiers ? 0 : 4, 0)[Action(FText::AsNumber(Preset), [this, Preset] {
             if (Field)
                 Field->SetText(FText::FromString(FString::FromInt(Preset)));
             return FReply::Handled();
         })];
-    const FText Hint = Kind && Kind->bMiner
-                           ? NSLOCTEXT("Hypermachines", "BoxHintMiner", "Items mined a minute, on any node at any clock speed. Up to 240,000.")
-                           : NSLOCTEXT("Hypermachines", "BoxHintSmelter", "Items of the recipe's product a minute, at any clock speed. Up to 240,000.");
+    }
+    const FText Most = FText::AsNumber(int32(FluxMax));
+    const FText Hint = Kind && Kind->bMiner ? FText::Format(NSLOCTEXT("Hypermachines", "BoxHintMiner", "Items mined a minute, on any node. Up to {0}."), Most)
+                                            : FText::Format(NSLOCTEXT("Hypermachines", "BoxHintSmelter", "Items of the recipe's product a minute. Up to {0}."), Most);
     const auto Body =
         SNew(SVerticalBox) + SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 6)[Text(NSLOCTEXT("Hypermachines", "BoxLabel", "RATE (ITEMS PER MINUTE)"), 12, TextMuted, true)] +
         SVerticalBox::Slot().AutoHeight().Padding(0, 0, 0, 10)[SAssignNew(Field, SEditableTextBox)
@@ -767,10 +988,20 @@ FReply UHypermachinesRateWidget::Apply()
     for (const TCHAR Char : Field ? Field->GetText().ToString() : FString())
         if (FChar::IsDigit(Char))
             Digits.AppendChar(Char);
+    // Nothing usable, or over the most: say so and keep the box open, the field showing what would be set.
+    const double Typed = Digits.IsEmpty() ? 0 : FCString::Atod(*Digits);
+    if (Field && (Typed < FluxMin || Typed > FluxMax))
+    {
+        if (Typed > FluxMax)
+            Field->SetText(FText::FromString(FString::FromInt(int32(FluxMax))));
+        Field->SetError(FText::Format(NSLOCTEXT("Hypermachines", "BoxRange", "Type a rate from {0} to {1}."), FText::AsNumber(int32(FluxMin)), FText::AsNumber(int32(FluxMax))));
+        FSlateApplication::Get().SetKeyboardFocus(Field);
+        return FReply::Handled();
+    }
     auto *Player = Cast<AFGPlayerController>(GetOwningPlayer());
     auto *Machine = Cast<AFGBuildableFactory>(mInteractObject);
-    if (auto *Remote = Player && Machine && !Digits.IsEmpty() ? Player->GetRemoteCallObjectOfClass<UHypermachinesRemoteCallObject>() : nullptr)
-        Remote->Server_SetRate(Machine, FCString::Atof(*Digits));
+    if (auto *Remote = Player && Machine ? Player->GetRemoteCallObjectOfClass<UHypermachinesRemoteCallObject>() : nullptr)
+        Remote->Server_SetRate(Machine, float(Typed));
     return Close();
 }
 

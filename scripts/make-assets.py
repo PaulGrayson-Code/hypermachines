@@ -1,8 +1,9 @@
-"""Run inside the CSS Unreal Editor: creates Hypermachines' Blueprint classes, models and icons.
+"""Run inside the CSS Unreal Editor: creates Hypermachines' Blueprint classes, models, icons and MAM research tree.
 
 Each building is a child of its vanilla one (so it keeps the hologram, model, UI and behaviour) with its tier's parts
-bolted on (scripts/make-models.py), plus a build menu descriptor and a recipe. Names, costs, rates and the unlock are set
-at runtime (Hypermachines.cpp).
+bolted on (scripts/make-models.py), plus a build menu descriptor and a recipe. Each tier has a research in
+ResearchTree_Hypermachines. Names, costs, rates, research text and what each research unlocks are set at runtime
+(Hypermachines.cpp).
 """
 import json
 from pathlib import Path
@@ -35,6 +36,47 @@ for name, parent in MACHINES:
         blueprint("Build_" + name + tier, parent_class)
         blueprint("Desc_" + name + tier, unreal.load_class(None, "/Script/Hypermachines.HypermachinesDescriptor"))
         blueprint("Recipe_" + name + tier, unreal.load_class(None, "/Script/Hypermachines.HypermachinesRecipe"))
+for tier in TIERS:
+    blueprint("Research_Hypermachines" + tier, unreal.load_class(None, "/Script/Hypermachines.HypermachinesResearch"))
+
+# The MAM research tree: one column, Mk.1 at the top, each leading to the next. The node data is a Blueprint struct,
+# so it is filled in from text with the game's own field names (as Hyperpipes' make-assets.py). Its text and icon are set
+# at runtime.
+X, Y = "X_2_3FF107F84D30EB52DD50898C7D2CAD67", "Y_4_F18C5B824136D7759146338CAA496F0A"
+
+
+def coordinate(row):
+    return "(%s=3,%s=%d)" % (X, Y, row)
+
+
+tree = blueprint("ResearchTree_Hypermachines", unreal.FGResearchTree)
+tree_class = tree.generated_class()
+tree_defaults = unreal.get_default_object(tree_class)
+node_class = unreal.EditorAssetLibrary.load_blueprint_class("/Game/FactoryGame/Schematics/Research/BPD_ResearchTreeNode")
+nodes = []
+for row, tier in enumerate(TIERS):
+    research = "Research_Hypermachines" + tier
+    data = ["Schematic_27_3663A42446FDB4387D0C81AFC23E225B=\"/Script/Engine.BlueprintGeneratedClass'/Hypermachines/%s.%s_C'\"" % (research, research),
+            "Coordinates_23_5A3DE6C040C7026EDEA49E9CE8612292=" + coordinate(row)]
+    if row > 0:
+        data.append("Parents_20_7A099B96409362536B743BA1CC77C234=(%s)" % coordinate(row - 1))
+    if row < len(TIERS) - 1:
+        data.append("ChildrenAndRoads_34_758C9E0D4F09DAF4BBAD309358952A0A=((%s, (Points_10_9533B9104470D8E053E7ACA5C4C9F865=(%s))))"
+                    % (coordinate(row + 1), coordinate(row + 1)))
+    node = unreal.new_object(node_class, outer=tree_defaults, name="HypermachinesNode" + tier)
+    struct = node.get_editor_property("mNodeDataStruct")
+    struct.import_text("(" + ",".join(data) + ")")
+    node.set_editor_property("mNodeDataStruct", struct)
+    if research not in node.get_editor_property("mNodeDataStruct").export_text():
+        raise RuntimeError("Research node %s did not take its data" % tier)
+    nodes.append(node)
+unreal.FGResearchTree.set_nodes(tree_class, nodes)
+unreal.BlueprintEditorLibrary.compile_blueprint(tree)
+# set_nodes doesn't mark the asset dirty, and blueprint() saved it already: save regardless, or the nodes are lost.
+if not unreal.EditorAssetLibrary.save_loaded_asset(tree, only_if_is_dirty=False):
+    raise RuntimeError("Could not save the research tree")
+if len(unreal.FGResearchTree.get_nodes(tree.generated_class())) != len(TIERS):
+    raise RuntimeError("The research tree lost its nodes")
 
 # Models. Ours are drawn beside the game's own mesh (as Hyperdepot's make-assets.py).
 assets = Path(__file__).resolve().parents[1] / "assets"
@@ -208,4 +250,4 @@ for name, _ in MACHINES:
         save(descriptor)
         if unreal.get_default_object(descriptor.generated_class()).get_editor_property("mSmallIcon") is None:
             raise RuntimeError("Desc_%s%s did not keep its icon" % (name, tier))
-unreal.log("Hypermachines: classes, models and icons created")
+unreal.log("Hypermachines: classes, research tree, models and icons created")

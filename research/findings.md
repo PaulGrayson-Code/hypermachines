@@ -138,3 +138,18 @@ multiplayer clients, and save/load of the larger slots.
   raised, and one C++ manufacturer class that does batch production (section 6) instead of slicing.
 - One machine can make 1.2M items a minute; Hyperbelt's belts (120k, Flux 240k) are now the limit, not the machines.
 - Miners need only their own values plus a bigger output slot.
+
+## 7. Power
+
+Until 2026-12-16 every Hypermachine drew the vanilla building's power at every tier (45 MW miner, 4 MW smelter), as the
+Blueprint children inherited `mPowerConsumption` and the clock is pinned at 1. Now `PowerFor` scales the vanilla draw by
+rate^0.6 (Mk3 miner 45 MW at 240/min, smelter 4 MW at 30/min; whole MW, at least 1), set on each class default object
+(build menu, Flux at 2,400) and per machine every frame (a Flux follows its typed rate):
+
+| Rate (/min) | 2,400 | 10,000 | 30,000 | 60,000 | 90,000 | 120,000 | Flux 240,000 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Miner MW | 179 | 422 | 815 | 1,236 | 1,576 | 1,873 | 2,839 |
+| Smelter MW | 55 | 131 | 252 | 383 | 488 | 580 | 879 |
+
+The self-test checks these and that the power info's target follows straight away (`RecalculateProducingPowerConsumption`
+does push it). Its server runs with `FG.GameRules.NoPower`, so running on a real grid is checked by hand.

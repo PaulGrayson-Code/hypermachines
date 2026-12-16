@@ -45,13 +45,25 @@ class HYPERMACHINES_API UHypermachinesUnlock : public UFGUnlockRecipe
     void Add(TSubclassOf<UFGRecipe> Recipe) { mRecipes.AddUnique(Recipe); }
 };
 
-/** Hidden schematic the subsystem grants on every save, so the machines are in the build menu from the start (test build). */
+/** Hidden marker of a save made with a test build (which granted it to every save). It unlocks nothing; a save that has it is
+ * given every research (AHypermachinesSubsystem::Unlock). Kept registered so those saves still resolve it. */
 UCLASS()
 class HYPERMACHINES_API UHypermachinesSchematic : public UFGSchematic
 {
     GENERATED_BODY()
   public:
     UHypermachinesSchematic();
+};
+
+/** One MAM research per tier, unlocking that tier of every Hypermachine; Blueprint children are the nodes of
+ * ResearchTree_Hypermachines (scripts/make-assets.py). */
+UCLASS(Blueprintable)
+class HYPERMACHINES_API UHypermachinesResearch : public UFGSchematic
+{
+    GENERATED_BODY()
+  public:
+    UHypermachinesResearch();
+    void Setup(const FText &Name, const FText &Description, const TArray<FItemAmount> &Cost, UTexture2D *Icon);
 };
 
 /** A Flux machine's typed rate. */
@@ -76,8 +88,9 @@ class HYPERMACHINES_API AHypermachinesSubsystem : public AModSubsystem, public I
     virtual void BeginPlay() override;
     virtual void Tick(float DeltaSeconds) override;
     virtual bool ShouldSave_Implementation() const override { return true; }
+    virtual void PostLoadGame_Implementation(int32 SaveVersion, int32 GameVersion) override;
 
-    /** A Flux machine's rate, or the default until one is typed in. */
+    /** A Flux machine's rate, or the last rate set (the default before any) for one not yet seen. */
     float FluxRate(const class AFGBuildableFactory *Machine) const;
     /** Server. */
     void SetFluxRate(class AFGBuildableFactory *Machine, float PerMinute);
@@ -87,6 +100,9 @@ class HYPERMACHINES_API AHypermachinesSubsystem : public AModSubsystem, public I
     FTimerHandle Retry;
     UPROPERTY(SaveGame, Replicated)
     TArray<FHypermachinesRate> Rates;
+    /** The last rate set on any Flux: what a new one starts at. */
+    UPROPERTY(SaveGame, Replicated)
+    float LastTyped = 0.f;
 };
 
 UCLASS()
@@ -104,6 +120,7 @@ class HYPERMACHINES_API UHypermachinesWorldModule : public UGameWorldModule
     GENERATED_BODY()
   public:
     UHypermachinesWorldModule();
+    virtual void DispatchLifecycleEvent(ELifecyclePhase Phase) override;
 };
 
 /** Carries a typed rate to the server. */

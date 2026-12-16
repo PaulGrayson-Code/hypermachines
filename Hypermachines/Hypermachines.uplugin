@@ -4,7 +4,7 @@
   "VersionName": "0.1.0",
   "SemVersion": "0.1.0",
   "FriendlyName": "Hypermachines",
-  "Description": "Test build: Hyperminers and Hypersmelters in six tiers to match Hyperbelt, and a Flux of each that runs at the rate you type, up to 240,000 a minute.",
+  "Description": "Hyperminers and Hypersmelters in six tiers to match Hyperbelt, and a Flux of each that runs at the rate you type, up to 240,000 a minute. Each tier is researched in the MAM.",
   "CreatedBy": "josh-tf",
   "CreatedByURL": "https://github.com/josh-tf",
   "Category": "Production",
@@ -15,6 +15,9 @@
   "AcceptsAnyRemoteVersion": false,
   "Modules": [
     { "Name": "Hypermachines", "Type": "Runtime", "LoadingPhase": "PostDefault" }
+  ],
+  "LocalizationTargets": [
+    { "Name": "Hypermachines", "LoadingPolicy": "Always", "ConfigGenerationPolicy": "Never" }
   ],
   "Plugins": [
     { "Name": "SML", "Enabled": true, "SemVersion": "^3.12.1" }
