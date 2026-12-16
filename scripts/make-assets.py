@@ -160,7 +160,10 @@ def root(blueprint):
 
 # Where each machine's own mesh sits in its actor (its FGColoredInstanceMeshProxy, from the client's Blueprint): ours
 # goes there too.
-PLACES = {"Hyperminer": unreal.Transform(), "Hypersmelter": unreal.Transform(location=[0, -30, 0], rotation=[0, 0, 180])}
+# Named angles: a bare list's order is not (roll, pitch, yaw) everywhere, and [0, 0, 180] once rolled the smelter's
+# parts upside down under the floor.
+PLACES = {"Hyperminer": (unreal.Vector(0, 0, 0), unreal.Rotator(roll=0, pitch=0, yaw=0)),
+          "Hypersmelter": (unreal.Vector(0, -30, 0), unreal.Rotator(roll=0, pitch=0, yaw=180))}
 for name, _ in MACHINES:
     for tier in TIERS:
         mesh = model(name + tier, tier)
@@ -174,12 +177,16 @@ for name, _ in MACHINES:
         parts.set_editor_property("static_mesh", mesh)
         parts.set_editor_property("mobility", unreal.ComponentMobility.STATIC)
         parts.set_collision_profile_name("NoCollision")
-        parts.set_editor_property("relative_location", PLACES[name].translation)
-        parts.set_editor_property("relative_rotation", PLACES[name].rotation.rotator())
+        parts.set_editor_property("relative_location", PLACES[name][0])
+        parts.set_editor_property("relative_rotation", PLACES[name][1])
         unreal.BlueprintEditorLibrary.compile_blueprint(building)
         save(building)
-        if component(building, "HypermachinesParts")[1].static_mesh != mesh:
+        kept = component(building, "HypermachinesParts")[1]
+        if kept.static_mesh != mesh:
             raise RuntimeError("Build_%s%s did not keep its parts" % (name, tier))
+        turn, want = kept.get_editor_property("relative_rotation"), PLACES[name][1]
+        if any(abs((a - b + 180) % 360 - 180) > .1 for a, b in ((turn.roll, want.roll), (turn.pitch, want.pitch), (turn.yaw, want.yaw))):
+            raise RuntimeError("Build_%s%s's parts turned %s, not %s" % (name, tier, turn, want))
 
 
 # Build menu icons: the game's, with a tier badge (make-models.py).
