@@ -1,13 +1,13 @@
-"""Builds the parts Hypermachines bolts onto the vanilla miner and smelter, one set per tier, and the build menu icons.
-Headless Blender 4.3:
+"""Builds the parts Hypermachines bolts onto each vanilla machine (scripts/machines.py), one set per tier, and the build
+menu icons. Headless Blender 4.3:
 
     blender -b --factory-startup --python scripts/make-models.py [-- preview-dir [machine tier ...]]
 
-Output: assets/SM_Hyper{miner,smelter}{Mk1..Mk6,Flux}.obj (imported by make-assets.py), assets/T_HypermachinesLight*.png
-and assets/icons/. Authoring only: the OBJs are committed, so a build needs none of this. It needs the shared parts kit
-(../tools/blender-parts, in the satisfactory folder) and the game's meshes (tools/asset-export/export.sh hypermachines/vanilla
-Buildable/Factory/MinerMk3 Buildable/Factory/SmelterMk1; Coffee Stain's, kept out of git): parts are fitted to sections of
-them.
+machine is a machines.py name (Hyperminer). Output: assets/SM_<machine><tier>.obj (imported by make-assets.py),
+assets/T_HypermachinesLight*.png and assets/icons/. Authoring only: the OBJs are committed, so a build needs none of this. It
+needs the shared parts kit (../tools/blender-parts, in the satisfactory folder) and the game's meshes
+(tools/asset-export/export.sh hypermachines/vanilla Buildable/Factory/<folder> for each machine; Coffee Stain's, kept out of
+git): parts are fitted to sections of them. A new machine is a parts function below, named in PARTS.
 
 Every tier glows in its Hyperbelt colour and adds an upgrade to the one before. Places measured with tools/model-survey
 (cm, the game's mesh as Blender imports it):
@@ -15,6 +15,50 @@ Every tier glows in its Hyperbelt colour and adds an upgrade to the one before. 
          y 55..320; head z 1600..1760, x +-150, y -85..350; deck z 808 for |x| < 250, y -380..300 (narrower further out)
   smelter: roof z 360 for |x| < 160, y -160..0 (a ladder past x 150); back block |x| < 120, y 200..360, z 280; tower
            y -400..-200 z 436; chimney at (-217, -283): pipe radius 18 under bellows up to z 524
+  constructor: four towers radius 35 at (+-147, +-176), z 300..555, each on a pedestal (z 290: 150 x 150 round it); roof
+           frame z 560..620; the frame's feet x +-345, y +-290
+  assembler: arch legs x +-(229..418), |y| < 146, up to z 600; head |x| < 151, |y| < 134 at z 780, top z 800; end blocks'
+           roofs z 297 at |x| < 250, |y| 470..580
+  foundry: stack x -209..-137, y -347..-158, z 450..869 (slanted); high block x -30..365, y -400..306 (open at the back above
+           z 260), the stack's block x < -30, y < -150; roof z 445..456
+  manufacturer: two exhaust stacks (two pipes each) at x -538 and -658, y -598..-442, up to z 1211; tanks at (+-290, -560)
+           radius ~150 to z 470; roof ridge z 1128 at y -550; side blocks' roofs z 311..325; open bay under the front roof
+  water pump: stack at (-412, -322) radius ~85 from z 600 to its cap's top z 1530 (flange z 900, a nozzle out to x -580 at
+           z 1030..1080, the vented cap from z 1250); wheel x -260..410, y -520..430, top z 1400; float tubes' tops z 350 at
+           x +-600 (y -500..400) and round the front (y -800..-900); the hull is under the water
+  oil pump: tanks at (+-208, -433) radius 136 from z 400 to their lids at z 894; tower x -130..198, y 100..455 for z
+           1150..1550; head z 1600..1690 over x +-256, y -417..538
+  refinery: chimney at (0, 960) radius ~52 from z 1550 to 3020 (flanges at z ~2000 and ~2300, its wide top z 2620..3020);
+           upper tank x +-220, y -450..-900, z 1400..2120 (flat top); vessel y 380..850 from z 400 to 1560; pipe bridge z 1850..1950
+  packager: tank at (-225, 205) radius 175, z 530..1150 (a handle over its top, feet down to z ~1080); base block |x| < 360,
+           |y| < 395 up to z 540, inside a frame of posts at |y| ~430
+  blender: bowl round (-250, 0) under a lid, rim radius 475..490 at z 1300..1377 (two lips; the lid flush with the top), centred (-259, 0), wall z
+           1130..1300, cone down to z 650 (the deck's slanted truss comes within its reach below z ~1000); base
+           block z 60..380, x -800..830, |y| < 780; side frames up to z 1050 at |y| ~720
+  coal generator: chimney at (-290, -900) radius ~100 from z 1450 to 2700 (wider, ~125, from z 900; a flange at 2700..2800,
+           then radius ~77 to its two prongs at z 3578); generator housing |x| < 300, y -100..1250, roof z ~870 between side
+           frames at |x| 340..470; boiler block y -1150..-380
+  fuel generator: two stacks at y ~-90 and ~80 radius ~30 from the deck (z 1640) to z 2640, collars z 2230..2420; a truss
+           |y| < 120 from z 1000 to the deck; body block |x| < 520, y -500..620 at z 600..750
+  nuclear plant: cooling tower round (0, 0), radius ~930 at its rim (z 3600), flaring from its waist (r ~770, z 2600..3200,
+           vent slats at z 3030..3200 and 2550..2640); the back block x +-540, y -2300..-750 up to z 3420 meets it below
+           z 3430; a front box x +-600, y 1550..2000 up to z ~800
+  converter: glass crystal from its bottom vertex (z 600) to its top one (z 1748), widest (r ~790, a diamond from above)
+           at z 1100, its top a square pyramid from z 1610; base block |x|, |y| < 720 up to z ~460 (pipes on top), in a rail
+           frame out to 800 at z 0..100; the animated panels (SM_VAT_Converter) stay inside the glass
+  particle accelerator (the mesh's own axes: its actor turns it 180 and moves it to (1000, -200)): control block x -880..-290,
+           a cage y 500..1400 at z 900..1520 under a core box (y 680..1180) to z 1840; a low deck y -960..500, its roof z 509 at x -650..-300 (lower outside that)
+           (~700 under the cage); the big ring in the plane y ~950 round (1000, z 1700), r ~1500, meets the core's top at x
+           ~-280; the middle and small rings stand on diagonals across the deck, out to x 2820
+  quantum encoder: round housing r ~1000 round (0, 0) up to z 450 under the animated arm (SK_QuantumEncoder_01, separate,
+           sweeps |x| < 935 up to z 1400: keep clear); back block y 1300..2600, |x| < 800, up to z ~600 (railings on top);
+           chimney at (-830, 1880) r ~45 to z 726; narrow end y -2150..-1450 up to z ~420; rail frame out to |x| 1100 at z < 120
+  pressurizer: body round (0, 0) r ~360 from the ground to its roof's lip (z 1210..1240), a nozzle r ~70 on the roof to z
+           1337; three exhaust tubes slant out of it below z ~1000 at (0, 650) and (+-560, -300); the pistons (SK_Fracker_01,
+           animated) rise through the roof at (+-200, 140) and (0, -220) up to z 2218; a triangle frame on the ground with tips
+           at (0, 1050) and (+-900, -520), the pistons' arms (also animated) on its sides; a spring at (0, 430) z 1050..1180
+  geothermal: a spine |y| < 110 bare from the body's roof (z 1350) to the first pods (z 1650); pods at (+-500, +-200) in three
+           rows to z 3170; a cap on the spine at z 3170..3230; body roof z 1340 at |y| < 330
 """
 import json
 import math
@@ -25,10 +69,11 @@ import bpy
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT.parent / "tools/blender-parts"))
+sys.path.insert(0, str(ROOT / "scripts"))
+from machines import MACHINES, TIERS  # noqa: E402
 from parts import *  # noqa: E402,F403
 
 VANILLA = ROOT / "vanilla/Exports/FactoryGame/Content/FactoryGame/Buildable/Factory"
-TIERS = ["Mk%d" % n for n in range(1, 7)] + ["Flux"]
 FLUX = 7
 
 
@@ -89,10 +134,354 @@ def smelter(tier, game):
         hug(section(game, 300, lambda x, y: abs(x) < 215 and -180 < y < 20), 300, 8)
 
 
-MACHINES = {"miner": (miner, "MinerMk3/Mesh/Miner_Mk3_Static.glb", "MinerMk3/UI/IconDesc_MinerMk3_512.png"),
-            "smelter": (smelter, "SmelterMk1/Mesh/SmelterMk1_static.glb", "SmelterMk1/UI/IconDesc_SmelterMk1_512.png")}
-# Parts may stand above the game's building, but not out to the sides or below it (they have no collision).
-LIMITS = {"miner": ((-332, -948, -165), (332, 482, 2000)), "smelter": ((-262, -472, 0), (228, 434, 700))}  # the smelter's chimney crown overhangs its edge
+def constructor(tier, game):
+    # Every tier: a light ring round each of the four towers, more rings as the tiers go up.
+    towers = [section(game, 450, lambda x, y, cx=cx, cy=cy: math.hypot(x - cx, y - cy) < 60) for cx in (-147, 147) for cy in (-176, 176)]
+    rings = (470,) + ((395,) if tier >= 3 else ()) + ((520,) if tier >= 5 else ()) + ((345,) if tier == FLUX else ())
+    for shape in towers:
+        for z in rings:
+            hug(shape, z, 12)
+    if tier >= 2:  # a band round each tower's pedestal
+        for cx in (-147, 147):
+            for cy in (-176, 176):
+                hug(section(game, 290, lambda x, y: abs(x - cx) < 90 and abs(y - cy) < 100), 290, 10)
+    if tier >= 4:  # columns at the body's corners
+        body = grow(section(game, 280, lambda x, y: abs(x) < 230 and abs(y) < 330), 14)
+        for spot in ((-215, -320), (215, -320), (-215, 320), (215, 320)):
+            x, y = nearest(body, *spot)
+            column(x, y, ground(x, y, 250), 330, 9, 2)
+    if tier >= 6:  # beacons on the frame's feet
+        for x, y in ((-345, -290), (345, -290), (-345, 290), (345, 290)):
+            beacon(x, y, ground(x, y, 400))
+    if tier == FLUX:  # a band round the roof frame
+        hug(section(game, 580, lambda x, y: abs(x) < 250 and -200 < y < 200), 580, 8)
+
+
+
+def assembler(tier, game):
+    # Every tier: a band round the head on top of the arch.
+    head = section(game, 780, lambda x, y: abs(x) < 160 and abs(y) < 160)
+    hug(head, 780, 12)
+    legs = [z for z, t in ((420, 2), (300, 3), (540, 5)) if tier >= t]
+    for side in (-1, 1):  # bands round each leg of the arch
+        for z in legs:
+            hug(section(game, z, lambda x, y: side * x > 225 and abs(y) < 150 and abs(x) < 425), z, 10)
+    if tier >= 4:  # beacons on the end blocks' roofs
+        for x, y in ((-200, -530), (200, -530), (-200, 530), (200, 530)):
+            beacon(x, y, ground(x, y, 600))
+    if tier >= 6:  # the head crowned
+        crown(0, 0, ground(0, -100, 1000), 120)
+    if tier == FLUX:  # a second band round the head
+        hug(section(game, 800, lambda x, y: abs(x) < 160 and abs(y) < 160), 806, 8)
+
+
+
+def foundry(tier, game):
+    # Every tier: light bands up the stack, one more each tier (as the smelter's chimney).
+    for i in range(tier):
+        z = 545 + i * 45
+        hug(section(game, z, lambda x, y: -230 < x < -120 and -370 < y < -140), z, 12)
+    # Bands round the two high blocks, the stack's and the one under the long roof; the body between them is low, and the long
+    # roof's block is open at the back above z 260.
+    stack, block = (lambda x, y: -370 < x < -30 and -400 < y < -140), (lambda x, y: -30 < x < 370 and -400 < y < 320)
+    for keep, z, t in ((stack, 380, 2), (block, 250, 2), (stack, 300, 4), (block, 200, 4)):
+        if tier >= t:
+            hug(section(game, z, keep), z, 10)
+    if tier >= 3:  # beacons on the high roof's corners
+        for x, y in ((60, -330), (290, -330), (60, 280), (290, 280)):
+            beacon(x, y, ground(x, y, 600))
+    if tier >= 6:  # a beacon on the stack
+        beacon(-173, -300, ground(-173, -300, 1000), 16, 80)
+
+
+
+def manufacturer(tier, game):
+    # Every tier: light bands down the two exhaust stacks (each two pipes side by side), one more each tier. The main block is
+    # open at the front under its roof and its tanks sit inside its walls, so nothing goes round them.
+    stacks = (-538, -658)
+    for cx in stacks:
+        for i in range(tier if tier < FLUX else 8):
+            z = 1150 - i * 50
+            hug(section(game, z, lambda x, y: abs(x - cx) < 45 and abs(y + 519) < 80), z, 12)
+    if tier >= 2:  # beacons on the roof's ridge
+        for x in (-300, 300):
+            beacon(x, -550, ground(x, -550, 1500), 16, 80)
+    if tier >= 4:  # and on the side blocks
+        for x, y in ((-620, 650), (620, 650), (-620, 250), (620, 250)):
+            beacon(x, y, ground(x, y, 1500))
+    if tier >= 6:  # a wide band round both stacks under the others
+        hug(section(game, 750, lambda x, y: -705 < x < -490 and abs(y + 519) < 80), 750, 16)
+    if tier == FLUX:  # and a beacon on each stack
+        for cx in stacks:
+            beacon(cx, -519, ground(cx, -519, 1500), 16, 70)
+
+
+def water_pump(tier, game):
+    # Every tier: light rings up the stack, one more each tier, clear of its flange (z 900) and nozzle (z 1030..1080).
+    stack = lambda x, y: math.hypot(x + 412, y + 322) < 120
+    for z in (1180, 1130, 980, 850, 800, 750, 700)[:tier]:
+        hug(section(game, z, stack), z, 12)
+    wheel = lambda x, y: -280 < x < 420 and -600 < y < 520
+    for z, t in ((1300, 2), (1200, 4), (1350, FLUX)):  # bands round the wheel
+        if tier >= t:
+            hug(section(game, z, wheel), z, 10)
+    if tier >= 3:  # beacons on the float tubes
+        for x, y in ((-600, 250), (600, 250), (-600, -150), (600, -150)):
+            beacon(x, y, ground(x, y, 600))
+    if tier >= 5:  # and round the front of the U
+        for x, y in ((-400, -800), (400, -800)):
+            beacon(x, y, ground(x, y, 600))
+    if tier >= 6:  # the stack crowned
+        crown(-412, -322, ground(-412, -322, 2000), 70)
+    if tier == FLUX:
+        beacon(0, -900, ground(0, -900, 600), 16, 80)
+
+
+def oil_pump(tier, game):
+    # Every tier: light bands down both tanks, one more each tier.
+    tanks = [lambda x, y, side=side: side * x > 40 and y < -250 for side in (-1, 1)]
+    for z in (840, 780, 720, 660, 600, 540, 480)[:tier]:
+        for keep in tanks:
+            hug(section(game, z, keep), z, 12)
+    tower = lambda x, y: y > -100
+    for z, t in ((1300, 2), (1200, 4)):  # bands round the tower
+        if tier >= t:
+            hug(section(game, z, tower), z, 10)
+    if tier >= 3:  # beacons on the tank tops, beside their lids
+        for x in (-208, 208):
+            beacon(x, -525, ground(x, -525, 1000))
+    if tier >= 5:  # and on the head's corners
+        for x, y in ((-120, -280), (120, -280), (-120, 380), (120, 380)):
+            beacon(x, y, ground(x, y, 2000))
+    if tier >= 6:  # a band round the head
+        hug(section(game, 1630, lambda x, y: True), 1630, 10)
+    if tier == FLUX:  # the tank lids crowned
+        for x in (-208, 208):
+            crown(x, -433, ground(x, -433, 1000), 60)
+
+
+def refinery(tier, game):
+    # Every tier: light rings up the chimney, one more each tier, clear of its flanges.
+    chimney = lambda x, y: math.hypot(x, y - 1000) < 110
+    for z in (2450, 2150, 1850, 2400, 2100, 1800, 2520)[:tier]:
+        hug(section(game, z, chimney), z, 12)
+    tank = lambda x, y: y < -400
+    for z, t in ((1800, 2), (1600, 3), (2000, 5)):  # bands round the upper tank (the vessel is walled in)
+        if tier >= t:
+            hug(section(game, z, tank), z, 12)
+    if tier >= 4:  # beacons on the upper tank's flat top
+        for x, y in ((-130, -520), (130, -520), (-130, -830), (130, -830)):
+            beacon(x, y, ground(x, y, 2500))
+    if tier >= 6:  # the chimney's wide top crowned (it is open: ground() would find its inside)
+        cx, cy, r = circle(section(game, 2800, chimney))
+        crown(cx, cy, 2900, r + 2)
+    if tier == FLUX:  # and a band round the base
+        hug(section(game, 250, lambda x, y: abs(x) < 440 and abs(y) < 1000), 250, 10)  # inside the ladders
+
+
+def packager(tier, game):
+    # Every tier: light bands down the tank, one more each tier.
+    tank = lambda x, y: math.hypot(x + 225, y - 205) < 200
+    for z in (1020, 950, 880, 810, 740, 670, 600)[:tier]:  # under the handle's feet
+        hug(section(game, z, tank), z, 12)
+    base = lambda x, y: abs(x) < 360 and abs(y) < 395  # inside the frame's posts
+    if tier >= 2:  # a band round the base block's top
+        hug(section(game, 450, base), 450, 10)
+    if tier >= 3:  # beacons on the base's open corners
+        for x, y in ((300, 300), (300, -330)):
+            beacon(x, y, ground(x, y, 1500))
+    if tier >= 6:  # the tank crowned
+        crown(-225, 205, ground(-225, 205, 1500), 90)
+    if tier == FLUX:  # and a second band round the base
+        hug(section(game, 300, base), 300, 10)
+
+
+def blender(tier, game):
+    # Every tier: a band round the bowl's wall, then a second and bands down its cone.
+    bowl = lambda x, y: math.hypot(x + 250, y) < 560
+    for z, t in ((1270, 1), (1210, 2), (1060, 3), (1150, 5)):  # the wall z 1130..1300, then the cone (lower, the deck's truss)
+        if tier >= t:
+            hug(section(game, z, bowl), z, 12)
+    if tier >= 4:  # beacons on the base's far end
+        for x, y in ((760, -650), (760, 650)):
+            beacon(x, y, ground(x, y, 1500))
+    if tier >= 6:  # a crown round the rim's upper lip, flush with the lid (z 1377; only the ladder's hooks stand above it)
+        shape = section(game, 1350, bowl)
+        xs, ys = [p[0] for p in shape], [p[1] for p in shape]
+        crown((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, 1339, (max(xs) - min(xs)) / 2 + 2)
+    if tier == FLUX:  # and a band round the base
+        hug(section(game, 300, lambda x, y: abs(x) < 900 and abs(y) < 800), 300, 10)
+
+
+def coal_generator(tier, game):
+    # Every tier: light rings up the chimney, one more each tier, clear of its flange (z 2700..2800).
+    chimney = lambda x, y: math.hypot(x + 290, y + 900) < 170
+    for z in (2550, 2250, 1950, 2400, 2100, 1800, 1650)[:tier]:
+        hug(section(game, z, chimney), z, 12)
+    if tier >= 2:  # a band round the housing's roof
+        hug(section(game, 800, lambda x, y: abs(x) < 330 and -90 < y < 1240), 800, 10)
+    if tier >= 3:  # beacons on the housing's far corners
+        for x in (-200, 200):
+            beacon(x, 1100, ground(x, 1100, 1500))
+    if tier >= 4:  # a band round the chimney's wide foot
+        hug(section(game, 1300, lambda x, y: math.hypot(x + 290, y + 900) < 200), 1300, 10)
+    if tier >= 5:  # and on its near corners
+        for x in (-200, 200):
+            beacon(x, 100, ground(x, 100, 1500))
+    if tier >= 6:  # the chimney's top crowned, under its prongs
+        cx, cy, r = circle(section(game, 3300, chimney))
+        crown(cx, cy, 3450, r + 2)
+    if tier == FLUX:  # beacons on the boiler's roof
+        for y in (-500, -1100):
+            beacon(0, y, ground(0, y, 1500))
+
+
+def fuel_generator(tier, game):
+    # Every tier: light rings up both stacks, one more each tier, clear of their collars (z 2230..2420).
+    stacks = [lambda x, y, side=side: side * y > 0 for side in (-1, 1)]  # only the stacks rise above the deck
+    for z in (2550, 2100, 1950, 1800, 2490, 2025, 1875)[:tier]:
+        for keep in stacks:
+            hug(section(game, z, keep), z, 12)
+    if tier >= 2:  # a band round the body block
+        hug(section(game, 650, lambda x, y: abs(x) < 520 and abs(y) < 560), 650, 10)
+    if tier >= 3:  # beacons on the deck
+        for x in (-250, 250):
+            beacon(x, 250, ground(x, 250, 2000))
+    if tier >= 5:  # two more
+        for x in (-250, 250):
+            beacon(x, -250, ground(x, -250, 2000))
+    if tier >= 6:  # the stacks crowned
+        for keep in stacks:
+            cx, cy, r = circle(section(game, 2600, keep))
+            crown(cx, cy, 2600, r + 2)
+    if tier == FLUX:  # a band round the truss under the deck
+        hug(section(game, 1300, lambda x, y: abs(x) < 200 and abs(y) < 200), 1300, 10)
+
+
+def nuclear(tier, game):
+    # Every tier: a band round the tower's flared top, above the back block (z 3420).
+    tower = lambda x, y: math.hypot(x, y) < 1100
+    for z, t in ((3540, 1), (3470, 2)):
+        if tier >= t:
+            hug(section(game, z, tower), z, 14)
+    if tier >= 3:  # beacons on the back block's roof
+        for x in (-300, 300):
+            beacon(x, -1900, ground(x, -1900, 4000))
+    if tier >= 4:  # and on the front box
+        for x in (-200, 200):
+            beacon(x, 1850, ground(x, 1850, 1500))
+    if tier >= 5:  # two more on the back block
+        for x in (-300, 300):
+            beacon(x, -1300, ground(x, -1300, 4000))
+    if tier >= 6:  # the rim crowned
+        cx, cy, r = circle(section(game, 3580, tower))
+        crown(cx, cy, 3600, r + 2)
+    if tier == FLUX:  # a third band on the flare
+        hug(section(game, 3505, tower), 3505, 10)
+
+
+def geothermal(tier, game):
+    # Every tier up to Mk.3: a band round the spine's bare stretch, one more each tier.
+    spine = lambda x, y: abs(x) < 250 and abs(y) < 250
+    for z in (1480, 1410, 1550)[:tier]:
+        hug(section(game, z, spine), z, 10)
+    if tier >= 4:  # beacons on the body's roof beside the spine
+        for y in (-260, 260):
+            beacon(-150, y, ground(-150, y, 1600))
+    if tier >= 5:  # two more
+        for y in (-260, 260):
+            beacon(150, y, ground(150, y, 1600))
+    if tier >= 6:  # the spine's cap crowned
+        cx, cy, r = circle(section(game, 3200, lambda x, y: abs(x) < 200 and abs(y) < 200))
+        crown(cx, cy, 3200, r + 2)
+    if tier == FLUX:  # a band round the base block
+        hug(section(game, 500, lambda x, y: abs(x) < 350 and abs(y) < 300), 500, 10)
+
+
+def converter(tier, game):
+    # Every tier: a band round the crystal just over its waist, then more up and down it.
+    crystal = lambda x, y: abs(x) < 900 and abs(y) < 900
+    for z, t in ((1180, 1), (1020, 2), (1400, 5), (1560, 6)):
+        if tier >= t:
+            hug(section(game, z, crystal), z, 12)
+    if tier >= 3:  # a band round the base's walls (above z ~330 pipes stand out past them)
+        hug(section(game, 290, lambda x, y: abs(x) < 760 and abs(y) < 760), 290, 10)
+    if tier >= 4:  # beacons on the base's corners, clear of the crystal
+        for x, y in ((-680, -680), (680, -680), (-680, 680), (680, 680)):
+            beacon(x, y, ground(x, y, 560))
+    if tier == FLUX:  # a crown on the top vertex and a band low on the base
+        crown(0, 0, 1700, 70)
+        hug(section(game, 190, lambda x, y: abs(x) < 760 and abs(y) < 760), 190, 10)
+
+
+def particle_accelerator(tier, game):
+    # Every tier: a band round the control block's cage top, then more down it (the mesh's own axes).
+    cage = lambda x, y: x < -250 and y > 480
+    for z, t in ((1470, 1), (960, 2), (1220, 5)):
+        if tier >= t:
+            hug(section(game, z, cage), z, 12)
+    if tier >= 3:  # a band round the core box over the cage
+        hug(section(game, 1760, lambda x, y: x < -270 and 600 < y < 1250), 1760, 10)
+    if tier >= 4:  # beacons on the low deck's roof panels
+        for x, y in ((-640, -250), (-380, -250)):
+            beacon(x, y, ground(x, y, 1000))
+    if tier >= 6:  # beacons on the core box's roof, by the big ring's foot
+        for x, y in ((-640, 760), (-640, 1100)):
+            beacon(x, y, ground(x, y, 2000))
+    if tier == FLUX:  # two more on the deck
+        for x, y in ((-640, -600), (-380, -600)):
+            beacon(x, y, ground(x, y, 1000))
+
+
+def quantum_encoder(tier, game):
+    # Every tier: a band round the arm's round housing (outside the arm's sweep), then round each end block.
+    housing = lambda x, y: math.hypot(x, y) < 1080
+    hug(section(game, 400, housing), 400, 12)
+    if tier >= 2:  # round the narrow end
+        hug(section(game, 340, lambda x, y: y < -1450), 340, 10)
+    if tier >= 3:  # round the back block
+        hug(section(game, 420, lambda x, y: y > 1350), 420, 10)
+    if tier >= 4:  # beacons on the narrow end
+        for x, y in ((-330, -1650), (330, -1650)):
+            beacon(x, y, ground(x, y, 900))
+    if tier >= 5:  # a second band on the housing's wall (r ~910: past that, the pipes to the narrow end)
+        hug(section(game, 280, lambda x, y: math.hypot(x, y) < 960), 280, 10)
+    chimney = section(game, 700, lambda x, y: math.hypot(x + 830, y - 1880) < 120)
+    if tier >= 6:  # the chimney crowned
+        cx, cy, r = circle(chimney)
+        crown(cx, cy, 724, r + 2)
+    if tier == FLUX:  # and banded
+        hug(chimney, 650, 10)
+
+
+def pressurizer(tier, game):
+    # Every tier: light bands round the body under its roof, one more each tier, above where the exhaust tubes meet it (z ~960).
+    body = lambda x, y: math.hypot(x, y) < 385
+    for z in (1170, 1110, 1050, 990)[:tier]:
+        hug(section(game, z, body), z, 12)
+    if tier >= 2:  # beacons on the frame's three tips (the pistons' arms stand between them)
+        for x, y in ((0, 950), (-823, -475), (823, -475)):
+            beacon(x, y, ground(x, y, 600))
+    nozzle = lambda x, y: math.hypot(x, y) < 150
+    if tier >= 3:  # a crown round the roof's nozzle (the pistons rise ~190 out from it)
+        cx, cy, r = circle(section(game, 1265, nozzle))
+        crown(cx, cy, 1265, r + 2)
+    if tier >= 5:  # beacons on the roof between the pistons
+        for x, y in ((0, 300), (-260, -150), (260, -150)):
+            beacon(x, y, ground(x, y, 1400))
+    if tier >= 6:  # a band low on the body's roof part, between the tubes
+        hug(section(game, 930, body), 930, 10)
+    if tier == FLUX:  # and the nozzle's top crowned too
+        cx, cy, r = circle(section(game, 1320, nozzle))
+        crown(cx, cy, 1320, r + 2)
+
+
+PARTS = {"Hyperminer": miner, "Hypersmelter": smelter, "Hyperconstructor": constructor, "Hyperassembler": assembler, "Hyperfoundry": foundry,
+         "Hypermanufacturer": manufacturer, "HyperWaterExtractor": water_pump, "HyperOilExtractor": oil_pump,
+         "Hyperrefinery": refinery, "Hyperpackager": packager, "Hyperblender": blender,
+         "Hyperconverter": converter, "HyperParticleAccelerator": particle_accelerator, "HyperQuantumEncoder": quantum_encoder,
+         "HyperCoalGenerator": coal_generator, "HyperFuelGenerator": fuel_generator, "HyperNuclearPowerPlant": nuclear,
+         "HyperGeothermalGenerator": geothermal, "HyperResourceWellPressurizer": pressurizer}
 
 
 def icon(machine, stock, tier):
@@ -149,26 +538,27 @@ def icon(machine, stock, tier):
     scene.camera = camera
     for size in (256, 512):
         scene.render.resolution_x = scene.render.resolution_y = size
-        scene.render.filepath = str(ROOT / "assets/icons" / ("T_Hyper%s%s_%d.png" % (machine, TIERS[tier - 1], size)))
+        scene.render.filepath = str(ROOT / "assets/icons" / ("T_%s%s_%d.png" % (machine, TIERS[tier - 1], size)))
         bpy.ops.render.render(write_still=True)
 
 
 args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 previews = Path(args[0]) if args else None
-only = set(args[1:])  # e.g. "miner Flux": preview just those
+only = set(args[1:])  # e.g. "Hyperminer Flux": preview just those
 (ROOT / "assets/icons").mkdir(parents=True, exist_ok=True)
 light_textures(ROOT / "assets", "T_HypermachinesLight", TIERS)
-bounds = {}
-for machine, (build, mesh, stock) in MACHINES.items():
+bounds = json.loads((ROOT / "assets/bounds.json").read_text()) if only else {}  # a partial run keeps the others'
+for machine, row in MACHINES.items():
+    mesh, stock = "%s/%s" % (row["folder"], row["mesh"]), "%s/UI/%s" % (row["folder"], row.get("icon", "IconDesc_%s_512.png" % row["folder"]))
     for tier, name in enumerate(TIERS, 1):
         if only and not ({machine, name} <= only or (machine in only and not only & set(TIERS))):
             continue
         bpy.ops.wm.read_factory_settings(use_empty=True)
         game = import_game_mesh(VANILLA / mesh)
-        build(tier, game)
-        full = "Hyper%s%s" % (machine, name)
+        PARTS[machine](tier, game)
+        full = machine + name
         low, high = export(ROOT / "assets" / ("SM_%s.obj" % full), [o for o in bpy.data.objects if o.type == "MESH" and o not in game])
-        if any(a < b for a, b in zip(low, LIMITS[machine][0])) or any(a > b for a, b in zip(high, LIMITS[machine][1])):
+        if any(a < b for a, b in zip(low, row["limits"][0])) or any(a > b for a, b in zip(high, row["limits"][1])):
             raise RuntimeError("%s sticks out of the game's building: %s %s" % (full, low, high))
         bounds[full] = [[round(v, 1) for v in low], [round(v, 1) for v in high]]
         if previews:
@@ -177,5 +567,4 @@ for machine, (build, mesh, stock) in MACHINES.items():
             ours = [o for o in bpy.data.objects if o.type == "MESH" and o not in game]
             preview(previews / (full + "_close"), ((1, -1, .5), (-1, 1, .5), (1, 1, .3), (-1, -1, .3)), focus=ours, distance=.9)
         icon(machine, stock, tier)
-if not only:
-    (ROOT / "assets/bounds.json").write_text(json.dumps(bounds, indent=1))
+(ROOT / "assets/bounds.json").write_text(json.dumps(bounds, indent=1))

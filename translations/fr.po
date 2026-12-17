@@ -11,9 +11,84 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
 #: Hypermachines.cpp
-msgctxt "Hypermachines,ResearchMachines"
-msgid "the {0} and {1}"
+msgctxt "Hypermachines,PumpFluxInfo"
+msgid "Pumps the rate you type, up to {0} m³ a minute, from water or any node. Use it to set the rate."
+msgstr "Pompe au débit que vous saisissez, jusqu'à {0} m³ par minute, depuis l'eau ou n'importe quel gisement. Utilisez-la une fois posée pour régler le débit."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,PumpInfo"
+msgid "Pumps {0} m³ a minute from water or a normal node: half on an impure node, double on a pure one (at most {1})."
+msgstr "Pompe {0} m³ par minute depuis l'eau ou un gisement normal : moitié moins sur un gisement impur, le double sur un gisement pur (au plus {1})."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ManufacturerFluxInfo"
+msgid "Runs its recipe so that its busiest input or output moves the rate you type, up to {0} a minute. Use it to set the rate."
+msgstr "Exécute sa recette pour que son entrée ou sa sortie la plus chargée atteigne le débit que vous saisissez, jusqu'à {0} par minute. Utilisez-la une fois posée pour régler le débit."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ManufacturerInfo"
+msgid "Runs its recipe so that its busiest input or output moves {0} a minute."
+msgstr "Exécute sa recette pour que son entrée ou sa sortie la plus chargée atteigne {0} par minute."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,FluidManufacturerFluxInfo"
+msgid "Runs its recipe so that its busiest input or output moves the rate you type, up to {0} a minute on a belt or {1} m³ on a pipe. Use it to set the rate."
+msgstr "Exécute sa recette pour que son entrée ou sa sortie la plus chargée atteigne le débit que vous saisissez, jusqu'à {0} par minute sur un convoyeur ou {1} m³ dans un tuyau. Utilisez-la une fois posée pour régler le débit."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,FluidManufacturerInfo"
+msgid "Runs its recipe so that its busiest input or output moves {0} a minute on a belt, or {1} m³ on a pipe."
+msgstr "Exécute sa recette pour que son entrée ou sa sortie la plus chargée atteigne {0} par minute sur un convoyeur, ou {1} m³ dans un tuyau."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,GeneratorFluxInfo"
+msgid "Burns as much {2} a minute as you type (m³ for a fluid), up to {0}, and makes power in step: up to {1} MW. Use it to set the rate."
+msgstr "Brûle autant de {2} par minute que vous le saisissez (m³ pour un fluide), jusqu'à {0}, et produit de l'énergie en proportion : jusqu'à {1} MW. Utilisez-le pour régler le débit."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,GeneratorInfo"
+msgid "Makes {0} MW, {1} times a vanilla generator: it burns {1} times the fuel and water."
+msgstr "Produit {0} MW, {1} fois un générateur normal : il brûle {1} fois plus de combustible et d'eau."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,PressurizerFluxInfo"
+msgid "Each Resource Well Extractor on its well pumps the rate you type, up to {0} m³ a minute, on any node. Use it to set the rate."
+msgstr "Chaque extracteur de puits de ressources de son puits pompe au débit que vous saisissez, jusqu'à {0} m³ par minute, sur n'importe quel gisement. Utilisez-le une fois posé pour régler le débit."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,PressurizerInfo"
+msgid "Each Resource Well Extractor on its well pumps {0} m³ a minute from a normal node: half on an impure node, double on a pure one (at most {1})."
+msgstr "Chaque extracteur de puits de ressources de son puits pompe {0} m³ par minute depuis un gisement normal : moitié moins sur un gisement impur, le double sur un gisement pur (au plus {1})."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,GeothermalFluxInfo"
+msgid "Makes the power you type, up to {0} MW on average on a normal geyser. Use it to set the rate."
+msgstr "Produit l'énergie que vous saisissez, jusqu'à {0} MW en moyenne sur un geyser normal. Utilisez-le pour régler le débit."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,GeothermalInfo"
+msgid "Makes {1} times a vanilla Geothermal Generator's power: {0} MW on average on a normal geyser."
+msgstr "Produit {1} fois l'énergie d'un générateur géothermique normal : {0} MW en moyenne sur un geyser normal."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ListLast"
+msgid "{0} and {1}"
 msgstr "{0} et {1}"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ListNext"
+msgid "{0}, {1}"
+msgstr "{0}, {1}"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchGeneratorsFlux"
+msgid "{0} Its generators make up to {1} times a vanilla generator's power."
+msgstr "{0} Ses générateurs produisent jusqu'à {1} fois l'énergie d'un générateur normal."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchGenerators"
+msgid "{0} Its generators make {1} times a vanilla generator's power."
+msgstr "{0} Ses générateurs produisent {1} fois l'énergie d'un générateur normal."
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,ResearchFluxName"
@@ -27,48 +102,13 @@ msgstr "Hypermachines Mk.{0}"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,ResearchFluxInfo"
-msgid "Unlocks {0}: the rate you type, up to {1} a minute."
-msgstr "Débloque : {0}. Au débit que vous saisissez, jusqu'à {1} par minute."
+msgid "Unlocks the Flux of the {0}: the rate you type, up to {1} a minute on a belt or {2} m³ on a pipe."
+msgstr "Débloque la version Flux de : {0}. Au débit que vous saisissez, jusqu'à {1} par minute sur un convoyeur ou {2} m³ dans un tuyau."
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,ResearchInfo"
-msgid "Unlocks {0}: {1} a minute."
-msgstr "Débloque : {0}. {1} par minute."
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,MinerFluxInfo"
-msgid "Mines the rate you type, up to {0} a minute, on any node. Use it to set the rate."
-msgstr "Extrait au débit que vous saisissez, jusqu'à {0} par minute, sur n'importe quel gisement. Utilisez-la une fois posée pour régler le débit."
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,MinerInfo"
-msgid "Mines {0} a minute on a normal node: half on an impure node, double on a pure one."
-msgstr "Extrait {0} par minute sur un gisement normal : moitié moins sur un gisement impur, le double sur un gisement pur."
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,SmelterFluxInfo"
-msgid "Smelts at the rate you type, up to {0} of its product a minute. Use it to set the rate."
-msgstr "Fond au débit que vous saisissez, jusqu'à {0} de son produit par minute. Utilisez-la une fois posée pour régler le débit."
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,SmelterInfo"
-msgid "Smelts {0} of its product a minute."
-msgstr "Fond {0} de son produit par minute."
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,Schematic"
-msgid "Hypermachines"
-msgstr "Hypermachines"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,ResearchTree"
-msgid "Hypermachines"
-msgstr "Hypermachines"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,ResearchTreeInfo"
-msgid "Miners and smelters far faster than vanilla, in six tiers and a Flux."
-msgstr "Des foreuses et des fonderies bien plus rapides que celles du jeu de base, en six niveaux et une version Flux."
+msgid "Unlocks Mk.{0} of the {1}: {2} a minute through each machine's busiest belt, or {3} m³ through its busiest pipe."
+msgstr "Débloque le Mk.{0} de : {1}. {2} par minute sur le convoyeur le plus chargé de chaque machine, ou {3} m³ dans son tuyau le plus chargé."
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,Miner"
@@ -81,14 +121,99 @@ msgid "Hypersmelter"
 msgstr "Hypersmelter"
 
 #: Hypermachines.cpp
-msgctxt "Hypermachines,FluxName"
-msgid "{0} Flux"
-msgstr "{0} Flux"
+msgctxt "Hypermachines,Constructor"
+msgid "Hyperconstructor"
+msgstr "Hyperconstructor"
 
 #: Hypermachines.cpp
-msgctxt "Hypermachines,TierName"
-msgid "{0} Mk.{1}"
-msgstr "{0} Mk.{1}"
+msgctxt "Hypermachines,Assembler"
+msgid "Hyperassembler"
+msgstr "Hyperassembler"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Schematic"
+msgid "Hypermachines"
+msgstr "Hypermachines"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Foundry"
+msgid "Hyperfoundry"
+msgstr "Hyperfoundry"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Manufacturer"
+msgid "Hypermanufacturer"
+msgstr "Hypermanufacturer"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,WaterExtractor"
+msgid "Hyper Water Extractor"
+msgstr "Hyper Water Extractor"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,OilExtractor"
+msgid "Hyper Oil Extractor"
+msgstr "Hyper Oil Extractor"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchTree"
+msgid "Hypermachines"
+msgstr "Hypermachines"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchTreeInfo"
+msgid "Production machines far faster than vanilla, in six tiers and a Flux."
+msgstr "Des machines de production bien plus rapides que celles du jeu de base, en six niveaux et une version Flux."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Refinery"
+msgid "Hyperrefinery"
+msgstr "Hyperrefinery"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Packager"
+msgid "Hyperpackager"
+msgstr "Hyperpackager"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Blender"
+msgid "Hyperblender"
+msgstr "Hyperblender"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Converter"
+msgid "Hyperconverter"
+msgstr "Hyperconverter"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ParticleAccelerator"
+msgid "Hyper Particle Accelerator"
+msgstr "Hyper Particle Accelerator"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,QuantumEncoder"
+msgid "Hyper Quantum Encoder"
+msgstr "Hyper Quantum Encoder"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,CoalGenerator"
+msgid "Hyper Coal Generator"
+msgstr "Hyper Coal Generator"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,FuelGenerator"
+msgid "Hyper Fuel Generator"
+msgstr "Hyper Fuel Generator"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,NuclearPowerPlant"
+msgid "Hyper Nuclear Power Plant"
+msgstr "Hyper Nuclear Power Plant"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,GeothermalGenerator"
+msgid "Hyper Geothermal Generator"
+msgstr "Hyper Geothermal Generator"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,BoxNow"
@@ -101,14 +226,64 @@ msgid "{0} / MIN"
 msgstr "{0} / MIN"
 
 #: Hypermachines.cpp
+msgctxt "Hypermachines,BoxRateMW"
+msgid "{0} MW"
+msgstr "{0} MW"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResourceWellPressurizer"
+msgid "Hyper Resource Well Pressurizer"
+msgstr "Hyper Resource Well Pressurizer"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxHintGenerator"
+msgid "{1} burnt a minute (m³ for a fluid); the power follows. Up to {0}."
+msgstr "{1} brûlé par minute (m³ pour un fluide) ; l'énergie suit. Jusqu'à {0}."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxHintGeothermal"
+msgid "MW on average on a normal geyser. Up to {0}."
+msgstr "MW en moyenne sur un geyser normal. Jusqu'à {0}."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxHintPressurizer"
+msgid "m³ a minute from each extractor on its well, on any node. Up to {0}."
+msgstr "m³ par minute de chaque extracteur de son puits, sur n'importe quel gisement. Jusqu'à {0}."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxHintPump"
+msgid "m³ pumped a minute, from water or any node. Up to {0}."
+msgstr "m³ pompés par minute, depuis l'eau ou n'importe quel gisement. Jusqu'à {0}."
+
+#: Hypermachines.cpp
 msgctxt "Hypermachines,BoxHintMiner"
 msgid "Items mined a minute, on any node. Up to {0}."
 msgstr "Objets extraits par minute, sur n'importe quel gisement. Jusqu'à {0}."
 
 #: Hypermachines.cpp
-msgctxt "Hypermachines,BoxHintSmelter"
-msgid "Items of the recipe's product a minute. Up to {0}."
-msgstr "Objets du produit de la recette par minute. Jusqu'à {0}."
+msgctxt "Hypermachines,BoxHintFluidManufacturer"
+msgid "Items or m³ a minute through the machine's busiest input or output. Up to {0}, or {1} m³ on a pipe."
+msgstr "Objets ou m³ par minute dans l'entrée ou la sortie la plus chargée de la machine. Jusqu'à {0}, ou {1} m³ dans un tuyau."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxHintManufacturer"
+msgid "Items a minute through the machine's busiest input or output. Up to {0}."
+msgstr "Objets par minute dans l'entrée ou la sortie la plus chargée de la machine. Jusqu'à {0}."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxLabelPump"
+msgid "RATE (M³ PER MINUTE)"
+msgstr "DÉBIT (M³ PAR MINUTE)"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxLabelGeothermal"
+msgid "POWER (MW)"
+msgstr "ÉNERGIE (MW)"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxLabelFluidManufacturer"
+msgid "RATE (ITEMS OR M³ PER MINUTE)"
+msgstr "DÉBIT (OBJETS OU M³ PAR MINUTE)"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,BoxLabel"
@@ -139,4 +314,24 @@ msgstr "Annuler"
 msgctxt "Hypermachines,BoxRange"
 msgid "Type a rate from {0} to {1}."
 msgstr "Saisissez un débit de {0} à {1}."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,FluxName"
+msgid "{0} Flux"
+msgstr "{0} Flux"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,TierName"
+msgid "{0} Mk.{1}"
+msgstr "{0} Mk.{1}"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,MinerFluxInfo"
+msgid "Mines the rate you type, up to {0} a minute, on any node. Use it to set the rate."
+msgstr "Extrait au débit que vous saisissez, jusqu'à {0} par minute, sur n'importe quel gisement. Utilisez-la une fois posée pour régler le débit."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,MinerInfo"
+msgid "Mines {0} a minute on a normal node: half on an impure node, double on a pure one."
+msgstr "Extrait {0} par minute sur un gisement normal : moitié moins sur un gisement impur, le double sur un gisement pur."
 

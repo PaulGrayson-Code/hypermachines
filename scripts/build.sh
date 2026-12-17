@@ -20,7 +20,10 @@ rm -rf "$dest/Content"
 mkdir -p "$dest/Content"
 "$engine/Engine/Binaries/Linux/UnrealEditor-Cmd" "$project" -run=pythonscript "-script=$root/scripts/make-assets.py" \
     -unattended -nosplash -nullrhi -DDC-ForceMemoryCache
-for asset in {Build,Desc,Recipe}_Hyper{miner,smelter}{Mk1,Mk2,Mk3,Mk4,Mk5,Mk6,Flux}; do
+# A failed machines.py would give an empty list (set -e misses a failing substitution in a for-list), so check it first.
+assets=$(python3 "$root/scripts/machines.py")
+[[ -n $assets ]] || { echo "machines.py listed no assets" >&2; exit 1; }
+for asset in $assets; do
     [[ -f "$dest/Content/$asset.uasset" ]] || { echo "Missing generated asset: $asset" >&2; exit 1; }
 done
 # After the content, which starts from an empty folder.

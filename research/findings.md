@@ -132,6 +132,32 @@ What it took:
 Not yet handled: the progress shown in the machine's UI (`mCurrentManufacturingProgress`), real pipes (Hyperpipes),
 multiplayer clients, and save/load of the larger slots.
 
+### Slots, fluids and recipes with no ingredients (Hypermachines self-test, 2026-12-17)
+
+- **Slot = recipe index.** A vanilla refinery stocked by hand puts ingredient I in input slot I and product I in output
+  slot I, on Plastic (solid first, then Heavy Oil Residue) and on Alumina Solution (fluid first, then Silica), and each
+  pipe's `GetInventoryAccessIndex()` is its fluid's index. So adding N batches with `AddStackToIndex(I, ...)` matches
+  what the game does, for mixed recipes too.
+- **Fluid units.** Recipe amounts and slots count a fluid in thousandths of a m³; `UFGItemDescriptor::GetForm` (liquid
+  or gas) tells them apart. A rate rule must divide fluid amounts by 1,000.
+- **Slot sizes.** `GetSlotSize(i, nullptr)` gives an item slot's stack (at most 500) and a fluid slot's 50,000, so the
+  two can be told apart by size even when empty. Hypermachines grow item slots to 10,000 and fluid slots to 2,500,000.
+- **No ingredients.** A batch with an empty ingredient list is limited by output room alone.
+
+### Multi-input machines (Hypermachines self-test, 2026-12-17)
+
+- Constructor, Assembler, Foundry and Manufacturer need nothing beyond the Hypersmelter's path: all four are plain
+  `AFGBuildableManufacturer`, so the batch tick, `CanProduce` and collect hooks already reach them, and `CyclesPossible`
+  already takes every ingredient. Every rig on 1 to 4 ingredients (Iron Plate, Screw, Reinforced Iron Plate, Steel Ingot,
+  Computer, Heavy Modular Frame, Adaptive Control Unit) made its rate within 0.6% at Mk.1, Mk.6 and a 240,000 Flux.
+- **Four belts into one machine.** A Hypermanufacturer Mk.6 on Heavy Modular Frames fed by four Flux belts (120,000 screws,
+  20,000 pipes, 5,000 frames and 5,000 beams a minute) made 1,001 a minute for 1,000; its input slots stayed full. The collect
+  hook's port × slot loop (16 tries a step, one `Factory_GrabOutput` per item) showed no cost worth measuring.
+- The busiest port can be an output: a Hyperconstructor Mk.1 on Screws (1 rod → 4) runs 600 cycles and makes 2,400 screws.
+- `SetRecipe` from C++ took milestone recipes (Steel Ingot, Adaptive Control Unit, earlier Alumina Solution) on a new save
+  where only the MAM researches were given, so it looks only at whether the building makes the recipe; a Blueprint child of
+  the vanilla building counts.
+
 ## What this means for Hypermachines
 
 - Doable with vanilla buildings as the base: Blueprint children with `mManufacturingSpeed` (or the extractor values)
@@ -153,3 +179,178 @@ rate^0.6 (Mk3 miner 45 MW at 240/min, smelter 4 MW at 30/min; whole MW, at least
 
 The self-test checks these and that the power info's target follows straight away (`RecalculateProducingPowerConsumption`
 does push it). Its server runs with `FG.GameRules.NoPower`, so running on a real grid is checked by hand.
+
+## 8. Fluid extractors and pipe ports (2026-12-17)
+
+The game's extractor tick (`Factory_TickProducing`, read from the server binary) adds `dt / cycle` to its progress and
+runs every whole cycle due, each adding `min(mItemsPerCycle, room)` where room is the slot size (`GetSlotSize` for a fluid,
+the stack size for a solid) less what is there. So a pump needs only its own numbers in thousandths and a grown slot:
+a Hyper Water Extractor Mk.6 drained by hand made 60,081 m³ a minute (0.1 s cycles of 100 m³).
+
+Into a pipe it then stopped at **600 m³ a minute, whatever the tier and the pipe**. Two caps, both 10 m³ a second:
+
+1. `UFGPipeConnectionComponent::Factory_Internal_PushPipeOutput` moves `(dt + debt) × mInventoryStackToFluidRate` (a
+   `UFGFactorySettings` value, 10,000 thousandths a second), limited by the room in the box and by the stack. Fix: a
+   hook on the exported `Factory_PushPipeOutput` passes a Hypermachine's port `dt × 100`.
+2. A factory port (`UFGPipeConnectionFactory`) is a fluid box of its own in the network, at `FFluidBox::DEFAULT_FLOW_LIMIT`
+   (10 m³/s). With only fix 1 the Mk.1 run reached 600 and the port's box sat full (700/500 m³ at overfill). Fix: each
+   frame, `Configure` sets a Hypermachine's port boxes to 1,000 m³/s and at least 100 m³. 500 m³ was too big at Mk.1
+   (1,099 of 1,200; Hyperpipes found the same for its junction), 100 m³ passed both: Mk.1 into Hyperpipes Mk.1 1,199,
+   Mk.6 into Hyperpipes Mk.6 60,000.
+
+Fluid input to a machine met the same two caps (2026-12-17, the fluid manufacturers). `AFGBuildableManufacturer::
+Factory_PullPipeInput_Implementation` (read from the server binary) asks each connected pipe input for up to its slot's room
+(`GetSlotSize` less what is there, so a grown slot is honoured) through the exported `UFGPipeConnectionComponent::
+Factory_PullPipeInput`, whose internal pull moves at most `(dt + debt) × mFluidToInventoryStackRate` (10,000 thousandths a
+second, 600 m³ a minute) and no more than the port box holds. The same fix as the push: a hook passes a Hypermachine's
+port `dt × 100`, and the widened port box does the rest. Measured: a Water Extractor Mk.1 into Hyperpipes Mk.1 into a
+Hyperpackager Mk.1 made 1,198 packaged water a minute (1,200 m³ of water in, twice vanilla's port cap), and a Water
+Extractor Mk.6 into Hyperpipes Mk.6 into a Hyperrefinery Mk.6 made 40,000 m³ of Alumina Solution a minute from 60,000 m³ of
+water, pushed out again into Hyperpipes Mk.6 at that rate. A Hyperblender Mk.6 with one of its two pipe inputs piped and
+the other stocked by hand kept 15,000 m³ of Nitric Acid a minute.
+
+The game points each pipe port at its fluid's slot per recipe (`GetInventoryAccessIndex`), on a two-input Blender too, so a
+rig can find the port for "water" by the ingredient's index.
+
+## 9. Generators (2026-12-17)
+
+Read from the server binary (disassembly and DWARF member offsets) and measured with the self-test's generator rigs.
+
+**The fuel tick has no per-step cap.** `AFGBuildableGeneratorFuel::Factory_TickPowerProduction(dt)` takes the energy to make
+as `GetRegulatedDynamicProduction() × dt` (MJ) and burns it from `mCurrentFuelAmount`, calling `LoadFuel` (virtual) each
+time the piece runs out, as many times as the step needs. `LoadFuel` takes `mFuelLoadAmount` (1 item; 1,000 L of a fluid)
+from the fuel slot and sets `mCurrentFuelAmount = energy value × load amount`. Water goes the same way: `used MJ ×
+mSupplementalToPowerRatio` litres from `mCurrentSupplementalAmount`, reloaded `mSupplementalLoadAmount` at a time. So a
+generator's burn rate follows `mPowerProduction` alone, and a Hyper generator is `mPowerProduction` = k × vanilla plus slots
+big enough for a frame's burn (a Mk.6 Nuclear burns 33 m³ of water a frame at 30 Hz; the water slot holds 2,500 m³).
+Measured to the MJ (the piece burning counted by what it has left): every by-hand rig burns k × vanilla fuel and water.
+
+**The game sets the grid's figure only on start.** `Factory_StartPowerProduction_Implementation` calls
+`SetDynamicProductionCapacity(mPowerProduction × mCurrentPotential)`; nothing updates it while running. `Configure` pushes a
+changed figure to the power info itself (a Flux's new rate, or the first frame after spawn).
+
+**Full blast.** All four generators have `mIsFullBlast`: with a load drawing 99.9% of the capacity, each still made (and
+burnt for) 100.0% of it, so the rigs check the full figure.
+
+**The belt is the cap: one item a step.** `Factory_Tick` calls `Factory_CollectFuel(dt)`, which takes one item off each belt
+input a step (`Factory_PeekOutput`, then `Factory_GrabOutput`), only while the fuel slot holds less than the item's stack
+(100 coal), and pulls pipes up to the slot's room (`Factory_PullPipeInput`). A belt-fed Coal Mk.6 (3,750 a minute) got
+1,800 at 30 Hz and burnt half its water. Two fixes, both needed: an after-hook on `Factory_CollectFuel` goes on grabbing
+up to the grown slot, and, because a belt offers only the item at its very end, an after-hook on
+`AFGConveyorChainActor::Factory_Tick` makes the Hyper generator at a belt's end take from it after each of Hyperbelt's fast
+pass steps (Hyperbelt calls the end building's `Factory_CollectInput` for that, which a generator leaves empty; the base
+function is too short for funchook, and hooking it aborts the server at start). Only outside the game's own factory tick:
+`TickFactoryActors` runs chains through `ParallelFor`, which also does part of the work on the calling game thread, so
+`IsInGameThread()` alone let some vanilla-speed chains call `CollectFuel` mid-tick, racing the generator's own tick on a
+worker. A before-hook on `AFGBuildableSubsystem::TickFactory` sets a flag around the game's call (SML runs after-hooks, such
+as Hyperbelt's fast pass, outside that scope), and the chain hook acts only when it is clear. Then: Hyperminer Flux > Hyperbelt Flux at 3,750 > Coal Mk.6 burnt 3,750 a minute
+(11,250 m³ of water, its slot at 3, the miner not backing up).
+
+**Fuel slot size.** A solid fuel slot holds 20 s of the generator's first fuel at its rate, at least the biggest stack of its
+fuels (vanilla holds one stack): a Coal Mk.6 1,250, a Nuclear Mk.1 50 rods. It was 10,000 at first, which let one belt pull
+83 hours of rods into a Mk.1 plant. Fluid fuel and water slots stay at 2,500 m³.
+
+**Nuclear stalls on its own waste.** `AFGBuildableGeneratorNuclear::Factory_Tick` calls `TryProduceWaste`, which adds **one**
+spent rod a tick while `mWasteLeftFromCurrentFuel` is above `round(waste × fraction left)`, and `LoadFuel` loads only if
+`CanLoadFuel()` and `mWasteLeftFromCurrentFuel == 0`. A Mk.6 burns a rod in 1.2 s (36 ticks) but owes 50 waste for it, so
+it would stop and trip its grid. A hook before `LoadFuel` (Hyper plants only) puts all the waste still owed into the waste
+slot when the burnt rod is spent and there is room. Measured: Mk.6 2,500 waste a minute at a full 625,000 MW.
+
+**`NoPower` leaves circuits running.** `FG.GameRules.NoPower` (GNoPower) is read only in `AFGBuildableFactory::
+Factory_HasPower` (and the hover pack); `AFGCircuitSubsystem::Tick` still balances every circuit, so consumers' target
+draw counts, generators make power and fuses trip. A generator only produces on a circuit: `CanStartPowerProduction`
+checks its power info's circuit id.
+
+**Geothermal.** `UpdatePowerProduction` sets `mPowerProduction = curve(frac((time + offset) / cycle)) × factor + constant`
+and `SetBaseProduction` with it each tick (base production, not regulated). `OnExtractableResourceSet` picks the purity's
+curve from `UFGResourceSettings` and sets the window's min and max from the factor and constant. The export has constant 0
+and the factor at its C++ default 200, a 60 s cycle; the curves average 0.5, 1 and 2, so 100/200/400 MW. A Hyper one sets
+factor and constant to k × vanilla each frame (and the min and max with them): a Mk.6 on a normal geyser averaged 49,993 MW
+over a minute, Mk.1 and a Flux at 15,000 on impure ones 1,000 and 7,501.
+
+## 10. Variable power: Converter, Particle Accelerator, Quantum Encoder (2026-12-17)
+
+Read from the server binary (disassembly and DWARF member offsets) and the exported Blueprints and recipes; measured with the
+self-test's rigs.
+
+**Our batch hooks already fire.** `AFGBuildableManufacturerVariablePower::Factory_TickProducing` calls
+`AFGBuildableManufacturer::Factory_TickProducing` directly (SML patches that body, so the batch hook runs), then
+`UpdateVariablePowerConsumption`. `CanProduce` and `Factory_CollectInput` aren't overridden. So the three are plain
+`EMachine::FluidManufacturer` rows; only power needed work.
+
+**How the game draws power.** `UpdateVariablePowerConsumption` (from `Factory_Tick` while producing, and from
+`Factory_StartProducing`) sets the private `mVariablePowerConsumption` = max(0, curve(`GetProductionProgress()`) × recipe
+factor + recipe constant) and `SetTargetConsumption(GetProducingPowerConsumption())`. `GetProducingPowerConsumptionBase`
+(virtual) returns `mVariablePowerConsumption` × the power multiplier, where the factory's returns `mPowerConsumption` × it.
+`UpdatePowerConsumptionLimits` (on `BeginPlay` and on a recipe, clock or Somersloop change) sets the private
+`mMinPowerConsumption`/`mMaxPowerConsumption` (the window's range) from the curve's range and calls
+`SetMaximumTargetConsumption`. The build menu reads the public `mEstimatedMininumPowerConsumption`/`...Maximum...`.
+
+**The curves all average 0.5.** Converter: cubic through (0, .5), (.25, 1), (.5, .5), (.75, 0), (1, .5), recipes 100 + 300
+(250 MW on average, 100-400). Particle Accelerator: linear 0 to 1; Diamonds and Plutonium 250 + 500 (500 on average),
+Dark Matter, Ficsonium, Nuclear Pasta and the Dark Matter alternates 500 + 1,000 (1,000). Quantum Encoder: ten flat steps
+(.5, .1, .4, .8, .6, .5, .9, .2, 1, 0), every recipe 0 + 2,000 (1,000). The game's own measured 250.0, 499.7 and 1,000.1 MW on
+average over a minute (Ficsite Ingot from aluminium, Diamonds, Synthetic Power Shard), ranging 100-400, 250-749 and 0-2,000.
+
+**Ours draw the average, steadily.** At batch rates a cycle is far shorter than a frame, so the curve would only flicker.
+A hook on `AFGBuildableManufacturerVariablePower::GetProducingPowerConsumptionBase` returns the factory's figure for
+Hypermachines, and `Configure` sets `mPowerConsumption` = `PowerFor(rate, recipe average)` (the curve's mean sampled once
+per curve), the window's min and max to the same, and recalculates when the grid's most differs (the game resets it on a
+recipe change). The build menu shows the least and most a tier draws over its recipes. Peak equals average: the rigs saw
+one figure all minute, and the grid's target and most both equal it.
+
+**No-ingredient recipes.** Excited Photonic Matter (Converter, nothing → 10 m³, 3 s) runs on the batch path unchanged: the
+busiest port is its pipe out (Mk.1 1,200 m³ = 120 cycles).
+
+## 11. Resource wells (2026-12-17)
+
+Read from the server binary (disassembly) and the exported Blueprints (`Build_FrackingSmasher`, `Build_FrackingExtractor`);
+measured with the self-test's rigs.
+
+**Vanilla.** The pressurizer (`AFGBuildableFrackingActivator`, a `ResourceExtractorBase`) sits on the well's core
+(`AFGResourceNodeFrackingCore`): 150 MW, `mPowerConsumptionExponent` 1.32, a 16.5 s activation timer, then
+`core->Factory_SetSatellitesActive(true)`; its `StartProducing` skips the timer if no satellite is still untouched. Each
+extractor (`AFGBuildableFrackingExtractor`, a `ResourceExtractor`) sits on a satellite: `mItemsPerCycle` 1,000 (1 m³), the
+default 1 s cycle, so 60 m³/min on a normal satellite (measured 60.0), 30 impure, 120 pure; no power of its own. Its
+`Factory_HasPower` is "my satellite is active"; `CalculatePendingPotential` copies the activator's potential, from
+`StartProducing` and every `ProductionCycleCompleted`; `CanProduce` needs satellite, core and activator. It does not override
+`Factory_TickProducing`, so the base extractor tick runs every cycle due, as for pumps (section 8). Port: one `PCT_PRODUCER`
+pipe port at (100, 0, 375). Wells hold water, crude oil or nitrogen gas (`mAllowedResources`); gas is the same code.
+
+**What we change.** Nothing of the game's code paths: the Hyper pressurizer's `Configure` gives each extractor on its well
+the pump numbers (`ConfigureMiner`), grows its slot and widens its port box, and the push hook scales the port push for an
+extractor whose well's activator is a Hypermachine. Every accessor needed (`GetExtractableResource`, `GetCore`,
+`GetActivator`, `GetExtractor`, `Native_GetSatellites`) is public, so no new AccessTransformer friend. The activator's clock
+is pinned to 1 and the extractors follow it.
+
+**Going back.** An extractor that no Hyper pressurizer ran this frame gets its class defaults back (cycle, items, minimum
+times), its slot (the building's scaled fluid stack, 50 m³: `mArbitrarySlotSizes` is `SaveGame`, so a grown slot would
+otherwise stay for good) and its port's flow limit, and recalculates its cycle. Dismantling an activator frees the core a frame later (`IsOccupied` stays true until
+then; building on it at once fails the game's `IsOccupied() == false` assertion and crashes the server).
+
+**Measured** (one minute after a 30 s warm-up, two runs): Mk.1 2,400-2,401/min from each pure water satellite, 1,200
+through Hyperpipes Mk.1; Mk.6 119,988-120,037 from each pure nitrogen satellite; a Flux at 45,000 made 44,996-45,051 on
+impure and pure alike, 45,001-45,006 through Hyperpipes Mk.6; an extractor whose Hyper Mk.1 was swapped for the game's
+pressurizer 60.0. Draws 905 / 9,464 / 7,964 MW. The extractor's window shows its own rate when a pipe caps what leaves it.
+
+**One pipe's most.** A pump (and a well's extractor) has one port, and nothing takes more than a Mk.6 pipe's 60,000 m³ a
+minute from it, so a tier pump is held to 60,000 even on a pure node (a Mk.6 would pump 120,000 there and stall at half with
+a full slot). `ConfigureMiner` reads what purity does to the cycle from the game's cached cycle, as the Flux always did, and
+caps the result; the descriptions say "(at most 60,000)".
+
+## 12. A Flux's starting rate and the clipboard (2026-12-17)
+
+A new Flux starts at the last rate set on a Flux **of its own machine** (`AHypermachinesSubsystem::LastRates`, saved and
+replicated, keyed by the machine's asset name), else at its Mk.1 rate. One shared "last typed" figure mixed units: items,
+m³, coal or rods a minute and MW. On a fresh save every Nuclear Flux started at 50 rods (625 GW), and setting a Nuclear Flux
+to 2 rods made every later Hyperminer Flux start at 2 a minute. The build menu's figure follows the same rate. A copied Flux
+rate carries its machine and pastes only onto a Flux of the same machine (generators share one clipboard settings class).
+
+Self-test: a Nuclear Flux built after Hyperminer Flux were set to 240,000 starts at 2 rods; a Hypersmelter Flux's rate pasted
+onto a Hyperminer Flux changes nothing, onto a Hypersmelter Flux sets it; the build menu shows the Hyperminer Flux at the coal
+miner's 3,750 and the Coal, Fuel and Nuclear Flux at their own last rates.
+
+**Loaded saves are tested too.** After the save and load, the self-test finds every rig again by its actors' names and runs
+one more report window: rates, machine windows, power, generators' MW, fuel, water and waste, so batches, generator
+capacity, a half-burnt rod's waste, wells and grown slots are all checked after a load. A Coal Flux changed from 1,000 to
+2,000 a minute while it produces checks the path that gives the grid a running generator's new figure.

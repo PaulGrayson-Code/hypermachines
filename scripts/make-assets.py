@@ -1,14 +1,18 @@
 """Run inside the CSS Unreal Editor: creates Hypermachines' Blueprint classes, models, icons and MAM research tree.
 
-Each building is a child of its vanilla one (so it keeps the hologram, model, UI and behaviour) with its tier's parts
-bolted on (scripts/make-models.py), plus a build menu descriptor and a recipe. Each tier has a research in
+Each building (a row of scripts/machines.py) is a child of its vanilla one (so it keeps the hologram, model, UI and
+behaviour) with its tier's parts bolted on (scripts/make-models.py), plus a build menu descriptor and a recipe. Each tier has a research in
 ResearchTree_Hypermachines. Names, costs, rates, research text and what each research unlocks are set at runtime
 (Hypermachines.cpp).
 """
 import json
+import sys
 from pathlib import Path
 
 import unreal
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from machines import MACHINES, TIERS  # noqa: E402
 
 tools = unreal.AssetToolsHelpers.get_asset_tools()
 base = "/Game/FactoryGame/Buildable/Factory/"
@@ -28,10 +32,8 @@ def blueprint(name, parent_class):
     return asset
 
 
-MACHINES = [("Hyperminer", "MinerMk3/Build_MinerMk3"), ("Hypersmelter", "SmelterMk1/Build_SmelterMk1")]
-TIERS = ["Mk%d" % n for n in range(1, 7)] + ["Flux"]
-for name, parent in MACHINES:
-    parent_class = unreal.EditorAssetLibrary.load_blueprint_class(base + parent)
+for name, machine in MACHINES.items():
+    parent_class = unreal.EditorAssetLibrary.load_blueprint_class("%s%s/Build_%s" % (base, machine["folder"], machine["folder"]))
     for tier in TIERS:
         blueprint("Build_" + name + tier, parent_class)
         blueprint("Desc_" + name + tier, unreal.load_class(None, "/Script/Hypermachines.HypermachinesDescriptor"))
@@ -200,13 +202,11 @@ def root(blueprint):
     raise RuntimeError(blueprint.get_name() + " has no root component")
 
 
-# Where each machine's own mesh sits in its actor (its FGColoredInstanceMeshProxy, from the client's Blueprint): ours
-# goes there too.
+# Where each machine's own mesh sits in its actor (machines.py's place): ours goes there too.
 # Named angles: a bare list's order is not (roll, pitch, yaw) everywhere, and [0, 0, 180] once rolled the smelter's
 # parts upside down under the floor.
-PLACES = {"Hyperminer": (unreal.Vector(0, 0, 0), unreal.Rotator(roll=0, pitch=0, yaw=0)),
-          "Hypersmelter": (unreal.Vector(0, -30, 0), unreal.Rotator(roll=0, pitch=0, yaw=180))}
-for name, _ in MACHINES:
+PLACES = {name: (unreal.Vector(*m["place"][0]), unreal.Rotator(roll=0, pitch=0, yaw=m["place"][1])) for name, m in MACHINES.items()}
+for name in MACHINES:
     for tier in TIERS:
         mesh = model(name + tier, tier)
         building = unreal.EditorAssetLibrary.load_asset("/Hypermachines/Build_" + name + tier)
@@ -241,7 +241,7 @@ def ui_icon(name):
     return save(icon)
 
 
-for name, _ in MACHINES:
+for name in MACHINES:
     for tier in TIERS:
         descriptor = unreal.EditorAssetLibrary.load_asset("/Hypermachines/Desc_" + name + tier)
         for size, field in ((256, "mSmallIcon"), (512, "mPersistentBigIcon")):

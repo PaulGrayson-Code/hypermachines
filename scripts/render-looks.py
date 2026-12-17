@@ -1,9 +1,10 @@
 """Renders each tier as it looks in game: the game's mesh and our parts (assets/SM_*.obj), with the factory material's
 colours, decals and glow. Headless Blender 4.3, after make-models.py:
 
-    blender -b --factory-startup --python scripts/render-looks.py -- <out dir> [machine tier ...]
+    blender -b --factory-startup --python scripts/render-looks.py -- <out dir> [--first] [machine tier ...]
 
-Writes <out>/Hyper<machine><tier>_<view>.png: a whole-building view and two close-ups of the parts. "vanilla" as the tier
+Writes <out>/<machine><tier>_<view>.png: a whole-building view and close-ups of the parts (machines.py's views); with --first
+only the whole-building view (view 0, for contact sheets). machine is a machines.py name (Hyperminer); "vanilla" as the tier
 renders the game's building alone, to hold against its icon.
 """
 import sys
@@ -13,21 +14,20 @@ import bpy
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT.parent / "tools/blender-parts"))
+sys.path.insert(0, str(ROOT / "scripts"))
+from machines import MACHINES, TIERS  # noqa: E402
 from parts import *  # noqa: E402,F403
 
 EXPORTS = ROOT / "vanilla/Exports/FactoryGame/Content/FactoryGame"
 VANILLA = EXPORTS / "Buildable/Factory"
-TIERS = ["Mk%d" % n for n in range(1, 7)] + ["Flux"]
-MESHES = {"miner": "MinerMk3/Mesh/Miner_Mk3_Static.glb", "smelter": "SmelterMk1/Mesh/SmelterMk1_static.glb"}
-# Whole building from the front corner, then the parts close up from two sides.
-VIEWS = {"miner": [((1, -1.1, .55), None, 1.05), ((1.2, -1, .35), "parts", .75), ((-1, 1.1, .5), "parts", .8),
-                   ((-1, 1.2, .45), None, 1.05), ((1.1, 1, .3), None, 1.05)],
-         "smelter": [((1, -1.2, .7), None, 1.0), ((-1.2, -.8, .8), "parts", .9), ((1, 1.2, .9), "parts", .9)]}
 
 args = sys.argv[sys.argv.index("--") + 1:]
+first = "--first" in args
+args = [a for a in args if a != "--first"]
 out, only = Path(args[0]), set(args[1:])
 out.mkdir(parents=True, exist_ok=True)
-for machine, mesh in MESHES.items():
+for machine, row in MACHINES.items():
+    mesh = "%s/%s" % (row["folder"], row["mesh"])
     for tier in TIERS + ["vanilla"]:
         if only and not ({machine, tier} <= only or (machine in only and not only & set(TIERS + ["vanilla"]))):
             continue
@@ -38,7 +38,7 @@ for machine, mesh in MESHES.items():
         ours = []
         if tier != "vanilla":
             before = set(bpy.data.objects)
-            bpy.ops.wm.obj_import(filepath=str(ROOT / "assets" / ("SM_Hyper%s%s.obj" % (machine, tier))), forward_axis="Y", up_axis="Z")
+            bpy.ops.wm.obj_import(filepath=str(ROOT / "assets" / ("SM_%s%s.obj" % (machine, tier))), forward_axis="Y", up_axis="Z")
             ours = [o for o in set(bpy.data.objects) - before if o.type == "MESH"]
             # One object with two slots: split so each slot gets its look.
             for obj in ours:
@@ -60,6 +60,6 @@ for machine, mesh in MESHES.items():
         for obj in ours:
             for slot in obj.material_slots:
                 slot.material = light if slot.material and slot.material.name.startswith("glow") else factory
-        for i, (direction, focus, distance) in enumerate(VIEWS[machine] if tier != "vanilla" else VIEWS[machine][:1]):
+        for i, (direction, focus, distance) in enumerate(row["views"] if tier != "vanilla" and not first else row["views"][:1]):
             render_look(str(out / "rendering"), [direction], 1024, ours if focus else None, distance)
-            (out / "rendering_0.png").rename(out / ("Hyper%s%s_%d.png" % (machine, tier, i)))
+            (out / "rendering_0.png").rename(out / ("%s%s_%d.png" % (machine, tier, i)))

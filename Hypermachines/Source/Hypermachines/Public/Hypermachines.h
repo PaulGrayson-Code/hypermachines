@@ -77,6 +77,17 @@ struct FHypermachinesRate
     float PerMinute = 0.f;
 };
 
+/** The last rate set on a Flux of one machine (its Machines() asset name): what a new Flux of that machine starts at. */
+USTRUCT()
+struct FHypermachinesLastRate
+{
+    GENERATED_BODY()
+    UPROPERTY(SaveGame)
+    FName Machine;
+    UPROPERTY(SaveGame)
+    float PerMinute = 0.f;
+};
+
 /** Keeps the Flux rates (saved, and sent to clients for the window) and sets every Hypermachine's rate on the game thread. */
 UCLASS()
 class HYPERMACHINES_API AHypermachinesSubsystem : public AModSubsystem, public IFGSaveInterface
@@ -90,8 +101,10 @@ class HYPERMACHINES_API AHypermachinesSubsystem : public AModSubsystem, public I
     virtual bool ShouldSave_Implementation() const override { return true; }
     virtual void PostLoadGame_Implementation(int32 SaveVersion, int32 GameVersion) override;
 
-    /** A Flux machine's rate, or the last rate set (the default before any) for one not yet seen. */
+    /** A Flux machine's rate, or for one not yet seen what a new one of its machine starts at. */
     float FluxRate(const class AFGBuildableFactory *Machine) const;
+    /** The last rate set on a Flux of a machine (its Machines() asset name), 0 if none. */
+    float LastRate(FName Machine) const;
     /** Server. */
     void SetFluxRate(class AFGBuildableFactory *Machine, float PerMinute);
 
@@ -100,9 +113,9 @@ class HYPERMACHINES_API AHypermachinesSubsystem : public AModSubsystem, public I
     FTimerHandle Retry;
     UPROPERTY(SaveGame, Replicated)
     TArray<FHypermachinesRate> Rates;
-    /** The last rate set on any Flux: what a new one starts at. */
+    /** Per machine, the last rate set on one of its Flux: what a new one starts at. */
     UPROPERTY(SaveGame, Replicated)
-    float LastTyped = 0.f;
+    TArray<FHypermachinesLastRate> LastRates;
 };
 
 UCLASS()
