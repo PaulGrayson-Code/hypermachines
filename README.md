@@ -1,0 +1,79 @@
+# Hypermachines
+
+![Hypermachines](docs/media/banner.png)
+
+An unofficial [Satisfactory](https://www.satisfactorygame.com/) mod, a companion to [Hyperbelt](https://github.com/josh-tf/hyperbelt) and [Hyperpipes](https://github.com/josh-tf/hyperpipes). Every production machine, extractor and generator in the game, from the Constructor to the Nuclear Power Plant, in six tiers plus the Flux, whose rate you type into each machine, up to 240,000 items a minute.
+
+Built for Satisfactory 1.2.6 (CL520140) with SML 3.12.1. Windows client, plus Windows and Linux dedicated servers. In beta.
+
+**Why one machine is enough.** The game finishes at most one production cycle per machine per factory step, so a vanilla machine can't simply be sped up past a few thousand cycles a minute. A Hypermachine runs every cycle due in a step in one go, with slots far larger than a stack, and pulls from its belts and pipes as fast as they deliver. Each tier is sized so that **one belt or pipe of the same tier feeds it**, whatever the recipe: its busiest input or output moves exactly the tier's belt rate, or Hyperpipes' rate on a pipe. Every rate was checked on a dedicated server.
+
+## Get started
+
+1. Research the **Hypermachines** tree in the MAM, one tier at a time. Each research unlocks that tier of every machine.
+2. Build them from the build menu: each one sits just after the vanilla building it's based on.
+
+| Tier | Busiest belt | Busiest pipe | Generators | Research (MAM) | Build cost |
+| --- | --- | --- | --- | --- | --- |
+| Mk.1 | 2,400/min | 1,200 m³/min | 10× vanilla | 50 Heavy Modular Frame, 100 Computer, 200 Alclad Aluminum Sheet, 200 Aluminum Casing | 10 Heavy Modular Frame, 20 Computer, 50 Alclad Aluminum Sheet, 50 Aluminum Casing |
+| Mk.2 | 10,000/min | 2,400 m³/min | 25× | 50 Fused Modular Frame, 50 Supercomputer, 50 Turbo Motor, 500 Steel Pipe | 10 Fused Modular Frame, 5 Supercomputer, 5 Turbo Motor, 100 Steel Pipe |
+| Mk.3 | 30,000/min | 6,000 m³/min | 50× | 200 Ficsite Trigon, 100 Time Crystal, 50 Superposition Oscillator | 20 Fused Modular Frame, 50 Ficsite Trigon, 25 Time Crystal, 5 Superposition Oscillator |
+| Mk.4 | 60,000/min | 15,000 m³/min | 100× | 50 Fused Modular Frame, 100 Cooling System, 50 Radio Control Unit, 250 SAM Fluctuator | 20 Fused Modular Frame, 10 Cooling System, 10 Radio Control Unit, 50 SAM Fluctuator |
+| Mk.5 | 90,000/min | 30,000 m³/min | 175× | 200 Dark Matter Crystal, 50 Pressure Conversion Cube, 50 Neural-Quantum Processor | 25 Fused Modular Frame, 50 Dark Matter Crystal, 10 Pressure Conversion Cube, 5 Neural-Quantum Processor |
+| Mk.6 | 120,000/min | 60,000 m³/min | 250× | 100 Singularity Cell, 100 Neural-Quantum Processor, 100 Superposition Oscillator, 250 Fused Modular Frame | 50 Fused Modular Frame, 100 Dark Matter Crystal, 10 Singularity Cell, 10 Neural-Quantum Processor, 10 Superposition Oscillator |
+| Flux | up to 240,000, as you type | up to 60,000 m³ | up to 250× | 200 Singularity Cell, 200 Neural-Quantum Processor, 500 Dark Matter Crystal, 200 Superposition Oscillator | 50 Fused Modular Frame, 200 Dark Matter Crystal, 20 Singularity Cell, 20 Neural-Quantum Processor, 20 Superposition Oscillator |
+
+Every machine of a tier costs the same.
+
+## The machines
+
+![Hypersmelter Mk.6 and Hyperconstructor Mk.5](docs/media/logo.png)
+
+- **Production:** Hypersmelter, Hyperconstructor, Hyperassembler, Hyperfoundry, Hypermanufacturer.
+- **With fluids:** Hyperrefinery, Hyperpackager, Hyperblender, Hyperconverter, Hyper Particle Accelerator, Hyper Quantum Encoder. Their fluid ports run at Hyperpipes' rates, and they keep every recipe the vanilla building has, including the Converter's recipe with no ingredients.
+- **Extractors:** the Hyperminer mines its tier's belt rate on a normal node (half on impure, double on pure). The Hyper Water Extractor and Hyper Oil Extractor pump their tier's pipe rate, and the Hyper Resource Well Pressurizer makes each Resource Well Extractor on its well pump that rate too. A pump never goes over 60,000 m³ a minute, all one port can pass.
+- **Generators:** the Hyper Coal Generator, Hyper Fuel Generator and Hyper Nuclear Power Plant make 10 to 250 times a vanilla generator's power, burning that many times the fuel and water (a Mk.6 Nuclear Power Plant makes 625,000 MW). The Hyper Geothermal Generator makes the same multiple of a vanilla one's power.
+
+**Power.** A machine's draw grows more slowly than its rate (rate to the power 0.6), so bigger machines cost less per item: a Hyperconstructor draws 55 MW at Mk.1 and 580 MW at Mk.6, and a Hyperminer Flux at 240,000 a minute draws 2,839 MW against 45,000 MW for the 1,000 Miner Mk.3s it replaces. The Converter, Particle Accelerator and Quantum Encoder draw their recipe's average steadily instead of following the vanilla curve.
+
+**The Flux** has no fixed rate. Use a placed one (the interact key) and type a rate: for its busiest belt, in m³ for a pump, or in fuel a minute for a generator (MW for the Geothermal). Enter sets it; E or Esc closes the window. Copy and paste carry the rate to another Flux of the same machine, a new Flux starts at the last rate you gave that machine, and the save keeps each one's rate.
+
+A machine still needs its belts and pipes to keep up: Hyperbelt and Hyperpipes have the matching tiers, though Hypermachines doesn't require either. Byproducts must still be taken away, as in vanilla.
+
+[Report a problem](https://github.com/josh-tf/hypermachines/issues)
+
+Use the same mod version on host and clients, and keep a backup of saves you test with.
+
+## Help translate
+
+Hypermachines follows your game's language. It comes in English, German, French, Italian, Spanish, Brazilian Portuguese, Polish, Russian, Ukrainian, Japanese, Korean, and Simplified and Traditional Chinese.
+
+The translations are AI-made, so some lines may sound wrong. Fixes and new languages are welcome:
+
+- **On GitHub:** edit your language's file in [translations](https://github.com/josh-tf/hypermachines/tree/main/translations) and open a pull request. For a new language, copy `en.po` and fill in each `msgstr`.
+- **By email:** send the English line and your better version to `satisfactory (at) josh.tf`.
+
+## See also
+
+- **[Hyperbelt](https://ficsit.app/mod/Hyperbelt)** ([GitHub](https://github.com/josh-tf/hyperbelt)): six tiers of belt and lift plus the Flux, up to 240,000 items a minute.
+- **[Hyperpipes](https://ficsit.app/mod/Hyperpipes)** ([GitHub](https://github.com/josh-tf/hyperpipes)): six tiers of pipe up to 60,000 m³ a minute, plus the Flux, with junctions, a pump, valves and fluid buffers that keep up.
+- **[Teleport Logistics](https://ficsit.app/mod/TeleportLogistics)** ([GitHub](https://github.com/josh-tf/teleport-logistics)): send items and fluids between distant factories, and travel between your outposts.
+- **[Hypertweaks](https://ficsit.app/mod/Hypertweaks)** ([GitHub](https://github.com/josh-tf/hypertweaks)): 27 quality of life settings, all off until you change one.
+- **[Hyperdepot](https://ficsit.app/mod/Hyperdepot)** ([GitHub](https://github.com/josh-tf/hyperdepot)): put items from the Dimensional Depot onto belts, and upload or restock with a key.
+- **[Hyperspawner](https://ficsit.app/mod/Hyperspawner)** ([GitHub](https://github.com/josh-tf/hyperspawner)): item and fluid spawners and sinks, for testing.
+
+## Development
+
+```sh
+bash scripts/build.sh
+```
+
+`scripts/self-test.sh` builds a copy that checks every machine's rates on a dedicated server, before and after a save and load. The banner, logo and renders in `docs/media` come from `scripts/render-looks.py --clear` (renders) and `node scripts/make-banner.mjs` (layout); the pause menu icon from `scripts/make-icon.py`.
+
+[Roadmap and status](docs/roadmap.md) · [Research and measurements](research/findings.md)
+
+`translations/` holds the text of the mod, one `.po` file per language. English comes from the source, so change it there and run `python3 scripts/localize.py`. To add a language, copy `en.po` to its code (`de.po`, `pt-BR.po`) and translate each `msgstr`. The build compiles them into the mod.
+
+## Credits
+
+Machine models are the game's own, with per-tier lights and parts added. Satisfactory and FICSIT belong to Coffee Stain.
