@@ -4,7 +4,7 @@ colours, decals and glow. Headless Blender 4.3, after make-models.py:
     blender -b --factory-startup --python scripts/render-looks.py -- <out dir> [--first] [machine tier ...]
 
 Writes <out>/<machine><tier>_<view>.png: a whole-building view and close-ups of the parts (machines.py's views); with --first
-only the whole-building view (view 0, for contact sheets). machine is a machines.py name (Hyperminer); "vanilla" as the tier
+only the whole-building view (view 0, for contact sheets); --clear is --first on a transparent background (logo art). machine is a machines.py name (Hyperminer); "vanilla" as the tier
 renders the game's building alone, to hold against its icon.
 """
 import sys
@@ -22,8 +22,9 @@ EXPORTS = ROOT / "vanilla/Exports/FactoryGame/Content/FactoryGame"
 VANILLA = EXPORTS / "Buildable/Factory"
 
 args = sys.argv[sys.argv.index("--") + 1:]
-first = "--first" in args
-args = [a for a in args if a != "--first"]
+first = "--first" in args or "--clear" in args
+clear = "--clear" in args
+args = [a for a in args if a not in ("--first", "--clear")]
 out, only = Path(args[0]), set(args[1:])
 out.mkdir(parents=True, exist_ok=True)
 for machine, row in MACHINES.items():
@@ -61,5 +62,7 @@ for machine, row in MACHINES.items():
             for slot in obj.material_slots:
                 slot.material = light if slot.material and slot.material.name.startswith("glow") else factory
         for i, (direction, focus, distance) in enumerate(row["views"] if tier != "vanilla" and not first else row["views"][:1]):
-            render_look(str(out / "rendering"), [direction], 1024, ours if focus else None, distance)
+            # --clear pulls back (1.6x) at 1600px so nothing touches the frame edge, for trimming into logo art
+            render_look(str(out / "rendering"), [direction], 1600 if clear else 1024, ours if focus else None,
+                        distance * (1.6 if clear else 1), clear=clear)
             (out / "rendering_0.png").rename(out / ("%s%s_%d.png" % (machine, tier, i)))
