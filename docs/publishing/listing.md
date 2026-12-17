@@ -11,10 +11,26 @@ Every production machine, extractor and generator in the game, from the Construc
 
 ## What you get
 
-- **Every machine in six tiers:** Smelter, Constructor, Assembler, Foundry, Manufacturer, Refinery, Packager, Blender, Converter, Particle Accelerator and Quantum Encoder, from 2,400 to 120,000 a minute through their busiest belt.
-- **Extractors to feed them:** the Hyperminer, Hyper Water Extractor, Hyper Oil Extractor and Hyper Resource Well Pressurizer: a Mk.6 Hyperminer mines 120,000 a minute on a normal node, and the pumps reach 60,000 m³.
-- **Generators to power them:** Coal, Fuel, Nuclear and Geothermal, from 10 to 250 times a vanilla generator's power. A Mk.6 Hyper Nuclear Power Plant makes 625,000 MW.
-- **The Flux:** use a placed one and type a rate, up to 240,000 a minute. Copy and paste carry it, and the save keeps it.
+<img alt="Hyperconstructor Mk.1 to Mk.6 and the Flux: 2,400, 10,000, 30,000, 60,000, 90,000 and 120,000 a minute, and up to 240,000 on the Flux" src="https://raw.githubusercontent.com/josh-tf/hypermachines/main/docs/media/lineup-tiers.png" width="860">
+
+- **Six tiers and the Flux:** each tier's busiest belt moves 2,400 to 120,000 items a minute (1,200 to 60,000 m³ on a pipe), and the Flux runs at the rate you type, up to 240,000.
+
+<img alt="Hypersmelter, Hyperconstructor, Hyperassembler, Hyperfoundry and Hypermanufacturer" src="https://raw.githubusercontent.com/josh-tf/hypermachines/main/docs/media/lineup-production.png" width="860">
+
+- **Production:** Smelter, Constructor, Assembler, Foundry and Manufacturer, every recipe, fed by one belt of their tier.
+
+<img alt="Hyperrefinery, Hyperpackager, Hyperblender, Hyperconverter, Hyper Particle Accelerator and Hyper Quantum Encoder" src="https://raw.githubusercontent.com/josh-tf/hypermachines/main/docs/media/lineup-fluids.png" width="860">
+
+- **Fluids:** Refinery, Packager, Blender, Converter, Particle Accelerator and Quantum Encoder, with pipe ports at Hyperpipes' rates.
+
+<img alt="Hyperminer, Hyper Water Extractor, Hyper Oil Extractor and Hyper Resource Well Pressurizer" src="https://raw.githubusercontent.com/josh-tf/hypermachines/main/docs/media/lineup-extractors.png" width="860">
+
+- **Extractors:** a Mk.6 Hyperminer mines 120,000 a minute on a normal node; the water, oil and resource well pumps reach 60,000 m³.
+
+<img alt="Hyper Coal Generator, Hyper Fuel Generator, Hyper Nuclear Power Plant and Hyper Geothermal Generator" src="https://raw.githubusercontent.com/josh-tf/hypermachines/main/docs/media/lineup-power.png" width="860">
+
+- **Generators:** Coal, Fuel, Nuclear and Geothermal, from 10 to 250 times a vanilla generator's power. A Mk.6 Hyper Nuclear Power Plant makes 625,000 MW.
+- **The Flux:** use a placed one and type a rate. Copy and paste carry it, and the save keeps it.
 - **Power that scales well:** bigger machines cost less per item. A Hyperminer Flux at 240,000 a minute draws 2,839 MW, against 45,000 MW for the 1,000 Miner Mk.3s it replaces.
 
 Unlocks through the **Hypermachines** research tree in the MAM, one research per tier.

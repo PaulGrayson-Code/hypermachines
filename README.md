@@ -8,10 +8,59 @@ Built for Satisfactory 1.2.6 (CL520140) with SML 3.12.1. Windows client, plus Wi
 
 **Why one machine is enough.** The game finishes at most one production cycle per machine per factory step, so a vanilla machine can't simply be sped up past a few thousand cycles a minute. A Hypermachine runs every cycle due in a step in one go, with slots far larger than a stack, and pulls from its belts and pipes as fast as they deliver. Each tier is sized so that **one belt or pipe of the same tier feeds it**, whatever the recipe: its busiest input or output moves exactly the tier's belt rate, or Hyperpipes' rate on a pipe. Every rate was checked on a dedicated server.
 
+## What you get
+
+### Six tiers and the Flux
+
+![Hyperconstructor Mk.1 to Mk.6 and the Flux, with their rates: 2,400, 10,000, 30,000, 60,000, 90,000 and 120,000 a minute, and up to 240,000 on the Flux](docs/media/lineup-tiers.png)
+
+Each tier matches a Hyperbelt tier: its busiest belt moves 2,400 to 120,000 items a minute, and its busiest pipe 1,200 to 60,000 m³, Hyperpipes' rates. The Flux runs at the rate you type, up to 240,000. Every tier has its own coloured lights.
+
+### Production
+
+![Hypersmelter, Hyperconstructor, Hyperassembler, Hyperfoundry and Hypermanufacturer](docs/media/lineup-production.png)
+
+The **Hypersmelter, Hyperconstructor, Hyperassembler, Hyperfoundry and Hypermanufacturer** run every recipe the vanilla building has, alternates included. Each one's busiest input or output moves its tier's belt rate, so one belt of the tier always keeps it fed, however many inputs the recipe has.
+
+### Fluids
+
+![Hyperrefinery, Hyperpackager, Hyperblender, Hyperconverter, Hyper Particle Accelerator and Hyper Quantum Encoder](docs/media/lineup-fluids.png)
+
+The **Hyperrefinery, Hyperpackager, Hyperblender, Hyperconverter, Hyper Particle Accelerator and Hyper Quantum Encoder** do the same, with their pipe ports at Hyperpipes' rates. That includes the Converter's recipe with no ingredients. The Converter, Particle Accelerator and Quantum Encoder draw their recipe's average power steadily, rather than the vanilla rise and fall.
+
+### Extractors
+
+![Hyperminer, Hyper Water Extractor, Hyper Oil Extractor and Hyper Resource Well Pressurizer](docs/media/lineup-extractors.png)
+
+- **Hyperminer:** mines its tier's belt rate on a normal node, half on impure and double on pure.
+- **Hyper Water Extractor** and **Hyper Oil Extractor:** pump their tier's pipe rate (oil by node purity, as vanilla).
+- **Hyper Resource Well Pressurizer:** makes every Resource Well Extractor on its well pump its tier's pipe rate.
+
+A pump never goes over 60,000 m³ a minute, all one port can pass.
+
+### Power
+
+![Hyper Coal Generator, Hyper Fuel Generator, Hyper Nuclear Power Plant and Hyper Geothermal Generator](docs/media/lineup-power.png)
+
+The **Hyper Coal Generator, Hyper Fuel Generator and Hyper Nuclear Power Plant** make 10, 25, 50, 100, 175 and 250 times a vanilla generator's power from Mk.1 to Mk.6, burning that many times the fuel and water: a Mk.6 Nuclear Power Plant makes 625,000 MW from 50 uranium rods a minute. The **Hyper Geothermal Generator** makes the same multiple of a vanilla one's power on its geyser.
+
+### Power draw
+
+A machine's draw grows more slowly than its rate (rate to the power 0.6), so bigger machines cost less per item. A Hyperconstructor draws 55 MW at Mk.1 and 580 MW at Mk.6. A Hyperminer Flux at 240,000 a minute draws 2,839 MW, against 45,000 MW for the 1,000 Miner Mk.3s it replaces.
+
+### The Flux
+
+The Flux has no fixed rate. Use a placed one (the interact key) and type a rate: items a minute for its busiest belt, m³ for a pump, fuel a minute for a generator, or MW for the Geothermal. Enter sets it; E or Esc closes the window.
+
+- **Copy and paste** carry the rate to another Flux of the same machine.
+- **A new Flux** starts at the last rate you gave that machine.
+- **The save** keeps each one's rate.
+
 ## Get started
 
 1. Research the **Hypermachines** tree in the MAM, one tier at a time. Each research unlocks that tier of every machine.
 2. Build them from the build menu: each one sits just after the vanilla building it's based on.
+3. Feed them with **[Hyperbelt](https://github.com/josh-tf/hyperbelt)** and **[Hyperpipes](https://github.com/josh-tf/hyperpipes)** of the same tier. Neither is required, but a vanilla belt (1,200 a minute) or pipe (600 m³) can't keep up with even a Mk.1.
 
 | Tier | Busiest belt | Busiest pipe | Generators | Research (MAM) | Build cost |
 | --- | --- | --- | --- | --- | --- |
@@ -23,22 +72,7 @@ Built for Satisfactory 1.2.6 (CL520140) with SML 3.12.1. Windows client, plus Wi
 | Mk.6 | 120,000/min | 60,000 m³/min | 250× | 100 Singularity Cell, 100 Neural-Quantum Processor, 100 Superposition Oscillator, 250 Fused Modular Frame | 50 Fused Modular Frame, 100 Dark Matter Crystal, 10 Singularity Cell, 10 Neural-Quantum Processor, 10 Superposition Oscillator |
 | Flux | up to 240,000, as you type | up to 60,000 m³ | up to 250× | 200 Singularity Cell, 200 Neural-Quantum Processor, 500 Dark Matter Crystal, 200 Superposition Oscillator | 50 Fused Modular Frame, 200 Dark Matter Crystal, 20 Singularity Cell, 20 Neural-Quantum Processor, 20 Superposition Oscillator |
 
-Every machine of a tier costs the same.
-
-## The machines
-
-![Hypersmelter Mk.6 and Hyperconstructor Mk.5](docs/media/logo.png)
-
-- **Production:** Hypersmelter, Hyperconstructor, Hyperassembler, Hyperfoundry, Hypermanufacturer.
-- **With fluids:** Hyperrefinery, Hyperpackager, Hyperblender, Hyperconverter, Hyper Particle Accelerator, Hyper Quantum Encoder. Their fluid ports run at Hyperpipes' rates, and they keep every recipe the vanilla building has, including the Converter's recipe with no ingredients.
-- **Extractors:** the Hyperminer mines its tier's belt rate on a normal node (half on impure, double on pure). The Hyper Water Extractor and Hyper Oil Extractor pump their tier's pipe rate, and the Hyper Resource Well Pressurizer makes each Resource Well Extractor on its well pump that rate too. A pump never goes over 60,000 m³ a minute, all one port can pass.
-- **Generators:** the Hyper Coal Generator, Hyper Fuel Generator and Hyper Nuclear Power Plant make 10 to 250 times a vanilla generator's power, burning that many times the fuel and water (a Mk.6 Nuclear Power Plant makes 625,000 MW). The Hyper Geothermal Generator makes the same multiple of a vanilla one's power.
-
-**Power.** A machine's draw grows more slowly than its rate (rate to the power 0.6), so bigger machines cost less per item: a Hyperconstructor draws 55 MW at Mk.1 and 580 MW at Mk.6, and a Hyperminer Flux at 240,000 a minute draws 2,839 MW against 45,000 MW for the 1,000 Miner Mk.3s it replaces. The Converter, Particle Accelerator and Quantum Encoder draw their recipe's average steadily instead of following the vanilla curve.
-
-**The Flux** has no fixed rate. Use a placed one (the interact key) and type a rate: for its busiest belt, in m³ for a pump, or in fuel a minute for a generator (MW for the Geothermal). Enter sets it; E or Esc closes the window. Copy and paste carry the rate to another Flux of the same machine, a new Flux starts at the last rate you gave that machine, and the save keeps each one's rate.
-
-A machine still needs its belts and pipes to keep up: Hyperbelt and Hyperpipes have the matching tiers, though Hypermachines doesn't require either. Byproducts must still be taken away, as in vanilla.
+Every machine of a tier costs the same. Byproducts must still be taken away, as in vanilla.
 
 [Report a problem](https://github.com/josh-tf/hypermachines/issues)
 
