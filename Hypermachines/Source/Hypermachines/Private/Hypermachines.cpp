@@ -238,6 +238,7 @@ struct FBatch
 {
     TSubclassOf<UFGRecipe> Recipe;
     TArray<FItemAmount> In, Out;
+    bool bCollector = false; // its empty is optional (CollectorCycles)
 };
 using FBatchRef = TSharedPtr<const FBatch, ESPMode::ThreadSafe>;
 // Per smelter. Production ticks read this on the game's factory workers; the subsystem adds and drops entries on the game
@@ -280,8 +281,25 @@ void Grab(UFGFactoryConnectionComponent *Port, UFGInventoryComponent *Into, int3
         Into->AddStackToIndex(Slot, FInventoryStack(1, Type), true);
 }
 
+// A collector's cycles, up to Want: each fills a package (Out[1]) from an empty (In[0]) while there are empties and room for packages,
+// else sends its fluid (Out[0]) to the pipe while that slot has room. Packed: how many of them were packages.
+int64 CollectorCycles(AFGBuildableManufacturer *M, const FBatch &B, int64 Want, int64 &Packed)
+{
+    UFGInventoryComponent *In = M->GetInputInventory(), *Out = M->GetOutputInventory();
+    Packed = 0;
+    if (!In || !Out || Out->GetSizeLinear() < 2 || B.In.Num() != 1 || B.Out.Num() != 2)
+        return 0;
+    const int64 Packs = FMath::Min<int64>(In->GetNumItems(B.In[0].ItemClass), Out->GetSlotSize(1, B.Out[1].ItemClass) - AtIndex(Out, 1));
+    const int64 Fluid = (Out->GetSlotSize(0, B.Out[0].ItemClass) - AtIndex(Out, 0)) / FMath::Max(1, B.Out[0].Amount);
+    const int64 N = FMath::Clamp<int64>(FMath::Max(Packs, Fluid), 0, Want);
+    Packed = FMath::Clamp<int64>(Packs, 0, N);
+    return N;
+}
+
 int64 CyclesPossible(AFGBuildableManufacturer *M, const FBatch &B, int64 Want)
 {
+    if (int64 Packed; B.bCollector)
+        return CollectorCycles(M, B, Want, Packed);
     UFGInventoryComponent *In = M->GetInputInventory(), *Out = M->GetOutputInventory();
     // A recipe with no ingredients (the Converter's Excited Photonic Matter) is held back by its room only.
     if (!In || !Out || Out->GetSizeLinear() < B.Out.Num())
@@ -398,7 +416,15 @@ class FHypermachinesHooks
             {
                 // Its one recipe, whatever was pasted or Blueprinted onto it (paste brings ours too: the clipboard hook).
                 if (M->HasAuthority() && M->GetCurrentRecipe() != Kind.Machine->Recipe)
+                {
                     M->SetRecipe(Kind.Machine->Recipe);
+                    static bool bTold = false; // Configure runs every frame: once is enough, the game's LogFactory warnings say why
+                    if (M->GetCurrentRecipe() != Kind.Machine->Recipe && !bTold)
+                    {
+                        bTold = true;
+                        UE_LOG(LogHypermachines, Error, TEXT("%s refused its recipe %s"), *M->GetName(), *Kind.Machine->Recipe->GetName());
+                    }
+                }
                 ConfigureManufacturer(M, Kind, Rate);
             }
             break;
@@ -640,6 +666,7 @@ class FHypermachinesHooks
         Batch->In = MoveTemp(In);
         Batch->Out = MoveTemp(Out);
         Batch->Recipe = Recipe;
+        Batch->bCollector = Kind.Machine->Kind == EMachine::Collector && Batch->In.Num() == 1 && Batch->Out.Num() == 2;
         FWriteScopeLock Lock(BatchLock);
         Batches.Add(M, Batch);
     }
@@ -651,6 +678,19 @@ class FHypermachinesHooks
         if (M->GetPendingProductionBoost() != M->GetCurrentProductionBoost())
             M->SetCurrentProductionBoost(M->GetPendingProductionBoost());
         float Progress = M->mCurrentManufacturingProgress + Dt / FMath::Max(M->GetProductionCycleTime(), 1e-6f);
+        if (int64 Packed; B.bCollector)
+        {
+            const int64 N = CollectorCycles(M, B, FMath::FloorToInt64(Progress), Packed);
+            if (Packed > 0)
+            {
+                M->GetInputInventory()->Remove(B.In[0].ItemClass, int32(Packed));
+                M->GetOutputInventory()->AddStackToIndex(1, FInventoryStack(int32(Packed), B.Out[1].ItemClass), true);
+            }
+            if (N > Packed)
+                M->GetOutputInventory()->AddStackToIndex(0, FInventoryStack(int32((N - Packed) * B.Out[0].Amount), B.Out[0].ItemClass), true);
+            M->mCurrentManufacturingProgress = FMath::Min(Progress - N, 1.f);
+            return;
+        }
         const int64 N = CyclesPossible(M, B, FMath::FloorToInt64(Progress));
         if (N > 0)
         {
@@ -1056,10 +1096,14 @@ FText Describe(const FKind &Kind)
                                      Rate, FText::AsNumber(int32(PipeRates[Tiers - 1])));
     case EMachine::Collector:
     {
-        const FText Fluid = UFGItemDescriptor::GetItemName(UFGRecipe::GetProducts(Kind.Machine->Recipe)[0].ItemClass);
-        return bFlux ? FText::Format(NSLOCTEXT("Hypermachines", "CollectorFluxInfo", "Collects the rate you type, up to {0} m³ of {1} a minute, out of the air: build it anywhere. Use it to set the rate."),
+        const TArray<FItemAmount> Out = UFGRecipe::GetProducts(Kind.Machine->Recipe), In = GetDefault<UFGRecipe>(Kind.Machine->Recipe)->GetIngredients();
+        const FText Fluid = UFGItemDescriptor::GetItemName(Out[0].ItemClass);
+        const FText Packs = Out.Num() > 1 && In.Num() ? FText::Format(NSLOCTEXT("Hypermachines", "CollectorPackInfo", "Feed it {0} to get {1} on its belt: it fills those first, and the rest goes out its pipe."),
+                                                                      UFGItemDescriptor::GetItemName(In[0].ItemClass), UFGItemDescriptor::GetItemName(Out[1].ItemClass))
+                                                      : FText::GetEmpty();
+        return FText::Format(INVTEXT("{0} {1}"), bFlux ? FText::Format(NSLOCTEXT("Hypermachines", "CollectorFluxInfo", "Collects the rate you type, up to {0} m³ of {1} a minute, out of the air: build it anywhere. Use it to set the rate."),
                                      Rate, Fluid)
-                     : FText::Format(NSLOCTEXT("Hypermachines", "CollectorInfo", "Collects {0} m³ of {1} a minute out of the air: build it anywhere, no water or node needed."), Rate, Fluid);
+                     : FText::Format(NSLOCTEXT("Hypermachines", "CollectorInfo", "Collects {0} m³ of {1} a minute out of the air: build it anywhere, no water or node needed."), Rate, Fluid), Packs);
     }
     case EMachine::Geothermal:
         return bFlux ? FText::Format(NSLOCTEXT("Hypermachines", "GeothermalFluxInfo", "Makes the power you type, up to {0} MW on average on a normal geyser. Use it to set the rate."), Rate)
@@ -1107,14 +1151,32 @@ void SetUp()
         return TPair<int32, FText>(Kept.Num(), Text);
     };
     UHypermachinesUnlock *Unlocks[Tiers + 1] = {};
-    // A collector's recipe makes its fluid; each of its buildings is added as a producer below.
+    // A collector's recipe makes its fluid, or packages it as the Packager does, with the items and m³ a package of the Packager's own
+    // recipe (water 1 m³ a canister, nitrogen 4 m³ a tank). Taken from that recipe, not loaded by path: an item loaded by path this
+    // early read as an unsupported form and the game refused the recipe. Each of its buildings is added as a producer below.
     for (const FMachine &M : Machines())
         if (M.Recipe)
-            M.Recipe->GetDefaultObject<UHypermachinesCollectorRecipe>()->Setup(
-                LoadClass<UFGItemDescriptor>(nullptr, M.Recipe == UHypermachinesWaterRecipe::StaticClass()
-                                                          ? TEXT("/Game/FactoryGame/Resource/RawResources/Water/Desc_Water.Desc_Water_C")
-                                                          : TEXT("/Game/FactoryGame/Resource/RawResources/NitrogenGas/Desc_NitrogenGas.Desc_NitrogenGas_C")),
-                nullptr);
+        {
+            const bool bWater = M.Recipe == UHypermachinesWaterRecipe::StaticClass();
+            const UClass *Vanilla = LoadClass<UFGRecipe>(nullptr, bWater ? TEXT("/Game/FactoryGame/Recipes/OilRefinery/Recipe_PackagedWater.Recipe_PackagedWater_C")
+                                                                          : TEXT("/Game/FactoryGame/Recipes/Packager/Recipe_PackagedNitrogen.Recipe_PackagedNitrogen_C"));
+            FItemAmount Fluid, Empty, Packaged;
+            if (const UFGRecipe *V = Vanilla ? Vanilla->GetDefaultObject<UFGRecipe>() : nullptr; V && V->GetProducts().Num())
+            {
+                for (const FItemAmount &A : V->GetIngredients())
+                    (IsFluid(A.ItemClass) ? Fluid : Empty) = A;
+                Packaged = V->GetProducts()[0];
+            }
+            if (!Fluid.ItemClass) // ponytail: the fluid alone if the Packager's recipe ever moves
+                Fluid = FItemAmount(LoadClass<UFGItemDescriptor>(nullptr, bWater ? TEXT("/Game/FactoryGame/Resource/RawResources/Water/Desc_Water.Desc_Water_C")
+                                                                                 : TEXT("/Game/FactoryGame/Resource/RawResources/NitrogenGas/Desc_NitrogenGas.Desc_NitrogenGas_C")),
+                                    1000);
+            // Kept loaded: the recipe's own references did not keep them, and the game read garbage for them (and crashed) by the first collector.
+            for (UClass *Class : {static_cast<UClass *>(Fluid.ItemClass), static_cast<UClass *>(Empty.ItemClass), static_cast<UClass *>(Packaged.ItemClass)})
+                if (Class)
+                    Class->AddToRoot();
+            M.Recipe->GetDefaultObject<UHypermachinesCollectorRecipe>()->Setup(Fluid.ItemClass, Fluid.Amount / FMath::Max(1, Empty.Amount), Empty.ItemClass, Packaged.ItemClass, nullptr);
+        }
     const auto Generators = [](int32 Tier, const FText &Text) {
         return Tier == Tiers ? FText::Format(NSLOCTEXT("Hypermachines", "ResearchGeneratorsFlux", "{0} Its generators make up to {1} times a vanilla generator's power."), Text,
                                              FText::AsNumber(GeneratorScale[Tiers - 1]))
@@ -1163,7 +1225,7 @@ void SetUp()
             const FKind Kind{&Machine, Tier};
             Kinds.Add(Buildable, Kind);
             if (Machine.Recipe)
-                Machine.Recipe->GetDefaultObject<UHypermachinesCollectorRecipe>()->Setup(nullptr, Buildable);
+                Machine.Recipe->GetDefaultObject<UHypermachinesCollectorRecipe>()->Setup(nullptr, 0, nullptr, nullptr, Buildable);
             FHypermachinesHooks::SetDefaultPower(Buildable, Kind, Tier == Tiers ? StartRate(nullptr, Kind) : Kind.TierRate());
             const FText Name = KindName(Kind), Description = Describe(Kind);
             SetText(Buildable->GetDefaultObject(), TEXT("mDisplayName"), Name);

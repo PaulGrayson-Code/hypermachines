@@ -45,10 +45,17 @@ class HYPERMACHINES_API UHypermachinesCollectorRecipe : public UFGRecipe
     GENERATED_BODY()
   public:
     UHypermachinesCollectorRecipe() { mManufactoringDuration = 1; }
-    void Setup(TSubclassOf<UFGItemDescriptor> Product, UClass *ProducedIn)
+    // A cycle: the fluid (m³ a package holds, in thousandths) out the pipe, or, from an empty on the belt, a package of it. Whichever
+    // has room and empties: the window shows the empty as an ingredient, but a collector runs without one (FBatch::bCollector).
+    void Setup(TSubclassOf<UFGItemDescriptor> Product, int32 Amount, TSubclassOf<UFGItemDescriptor> Empty, TSubclassOf<UFGItemDescriptor> Packaged, UClass *ProducedIn)
     {
         if (Product)
-            mProduct = {FItemAmount(Product, 1000)};
+            mProduct = {FItemAmount(Product, Amount)};
+        if (Product && Empty && Packaged)
+        {
+            mIngredients = {FItemAmount(Empty, 1)};
+            mProduct.Add(FItemAmount(Packaged, 1));
+        }
         if (ProducedIn)
             mProducedIn.AddUnique(TSoftClassPtr<UObject>(ProducedIn));
     }

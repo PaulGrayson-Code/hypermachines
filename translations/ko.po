@@ -71,6 +71,11 @@ msgid "Each Resource Well Extractor on its well pumps {0} m³ a minute from a no
 msgstr "이 자원 우물의 각 자원 우물 추출기가 순도 보통 노드에서 분당 {0} m³를 퍼 올립니다. 순도 낮음 노드에서는 절반, 순도 높음 노드에서는 두 배입니다(최대 {1})."
 
 #: Hypermachines.cpp
+msgctxt "Hypermachines,CollectorPackInfo"
+msgid "Feed it {0} to get {1} on its belt: it fills those first, and the rest goes out its pipe."
+msgstr "포장: 벨트로 '{0}'을(를) 넣으면 '{1}'이(가) 벨트로 나옵니다. 포장이 먼저이고 나머지는 파이프로 나갑니다."
+
+#: Hypermachines.cpp
 msgctxt "Hypermachines,CollectorFluxInfo"
 msgid "Collects the rate you type, up to {0} m³ of {1} a minute, out of the air: build it anywhere. Use it to set the rate."
 msgstr "공기 중에서 입력한 속도로 분당 최대 {0} m³를 모읍니다({1}). 어디에나 지을 수 있습니다. 설치한 뒤 사용하면 속도를 설정할 수 있습니다."
@@ -91,6 +96,16 @@ msgid "Makes {1} times a vanilla Geothermal Generator's power: {0} MW on average
 msgstr "일반 지열 발전기의 {1}배 전력을 생산합니다. 일반 간헐천에서 평균 {0} MW."
 
 #: Hypermachines.cpp
+msgctxt "Hypermachines,Miner"
+msgid "Hyperminer"
+msgstr "Hyperminer"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Smelter"
+msgid "Hypersmelter"
+msgstr "Hypersmelter"
+
+#: Hypermachines.cpp
 msgctxt "Hypermachines,ListLast"
 msgid "{0} and {1}"
 msgstr "{0} 및 {1}"
@@ -99,6 +114,16 @@ msgstr "{0} 및 {1}"
 msgctxt "Hypermachines,ListNext"
 msgid "{0}, {1}"
 msgstr "{0}, {1}"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Constructor"
+msgid "Hyperconstructor"
+msgstr "Hyperconstructor"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Assembler"
+msgid "Hyperassembler"
+msgstr "Hyperassembler"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,ResearchGeneratorsFlux"
@@ -111,9 +136,9 @@ msgid "{0} Its generators make {1} times a vanilla generator's power."
 msgstr "{0} 이 단계의 발전기는 일반 발전기의 {1}배 전력을 생산합니다."
 
 #: Hypermachines.cpp
-msgctxt "Hypermachines,Miner"
-msgid "Hyperminer"
-msgstr "Hyperminer"
+msgctxt "Hypermachines,Foundry"
+msgid "Hyperfoundry"
+msgstr "Hyperfoundry"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,ResearchEarlier"
@@ -121,9 +146,9 @@ msgid "{0} It also unlocks the earlier tiers of the {1}."
 msgstr "{0} 다음의 이전 등급도 해금합니다: {1}."
 
 #: Hypermachines.cpp
-msgctxt "Hypermachines,Smelter"
-msgid "Hypersmelter"
-msgstr "Hypersmelter"
+msgctxt "Hypermachines,Manufacturer"
+msgid "Hypermanufacturer"
+msgstr "Hypermanufacturer"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,ResearchFluxName"
@@ -146,31 +171,6 @@ msgid "Unlocks Mk.{0} of the {1}: {2} a minute through each machine's busiest be
 msgstr "{1}의 Mk.{0} 해금: 각 기계의 가장 붐비는 컨베이어 벨트에서 분당 {2}개, 가장 붐비는 파이프에서 분당 {3} m³."
 
 #: Hypermachines.cpp
-msgctxt "Hypermachines,Constructor"
-msgid "Hyperconstructor"
-msgstr "Hyperconstructor"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,Assembler"
-msgid "Hyperassembler"
-msgstr "Hyperassembler"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,Foundry"
-msgid "Hyperfoundry"
-msgstr "Hyperfoundry"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,Manufacturer"
-msgid "Hypermanufacturer"
-msgstr "Hypermanufacturer"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,Schematic"
-msgid "Hypermachines"
-msgstr "Hypermachines"
-
-#: Hypermachines.cpp
 msgctxt "Hypermachines,WaterExtractor"
 msgid "Hyper Water Extractor"
 msgstr "Hyper Water Extractor"
@@ -181,19 +181,14 @@ msgid "Hyper Oil Extractor"
 msgstr "Hyper Oil Extractor"
 
 #: Hypermachines.cpp
-msgctxt "Hypermachines,ResearchTree"
-msgid "Hypermachines"
-msgstr "Hypermachines"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,ResearchTreeInfo"
-msgid "Production machines far faster than vanilla, in six tiers and a Flux."
-msgstr "기본 게임보다 훨씬 빠른 생산 기계. 6개 등급과 Flux."
-
-#: Hypermachines.cpp
 msgctxt "Hypermachines,Refinery"
 msgid "Hyperrefinery"
 msgstr "Hyperrefinery"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Schematic"
+msgid "Hypermachines"
+msgstr "Hypermachines"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,Packager"
@@ -204,6 +199,16 @@ msgstr "Hyperpackager"
 msgctxt "Hypermachines,Blender"
 msgid "Hyperblender"
 msgstr "Hyperblender"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchTree"
+msgid "Hypermachines"
+msgstr "Hypermachines"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchTreeInfo"
+msgid "Production machines far faster than vanilla, in six tiers and a Flux."
+msgstr "기본 게임보다 훨씬 빠른 생산 기계. 6개 등급과 Flux."
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,Converter"
@@ -246,6 +251,16 @@ msgid "Hyper Resource Well Pressurizer"
 msgstr "Hyper Resource Well Pressurizer"
 
 #: Hypermachines.cpp
+msgctxt "Hypermachines,WaterCollector"
+msgid "Hyper Water Collector"
+msgstr "Hyper Water Collector"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,NitrogenCollector"
+msgid "Hyper Nitrogen Collector"
+msgstr "Hyper Nitrogen Collector"
+
+#: Hypermachines.cpp
 msgctxt "Hypermachines,BoxNow"
 msgid "Current rate"
 msgstr "현재 속도"
@@ -279,11 +294,6 @@ msgstr "우물의 추출기 하나당 분당 양(m³). 어떤 노드든 같습�
 msgctxt "Hypermachines,BoxHintCollector"
 msgid "m³ collected a minute, out of the air. Up to {0}."
 msgstr "공기 중에서 모으는 분당 양(m³). 최대 {0}."
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,WaterCollector"
-msgid "Hyper Water Collector"
-msgstr "Hyper Water Collector"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,BoxHintPump"
@@ -324,11 +334,6 @@ msgstr "속도(분당 아이템 수 또는 m³)"
 msgctxt "Hypermachines,BoxLabel"
 msgid "RATE (ITEMS PER MINUTE)"
 msgstr "속도(분당 아이템 수)"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,NitrogenCollector"
-msgid "Hyper Nitrogen Collector"
-msgstr "Hyper Nitrogen Collector"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,BoxSet"

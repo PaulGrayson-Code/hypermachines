@@ -43,7 +43,7 @@ A pump never goes over 60,000 m³ a minute, all one port can pass.
 - **Hyper Water Collector:** takes water out of the air, so it works anywhere: on land, on a foundation or up a tower. It collects its tier's pipe rate, 1,200 to 60,000 m³ a minute, for the same power as a Hyper Water Extractor (80 MW at Mk.1, 833 MW at Mk.6).
 - **Hyper Nitrogen Collector:** collects Nitrogen Gas in the same way. It unlocks with Hypermachines Mk.2 and draws 7.5 times the power (597 MW at Mk.1, 6,244 MW at Mk.6), because nitrogen otherwise only comes from resource wells.
 
-Both are built on the Packager's frame and make only their own fluid.
+Both are built on the Packager's frame and package as it does. Feed Empty Canisters (water, 1 m³ each) or Empty Fluid Tanks (nitrogen, 4 m³ each) to its belt input and it fills those first, at up to 1,200 Packaged Water or 300 Packaged Nitrogen Gas a minute at Mk.1. What it collects beyond that goes out its pipe. Connect a belt, a pipe or both.
 
 ### Power
 

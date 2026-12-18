@@ -37,6 +37,7 @@ struct FHypermachinesSelfTest
         UFGInventoryComponent *Drain = nullptr;
         bool bStock = false; // its recipe's ingredients put in by hand every frame
         double Target = 0;   // of its recipe's first product (m³ for a fluid), or all a miner makes
+        int32 Counts = 0;    // which product Target counts: a collector's packages are its second
         double Counted = 0;
         bool bCheckRate = true;
         TWeakObjectPtr<AFGBuildablePipeline> Sink; // its first product counted from this pipe, emptied by hand, instead of from the output
@@ -880,9 +881,21 @@ struct FHypermachinesSelfTest
                 TArray<TSubclassOf<UFGRecipe>> Offered;
                 if (M)
                     M->GetAvailableRecipes(Offered);
+                // The first is checked by its rate below: Configure gives it its own recipe on its first tick, after this.
+                if (Spot > 1)
+                    Check(M && M->GetCurrentRecipe() == Row(C.Asset)->Recipe, FString::Printf(TEXT("%s runs its own recipe (has %s)"), *KindName({Row(C.Asset), C.Tier}).ToString(),
+                                                                                          M && M->GetCurrentRecipe() ? *M->GetCurrentRecipe()->GetName() : TEXT("none")));
                 Check(Offered.Num() == 1 && Offered[0] == Row(C.Asset)->Recipe,
                       FString::Printf(TEXT("%s offers only its own recipe (%d offered)"), *KindName({Row(C.Asset), C.Tier}).ToString(), Offered.Num()));
                 AddRig(FString::Printf(TEXT("%s, out of the air%s"), *KindName({Row(C.Asset), C.Tier}).ToString(), Spot == 1 ? TEXT(" (given Packaged Water)") : TEXT("")), M, C.Want);
+            }
+            // Packaging: empties by hand, so every cycle fills one: 1,200 Packaged Water a minute (1 m³ a canister), 300 Packaged
+            // Nitrogen Gas (4 m³ a tank). The checks above had no empties, so all of it went out as fluid.
+            for (const auto &[Asset, Want] : {TPair<const TCHAR *, double>(TEXT("HyperWaterCollector"), 1200), TPair<const TCHAR *, double>(TEXT("HyperNitrogenCollector"), 300)})
+            {
+                auto *M = Cast<AFGBuildableManufacturer>(Machine(World, *(FString(Asset) + TierSuffix(0)), At + FVector(4000 * Spot++, 0, 0), nullptr, Row(Asset)->Recipe));
+                FRig &Packing = AddRig(FString::Printf(TEXT("%s, empties by hand: packages"), *KindName({Row(Asset), 0}).ToString()), M, Want);
+                Packing.bStock = true, Packing.Counts = 1;
             }
             UClass *Mk6Pipe = LoadClass<UObject>(nullptr, TEXT("/Hyperpipes/Build_HyperpipeMk6.Build_HyperpipeMk6_C"));
             auto *Piped = Cast<AFGBuildableManufacturer>(Machine(World, TEXT("HyperWaterCollectorMk6"), At + FVector(0, 6000, 0), nullptr, Row(TEXT("HyperWaterCollector"))->Recipe));
@@ -1334,7 +1347,7 @@ struct FHypermachinesSelfTest
             for (int32 I = 0; Rig.Drain && I < Rig.Drain->GetSizeLinear(); ++I)
                 if (Rig.Drain->GetStackFromIndex(I, S) && S.HasItems())
                 {
-                    const bool bFirst = !Products.Num() || S.Item.GetItemClass() == Products[0].ItemClass;
+                    const bool bFirst = !Products.Num() || S.Item.GetItemClass() == Products[FMath::Min(Rig.Counts, Products.Num() - 1)].ItemClass;
                     if (const UFGPipeConnectionComponent *Out = M && IsFluid(S.Item.GetItemClass()) ? PipeOf(M, I, EPipeConnectionType::PCT_PRODUCER) : nullptr; Out && Out->IsConnected())
                         continue; // its pipe takes it (a sink counts the first product)
                     if (bFirst)
@@ -1421,8 +1434,10 @@ struct FHypermachinesSelfTest
                     const double Cycle = Extractor ? FMath::Max(1.f, Extractor->GetNumExtractedItemsPerCycleConverted()) : 1;
                     if (Rig.bCheckRate)
                         Check(FMath::Abs(PerMinute - Rig.Target) <= FMath::Max(Rig.Target * .01, Cycle + .01), FString::Printf(TEXT("%s: %.0f a minute, want %.0f"), *Rig.Name, PerMinute, Rig.Target));
+                    // The window shows its first product's rate: a collector packing at 300 a minute shows 1,200 m³ of nitrogen.
+                    const double WindowWant = Rig.Counts && Rig.Counts < Products.Num() ? Rig.Target * Units(Products[0]) / Units(Products[Rig.Counts]) : Rig.Target;
                     if (Products.Num() && Rig.bCheckRate)
-                        Check(FMath::Abs(Set / FMath::Max(Current, 1e-9) - 1) <= .01 && FMath::Abs(Current / Rig.Target - 1) <= .01,
+                        Check(FMath::Abs(Set / FMath::Max(Current, 1e-9) - 1) <= .01 && FMath::Abs(Current / WindowWant - 1) <= .01,
                               FString::Printf(TEXT("%s window: %.0f / min, set %.0f"), *Rig.Name, Current, Set));
                     // An extractor's window: what it makes a minute, m³ for a pump.
                     if (const auto *X = Cast<AFGBuildableResourceExtractor>(M); X && Rig.bCheckRate)
