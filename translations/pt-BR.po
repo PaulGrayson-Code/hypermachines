@@ -11,6 +11,66 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
 #: Hypermachines.cpp
+msgctxt "Hypermachines,Miner"
+msgid "Hyperminer"
+msgstr "Hyperminer"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Smelter"
+msgid "Hypersmelter"
+msgstr "Hypersmelter"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Constructor"
+msgid "Hyperconstructor"
+msgstr "Hyperconstructor"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Assembler"
+msgid "Hyperassembler"
+msgstr "Hyperassembler"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Foundry"
+msgid "Hyperfoundry"
+msgstr "Hyperfoundry"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Manufacturer"
+msgid "Hypermanufacturer"
+msgstr "Hypermanufacturer"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,WaterExtractor"
+msgid "Hyper Water Extractor"
+msgstr "Hyper Water Extractor"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,OilExtractor"
+msgid "Hyper Oil Extractor"
+msgstr "Hyper Oil Extractor"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Refinery"
+msgid "Hyperrefinery"
+msgstr "Hyperrefinery"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Packager"
+msgid "Hyperpackager"
+msgstr "Hyperpackager"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Blender"
+msgid "Hyperblender"
+msgstr "Hyperblender"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Converter"
+msgid "Hyperconverter"
+msgstr "Hyperconverter"
+
+#: Hypermachines.cpp
 msgctxt "Hypermachines,MinerFluxInfo"
 msgid "Mines the rate you type, up to {0} a minute, on any node. Use it to set the rate."
 msgstr "Extrai na taxa que você digitar, até {0} por minuto, em qualquer fonte de recurso. Interaja com ela depois de construída para definir a taxa."
@@ -46,6 +106,11 @@ msgid "Runs its recipe so that its busiest input or output moves the rate you ty
 msgstr "Executa sua receita de modo que a entrada ou saída mais carregada mova a taxa que você digitar, até {0} por minuto em uma esteira ou {1} m³ em um cano. Interaja com ela depois de construída para definir a taxa."
 
 #: Hypermachines.cpp
+msgctxt "Hypermachines,ParticleAccelerator"
+msgid "Hyper Particle Accelerator"
+msgstr "Hyper Particle Accelerator"
+
+#: Hypermachines.cpp
 msgctxt "Hypermachines,FluidManufacturerInfo"
 msgid "Runs its recipe so that its busiest input or output moves {0} a minute on a belt, or {1} m³ on a pipe."
 msgstr "Executa sua receita de modo que a entrada ou saída mais carregada mova {0} por minuto em uma esteira, ou {1} m³ em um cano."
@@ -59,6 +124,11 @@ msgstr "Queima tanto {2} por minuto quanto você digitar (m³ para um fluido), a
 msgctxt "Hypermachines,GeneratorInfo"
 msgid "Makes {0} MW, {1} times a vanilla generator: it burns {1} times the fuel and water."
 msgstr "Gera {0} MW, {1} vezes um gerador normal: queima {1} vezes o combustível e a água."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,QuantumEncoder"
+msgid "Hyper Quantum Encoder"
+msgstr "Hyper Quantum Encoder"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,PressurizerFluxInfo"
@@ -86,6 +156,31 @@ msgid "Collects {0} m³ of {1} a minute out of the air: build it anywhere, no wa
 msgstr "Coleta {0} m³ por minuto do ar ({1}): pode ser construído em qualquer lugar, sem água nem fonte."
 
 #: Hypermachines.cpp
+msgctxt "Hypermachines,SinkFluxInfo"
+msgid "Sinks the rate you type, up to {0} a minute, for the same points as the AWESOME Sink. Use it to set the rate."
+msgstr "Descarta na taxa que você digitar, até {0} por minuto, pelos mesmos pontos que o AWESOME Sink. Interaja com ele depois de construído para definir a taxa."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,SinkInfo"
+msgid "Sinks up to {0} items a minute from its belt, for the same points as the AWESOME Sink."
+msgstr "Descarta até {0} itens por minuto da sua esteira, pelos mesmos pontos que o AWESOME Sink."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,StorageFluxInfo"
+msgid "Stores the MWh you type, up to {0}, and charges at up to that many MW. Use it to set the size; typing less than it holds loses the rest."
+msgstr "Armazena os MWh que você digitar, até {0}, e carrega a até os mesmos MW. Use-o para definir o tamanho; se você digitar menos do que ele guarda, o resto se perde."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,StorageInfo"
+msgid "Stores {0} MWh and charges at up to {0} MW, {1} times a vanilla Power Storage. It gives out power as fast as the grid needs it."
+msgstr "Armazena {0} MWh e carrega a até {0} MW, {1} vezes um armazenamento de energia normal. Fornece energia tão rápido quanto a rede precisar."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,CoalGenerator"
+msgid "Hyper Coal Generator"
+msgstr "Hyper Coal Generator"
+
+#: Hypermachines.cpp
 msgctxt "Hypermachines,GeothermalFluxInfo"
 msgid "Makes the power you type, up to {0} MW on average on a normal geyser. Use it to set the rate."
 msgstr "Gera a energia que você digitar, até {0} MW em média em um gêiser normal. Use-o para definir a taxa."
@@ -94,141 +189,6 @@ msgstr "Gera a energia que você digitar, até {0} MW em média em um gêiser no
 msgctxt "Hypermachines,GeothermalInfo"
 msgid "Makes {1} times a vanilla Geothermal Generator's power: {0} MW on average on a normal geyser."
 msgstr "Gera {1} vezes a energia de um gerador geotérmico normal: {0} MW em média em um gêiser normal."
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,Miner"
-msgid "Hyperminer"
-msgstr "Hyperminer"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,Smelter"
-msgid "Hypersmelter"
-msgstr "Hypersmelter"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,ListLast"
-msgid "{0} and {1}"
-msgstr "{0} e {1}"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,ListNext"
-msgid "{0}, {1}"
-msgstr "{0}, {1}"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,Constructor"
-msgid "Hyperconstructor"
-msgstr "Hyperconstructor"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,Assembler"
-msgid "Hyperassembler"
-msgstr "Hyperassembler"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,ResearchGeneratorsFlux"
-msgid "{0} Its generators make up to {1} times a vanilla generator's power."
-msgstr "{0} Seus geradores geram até {1} vezes a energia de um gerador normal."
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,ResearchGenerators"
-msgid "{0} Its generators make {1} times a vanilla generator's power."
-msgstr "{0} Seus geradores geram {1} vezes a energia de um gerador normal."
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,Foundry"
-msgid "Hyperfoundry"
-msgstr "Hyperfoundry"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,ResearchEarlier"
-msgid "{0} It also unlocks the earlier tiers of the {1}."
-msgstr "{0} Também desbloqueia os níveis anteriores de: {1}."
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,Manufacturer"
-msgid "Hypermanufacturer"
-msgstr "Hypermanufacturer"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,ResearchFluxName"
-msgid "Hypermachines Flux"
-msgstr "Hypermachines Flux"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,ResearchName"
-msgid "Hypermachines Mk.{0}"
-msgstr "Hypermachines Mk.{0}"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,ResearchFluxInfo"
-msgid "Unlocks the Flux of the {0}: the rate you type, up to {1} a minute on a belt or {2} m³ on a pipe."
-msgstr "Desbloqueia a versão Flux de {0}: na taxa que você digitar, até {1} por minuto em uma esteira ou {2} m³ em um cano."
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,ResearchInfo"
-msgid "Unlocks Mk.{0} of the {1}: {2} a minute through each machine's busiest belt, or {3} m³ through its busiest pipe."
-msgstr "Desbloqueia o Mk.{0} de {1}: {2} por minuto na esteira mais carregada de cada máquina, ou {3} m³ no seu cano mais carregado."
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,WaterExtractor"
-msgid "Hyper Water Extractor"
-msgstr "Hyper Water Extractor"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,OilExtractor"
-msgid "Hyper Oil Extractor"
-msgstr "Hyper Oil Extractor"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,Refinery"
-msgid "Hyperrefinery"
-msgstr "Hyperrefinery"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,Schematic"
-msgid "Hypermachines"
-msgstr "Hypermachines"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,Packager"
-msgid "Hyperpackager"
-msgstr "Hyperpackager"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,Blender"
-msgid "Hyperblender"
-msgstr "Hyperblender"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,ResearchTree"
-msgid "Hypermachines"
-msgstr "Hypermachines"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,ResearchTreeInfo"
-msgid "Production machines far faster than vanilla, in six tiers and a Flux."
-msgstr "Máquinas de produção muito mais rápidas que as do jogo base, em seis níveis e uma versão Flux."
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,Converter"
-msgid "Hyperconverter"
-msgstr "Hyperconverter"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,ParticleAccelerator"
-msgid "Hyper Particle Accelerator"
-msgstr "Hyper Particle Accelerator"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,QuantumEncoder"
-msgid "Hyper Quantum Encoder"
-msgstr "Hyper Quantum Encoder"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,CoalGenerator"
-msgid "Hyper Coal Generator"
-msgstr "Hyper Coal Generator"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,FuelGenerator"
@@ -246,9 +206,54 @@ msgid "Hyper Geothermal Generator"
 msgstr "Hyper Geothermal Generator"
 
 #: Hypermachines.cpp
+msgctxt "Hypermachines,ListLast"
+msgid "{0} and {1}"
+msgstr "{0} e {1}"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ListNext"
+msgid "{0}, {1}"
+msgstr "{0}, {1}"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchGeneratorsFlux"
+msgid "{0} Its generators make up to {1} times a vanilla generator's power, and its power storage holds up to {1} times a vanilla Power Storage's charge."
+msgstr "{0} Seus geradores geram até {1} vezes a energia de um gerador normal, e seu armazenamento de energia guarda até {1} vezes a carga de um normal."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchGenerators"
+msgid "{0} Its generators make {1} times a vanilla generator's power, and its power storage holds {1} times a vanilla Power Storage's charge."
+msgstr "{0} Seus geradores geram {1} vezes a energia de um gerador normal, e seu armazenamento de energia guarda {1} vezes a carga de um normal."
+
+#: Hypermachines.cpp
 msgctxt "Hypermachines,ResourceWellPressurizer"
 msgid "Hyper Resource Well Pressurizer"
 msgstr "Hyper Resource Well Pressurizer"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchEarlier"
+msgid "{0} It also unlocks the earlier tiers of the {1}."
+msgstr "{0} Também desbloqueia os níveis anteriores de: {1}."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchFluxName"
+msgid "Hypermachines Flux"
+msgstr "Hypermachines Flux"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchName"
+msgid "Hypermachines Mk.{0}"
+msgstr "Hypermachines Mk.{0}"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchFluxInfo"
+msgid "Unlocks the Flux of the {0}: the rate you type, up to {1} a minute on a belt or {2} m³ on a pipe, or up to {3} MWh of power storage."
+msgstr "Desbloqueia a versão Flux de {0}: na taxa que você digitar, até {1} por minuto em uma esteira ou {2} m³ em um cano, ou até {3} MWh de armazenamento de energia."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchInfo"
+msgid "Unlocks Mk.{0} of the {1}: {2} a minute through each machine's busiest belt, or {3} m³ through its busiest pipe."
+msgstr "Desbloqueia o Mk.{0} de {1}: {2} por minuto na esteira mais carregada de cada máquina, ou {3} m³ no seu cano mais carregado."
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,WaterCollector"
@@ -261,19 +266,49 @@ msgid "Hyper Nitrogen Collector"
 msgstr "Hyper Nitrogen Collector"
 
 #: Hypermachines.cpp
+msgctxt "Hypermachines,Schematic"
+msgid "Hypermachines"
+msgstr "Hypermachines"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,AwesomeSink"
+msgid "Hyper AWESOME Sink"
+msgstr "Hyper AWESOME Sink"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,PowerStorage"
+msgid "Hyper Power Storage"
+msgstr "Hyper Power Storage"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchTree"
+msgid "Hypermachines"
+msgstr "Hypermachines"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchTreeInfo"
+msgid "Production machines far faster than vanilla, in six tiers and a Flux."
+msgstr "Máquinas de produção muito mais rápidas que as do jogo base, em seis níveis e uma versão Flux."
+
+#: Hypermachines.cpp
 msgctxt "Hypermachines,BoxNow"
 msgid "Current rate"
 msgstr "Taxa atual"
 
 #: Hypermachines.cpp
-msgctxt "Hypermachines,BoxRate"
-msgid "{0} / MIN"
-msgstr "{0} / MIN"
-
-#: Hypermachines.cpp
 msgctxt "Hypermachines,BoxRateMW"
 msgid "{0} MW"
 msgstr "{0} MW"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxRateMWh"
+msgid "{0} MWh"
+msgstr "{0} MWh"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxRate"
+msgid "{0} / MIN"
+msgstr "{0} / MIN"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,BoxHintGenerator"
@@ -294,6 +329,16 @@ msgstr "m³ por minuto de cada extrator do seu poço, em qualquer fonte. Até {0
 msgctxt "Hypermachines,BoxHintCollector"
 msgid "m³ collected a minute, out of the air. Up to {0}."
 msgstr "m³ coletados por minuto, do ar. Até {0}."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxHintSink"
+msgid "Items sunk a minute from its belt. Up to {0}."
+msgstr "Itens descartados por minuto da sua esteira. Até {0}."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxHintStorage"
+msgid "MWh it stores; it charges at up to as many MW. Up to {0}. Typing less than it holds loses the rest."
+msgstr "MWh que ele armazena; carrega a até os mesmos MW. Até {0}. Se você digitar menos do que ele guarda, o resto se perde."
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,BoxHintPump"
@@ -324,6 +369,11 @@ msgstr "TAXA (M³ POR MINUTO)"
 msgctxt "Hypermachines,BoxLabelGeothermal"
 msgid "POWER (MW)"
 msgstr "ENERGIA (MW)"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxLabelStorage"
+msgid "CAPACITY (MWH)"
+msgstr "CAPACIDADE (MWH)"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,BoxLabelFluidManufacturer"

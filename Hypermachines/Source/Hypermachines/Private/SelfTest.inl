@@ -12,9 +12,11 @@
 #include "FGDismantleInterface.h"
 #include "FGPipeConnectionComponent.h"
 #include "FGPowerInfoComponent.h"
+#include "FGGameState.h"
 #include "FGBuildableSubsystem.h"
 #include "FGFactoryConnectionComponent.h"
 #include "FGRecipeManager.h"
+#include "FGResourceSinkSubsystem.h"
 #include "FGGameRulesSubsystem.h"
 #include "FGPipeSubsystem.h"
 #include "FGWaterVolume.h"
@@ -93,11 +95,70 @@ struct FHypermachinesSelfTest
     static inline TWeakObjectPtr<AFGBuildableResourceExtractor> SwapExtractor; // the extractor on it
     // Flux rates set, by machine name (names survive a save), to check after a load.
     static inline TMap<FString, float> SetRates;
+    /** An AWESOME Sink at the end of a belt from a Hyperminer Flux (section 24). A Hyper Sink's items and points are counted by its collect
+     * hook (FSinkBudget); the vanilla one's are the game's point total less every Hyper Sink's. */
+    struct FSinkRig
+    {
+        FString Name, Actor;
+        TWeakObjectPtr<AFGBuildableFactory> Sink;
+        double Target = 0;
+        bool bCheckRate = true;
+        int64 Items = 0, Points = 0; // the hook's counts when the window opened
+        TWeakObjectPtr<AFGBuildableConveyorBelt> Feed;
+    };
+    static inline TArray<FSinkRig> Sinks;
+    static inline int64 PointsAtOpen = 0; // the game's total, default track
+    static inline int32 OrePoints = 0;    // what an iron ore is worth (1 in DT_ResourceSinkPoints)
+    // The sink whose belt is taken away 40 s in, and when that was: its "producing" must end within 3.5 s.
+    static inline TWeakObjectPtr<AFGBuildableFactory> IdleSink;
+    static inline TWeakObjectPtr<AFGBuildableConveyorBelt> IdleBelt;
+    static inline double IdleSince = 0;
+    /** Power storage on a grid of its own (section 25), joined by hidden connections as a generator rig: a Hyper Coal Generator or none,
+     * a vanilla Constructor drawing a fixed load (not TickGenerators' load, which follows its generator up to 99.9 %), and its batteries.
+     * Each battery's store (its battery info's) must move its want a minute over a window, or hold a figure (no grid). */
+    struct FCell
+    {
+        TWeakObjectPtr<AFGBuildableFactory> Battery;
+        FString Actor;
+        double Want = 0;   // MWh a minute
+        double Holds = -1; // or the store it must keep
+        bool bCheckRate = true;
+        double Open = 0; // its store when the window opened
+    };
+    struct FBatteryRig
+    {
+        FString Name;
+        FVector At = FVector::ZeroVector;
+        TWeakObjectPtr<AFGBuildableGeneratorFuel> Gen;
+        TWeakObjectPtr<AFGBuildableManufacturer> Load;
+        FString GenActor, LoadActor;
+        TSubclassOf<UFGItemDescriptor> Fuel; // its generator's, by hand with water
+        float LoadMW = 0;
+        TArray<FCell> Cells;
+        bool bOrder = false; // log which battery the game's battery step finds first on its grid
+        // Its generator's fuel and water taken away this long after the start (0: never), then the grid checked 5 and 20 s on.
+        double StopAt = 0, Stopped = 0, StopStore = -1;
+        bool bStopped = false, bStopChecked = false;
+    };
+    static inline TArray<FBatteryRig> Batteries;
 
     static void Check(bool bPass, const FString &What)
     {
         ++(bPass ? Passes : Failures);
         UE_LOG(LogHypermachines, Display, TEXT("SELFTEST %s %s"), bPass ? TEXT("pass") : TEXT("FAIL"), *What);
+    }
+    /** FG.GameRules.NoPower, as the test server runs: the game then makes up any grid's shortfall itself (measured: a battery with a
+     * 10,000 MW load and no generator reports 10,000 MW produced, 0 from batteries), so no battery ever discharges. Discharge checks
+     * are skipped, not failed; a run with NoPower off checks them (docs/roadmap.md, the storage self-test). */
+    static bool NoPowerRule(const UObject *Context)
+    {
+        const UWorld *World = Context ? Context->GetWorld() : nullptr;
+        const AFGGameState *State = World ? World->GetGameState<AFGGameState>() : nullptr;
+        return State && State->GetCheatNoPower(); // the rule is kept on the game state, not a console variable
+    }
+    static void Skip(const FString &What)
+    {
+        UE_LOG(LogHypermachines, Display, TEXT("SELFTEST skip %s (NoPower: no battery discharges)"), *What);
     }
     static void SetRate(AHypermachinesSubsystem *Store, AFGBuildableFactory *M, float PerMinute)
     {
@@ -286,7 +347,33 @@ struct FHypermachinesSelfTest
             Rig.Fuel = Rig.bFuelByHand && Fuel && Fuel->GetDefaultFuelClasses().Num() ? Fuel->GetDefaultFuelClasses()[0].LoadSynchronous() : nullptr;
             Back += Rig.Gen.IsValid() && Rig.Load.IsValid();
         }
-        Check(Back == Rigs.Num() + Gens.Num(), FString::Printf(TEXT("loaded: %d of %d rigs found again"), Back, Rigs.Num() + Gens.Num()));
+        for (FSinkRig &Rig : Sinks)
+        {
+            Rig.Sink = Cast<AFGBuildableFactory>(Find(Rig.Actor));
+            Back += Rig.Sink.IsValid();
+        }
+        for (FBatteryRig &Rig : Batteries)
+        {
+            Rig.Gen = Cast<AFGBuildableGeneratorFuel>(Find(Rig.GenActor));
+            Rig.Load = Cast<AFGBuildableManufacturer>(Find(Rig.LoadActor));
+            FHypermachinesHooks::SetLoad(Rig.Load.Get(), Rig.LoadMW); // a draw set by hand is not saved
+            const AFGBuildableGeneratorFuel *G = Rig.Gen.Get();
+            Rig.Fuel = G && G->GetDefaultFuelClasses().Num() ? G->GetDefaultFuelClasses()[0].LoadSynchronous() : nullptr;
+            bool bAll = (Rig.GenActor.IsEmpty() || G) && (Rig.LoadActor.IsEmpty() || Rig.Load.IsValid());
+            for (FCell &C : Rig.Cells)
+            {
+                C.Battery = Cast<AFGBuildableFactory>(Find(C.Actor));
+                bAll &= C.Battery.IsValid();
+            }
+            // Its generator ran dry before the save (40 s in; the save is after the first window): from the load on, the battery carries
+            // the whole load.
+            if (Rig.StopAt > 0 && Rig.Cells.Num())
+                Rig.bStopped = Rig.bStopChecked = true, Rig.Cells[0].bCheckRate = true, Rig.Cells[0].Want = -Rig.LoadMW / 60.0;
+            Back += bAll;
+        }
+        IdleSince = 0;
+        const int32 All = Rigs.Num() + Gens.Num() + Sinks.Num() + Batteries.Num();
+        Check(Back == All, FString::Printf(TEXT("loaded: %d of %d rigs found again"), Back, All));
         bReloaded = true, bWarm = bDone = false;
         Started = WindowStart = World->GetTimeSeconds();
         FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateLambda([World = TWeakObjectPtr<UWorld>(World)](float) { return World.IsValid() && Tick(World.Get()); }));
@@ -456,7 +543,7 @@ struct FHypermachinesSelfTest
             Reload(World);
             return;
         }
-        Rigs.Reset(), Gens.Reset(); // from an earlier world
+        Rigs.Reset(), Gens.Reset(), Sinks.Reset(), Batteries.Reset(); // from an earlier world
         Research(World);
         TSubclassOf<UFGRecipe> Ingot = LoadClass<UFGRecipe>(nullptr, TEXT("/Game/FactoryGame/Recipes/Smelter/Recipe_IngotIron.Recipe_IngotIron_C"));
         UClass *Ore = LoadClass<UFGItemDescriptor>(nullptr, TEXT("/Game/FactoryGame/Resource/RawResources/OreIron/Desc_OreIron.Desc_OreIron_C"));
@@ -1079,8 +1166,153 @@ struct FHypermachinesSelfTest
             }
         }
 
+        // 25. AWESOME Sinks, each at the end of a belt from a Hyperminer Flux on a free iron node, set to the belt's rate. By reading, a
+        // vanilla sink takes all of a Flux belt (research/sink.md): if it doesn't, no Hyper Sink above Mk.1 can reach its rate either. Then a
+        // Hyper Sink's cap (its belt backs up), a Flux's typed rate, one on standby (takes nothing), and one whose belt is taken away 40 s in
+        // (its "producing", and so its draw, ends within 3.5 s). Iron ore is worth 1 point, so points a minute are items a minute.
+        {
+            AFGResourceSinkSubsystem *Points = AFGResourceSinkSubsystem::Get(World);
+            OrePoints = Points ? Points->GetResourceSinkPointsForItem(Ore) : 0;
+            Check(OrePoints == 1, FString::Printf(TEXT("an iron ore is worth %d points in the AWESOME Sink, want 1"), OrePoints));
+            UClass *Mk2Belt = LoadClass<UObject>(nullptr, TEXT("/Hyperbelt/Build_HyperbeltMk2.Build_HyperbeltMk2_C"));
+            UClass *VanillaSink = LoadClass<UObject>(nullptr, *(FString(VanillaFactory) + TEXT("ResourceSink/Build_ResourceSink.Build_ResourceSink_C")));
+            // A Flux belt is set to BeltRate; a tier's runs at its own. A Flux sink is set to SinkRate.
+            const auto Sink = [&](const FString &Name, const TCHAR *Asset, UClass *Class, UClass *BeltClass, float BeltRate, float SinkRate, double Want) -> FSinkRig & {
+                FSinkRig &Rig = Sinks.AddDefaulted_GetRef();
+                Rig.Name = Name, Rig.Target = Want;
+                AFGResourceNode *Node = Free();
+                if (!Node)
+                {
+                    Check(false, FString::Printf(TEXT("%s: a free iron node for its feeder"), *Name));
+                    return Rig;
+                }
+                AFGBuildableFactory *Feeder = Machine(World, TEXT("HyperminerFlux"), Node->GetActorLocation(), Node, nullptr);
+                SetRate(Store, Feeder, BeltRate);
+                AFGBuildableFactory *S = Machine(World, Asset, Node->GetActorLocation() + FVector(3000, 0, 1500), nullptr, nullptr, Class);
+                if (SinkRate > 0)
+                    SetRate(Store, S, SinkRate);
+                AFGBuildableConveyorBelt *Line = Feeder && S ? Belt(World, BeltClass, Port(Feeder, EFactoryConnectionDirection::FCD_OUTPUT), Port(S, EFactoryConnectionDirection::FCD_INPUT)) : nullptr;
+                const bool bSpeed = Line && (BeltClass != FluxBelt || SetFluxBeltSpeed(World, Line, BeltRate));
+                Check(S && bSpeed, FString::Printf(TEXT("%s: built, its belt %s at %.0f a minute (needs Hyperbelt installed)"), *Name, *GetNameSafe(Line), BeltRate));
+                Rig.Sink = S, Rig.Feed = Line;
+                return Rig;
+            };
+            Sink(TEXT("vanilla AWESOME Sink, Flux belt at 240000"), TEXT("ResourceSink"), VanillaSink, FluxBelt, 240000.f, 0.f, 240000);
+            Sink(TEXT("Hyper AWESOME Sink Mk.1, Hyperbelt Mk.2 at 10000"), TEXT("HyperAwesomeSinkMk1"), nullptr, Mk2Belt, 10000.f, 0.f, 2400);
+            Sink(TEXT("Hyper AWESOME Sink Mk.6, Flux belt at 240000"), TEXT("HyperAwesomeSinkMk6"), nullptr, FluxBelt, 240000.f, 0.f, 120000);
+            Sink(TEXT("Hyper AWESOME Sink Flux 200000, Flux belt at 240000"), TEXT("HyperAwesomeSinkFlux"), nullptr, FluxBelt, 240000.f, 200000.f, 200000);
+            FSinkRig &Standby = Sink(TEXT("Hyper AWESOME Sink Mk.6 on standby, Flux belt at 240000"), TEXT("HyperAwesomeSinkMk6"), nullptr, FluxBelt, 240000.f, 0.f, 0);
+            if (AFGBuildableFactory *S = Standby.Sink.Get())
+                S->SetIsProductionPaused(true);
+            FSinkRig &Idle = Sink(TEXT("Hyper AWESOME Sink Mk.6, its belt taken away 40 s in"), TEXT("HyperAwesomeSinkMk6"), nullptr, FluxBelt, 2400.f, 0.f, 0);
+            Idle.bCheckRate = false;
+            IdleSink = Idle.Sink, IdleBelt = Idle.Feed;
+        }
+
+        // 26. Power storage, each rig a grid of its own (Batteries). A Hyper generator is full blast, so its whole output is the grid's base
+        // production and what the load leaves charges the batteries (research/power-storage.md section 2). Stores are read from the battery
+        // info's float, what the circuit, the actor and the save use: the battery hook adds each step up in double and writes it back, so B4
+        // moves less a step than a float of its store can and still shows. The hook's double is logged beside it as a cross-check.
+        {
+            const FVector BatAt = Up + FVector(-40000, -20000, 2000);
+            UClass *VanillaBattery = LoadClass<UObject>(nullptr, *(FString(VanillaFactory) + TEXT("PowerStorage/Build_PowerStorageMk1.Build_PowerStorageMk1_C")));
+            int32 Spot = 0;
+            const auto Join = [](AActor *A, AActor *To) {
+                UFGPowerConnectionComponent *Mine = A ? A->FindComponentByClass<UFGPowerConnectionComponent>() : nullptr;
+                UFGPowerConnectionComponent *Theirs = To ? To->FindComponentByClass<UFGPowerConnectionComponent>() : nullptr;
+                if (!Mine || !Theirs)
+                    return false;
+                Mine->SetIsHidden(true);
+                Mine->AddHiddenConnection(Theirs);
+                return true;
+            };
+            // A rig at a spot of its own: its generator (none for a battery alone) and its load (none for no grid).
+            const auto Bank = [&](const TCHAR *Name, const TCHAR *Generator, float LoadMW) -> FBatteryRig & {
+                FBatteryRig &Rig = Batteries.AddDefaulted_GetRef();
+                Rig.Name = Name, Rig.LoadMW = LoadMW;
+                Rig.At = BatAt + FVector(10000 * (Spot % 4), -10000 * (Spot / 4), 0);
+                ++Spot;
+                AFGBuildableGeneratorFuel *G = Generator ? Cast<AFGBuildableGeneratorFuel>(Machine(World, Generator, Rig.At, nullptr, nullptr)) : nullptr;
+                Rig.Gen = G;
+                Rig.Fuel = G && G->GetDefaultFuelClasses().Num() ? G->GetDefaultFuelClasses()[0].LoadSynchronous() : nullptr;
+                bool bBuilt = !Generator || (G && Rig.Fuel);
+                if (LoadMW > 0)
+                {
+                    auto *Load = Cast<AFGBuildableManufacturer>(Machine(World, TEXT("ConstructorMk1"), Rig.At + FVector(0, 0, -1500), nullptr, Plate, ConstructorClass));
+                    Rig.Load = Load;
+                    FHypermachinesHooks::SetLoad(Load, LoadMW);
+                    bBuilt &= Load && (!G || Join(Load, G));
+                }
+                Check(bBuilt, FString::Printf(TEXT("%s: generator and load built and joined"), Name));
+                return Rig;
+            };
+            // A battery on a rig, joined to To, else its generator, else its load (none: no grid); Store >= 0 sets its store.
+            const auto Cell = [&](FBatteryRig &Rig, const TCHAR *Asset, UClass *Class, double Want, float Store, AActor *To = nullptr) -> FCell & {
+                AFGBuildableFactory *B = Machine(World, Asset, Rig.At + FVector(0, 2500 * (Rig.Cells.Num() + 1), 0), nullptr, nullptr, Class);
+                AActor *Into = To ? To : Rig.Gen.IsValid() ? static_cast<AActor *>(Rig.Gen.Get()) : Rig.Load.Get();
+                Check(B && (!Into || Join(B, Into)), FString::Printf(TEXT("%s: %s built%s"), *Rig.Name, Asset, Into ? TEXT(" and joined") : TEXT("")));
+                if (Store >= 0)
+                    FHypermachinesHooks::SetStore(B, Store);
+                FCell &C = Rig.Cells.AddDefaulted_GetRef();
+                C.Battery = B, C.Want = Want;
+                return C;
+            };
+            const TCHAR *Coal1 = TEXT("HyperCoalGeneratorMk1");
+            // B1. 750 MW with 1 MW drawn: an empty Mk.1 takes the other 749 (its cap is 1,000).
+            Cell(Bank(TEXT("B1. Coal Mk.1, empty Mk.1, load 1 MW"), Coal1, 1.f), TEXT("HyperPowerStorageMk1"), nullptr, 749 / 60.0, 0);
+            // B1b. 1,875 MW: held at the Mk.1's cap.
+            Cell(Bank(TEXT("B1b. Coal Mk.2, empty Mk.1, load 1 MW"), TEXT("HyperCoalGeneratorMk2"), 1.f), TEXT("HyperPowerStorageMk1"), nullptr, 1000 / 60.0, 0);
+            // B2. No generator: a full Mk.1 feeds 10,000 MW (no output cap, as vanilla), and the fuse holds.
+            Cell(Bank(TEXT("B2. full Mk.1 alone, load 10000 MW"), nullptr, 10000.f), TEXT("HyperPowerStorageMk1"), nullptr, -10000 / 60.0, 1000);
+            // B3. A vanilla battery and a Mk.6 share 749 MW equally, 374.5 each, not 100 each (the game caps both at the first one it finds);
+            // two grids wired the other way round, so that one of them likely finds the vanilla one first (the report checks they differ).
+            for (const bool bVanillaFirst : {true, false})
+            {
+                FBatteryRig &Rig = Bank(bVanillaFirst ? TEXT("B3. Coal Mk.1, vanilla battery then Mk.6, load 1 MW") : TEXT("B3. Coal Mk.1, Mk.6 then vanilla battery, load 1 MW"), Coal1, 1.f);
+                Rig.bOrder = true;
+                AActor *First = (bVanillaFirst ? Cell(Rig, TEXT("PowerStorageMk1"), VanillaBattery, 374.5 / 60, 0) : Cell(Rig, TEXT("HyperPowerStorageMk6"), nullptr, 374.5 / 60, 0)).Battery.Get();
+                if (bVanillaFirst)
+                    Cell(Rig, TEXT("HyperPowerStorageMk6"), nullptr, 374.5 / 60, 0, First);
+                else
+                    Cell(Rig, TEXT("PowerStorageMk1"), VanillaBattery, 374.5 / 60, 0, First);
+            }
+            // B4. A full Mk.6 feeding 50 MW: a step's energy is under half a float step of 25,000 MWh, which the game alone would lose.
+            Cell(Bank(TEXT("B4. full Mk.6 alone, load 50 MW"), nullptr, 50.f), TEXT("HyperPowerStorageMk6"), nullptr, -50 / 60.0, 25000);
+            // B4b and c. A half-full Mk.6 charging at 50 MW (lost by the game alone), and at 500 (whole float steps: about 8.8 a minute alone).
+            Cell(Bank(TEXT("B4b. Coal Mk.1, Mk.6 at 12500, load 700 MW"), Coal1, 700.f), TEXT("HyperPowerStorageMk6"), nullptr, 50 / 60.0, 12500);
+            Cell(Bank(TEXT("B4c. Coal Mk.1, Mk.6 at 12500, load 250 MW"), Coal1, 250.f), TEXT("HyperPowerStorageMk6"), nullptr, 500 / 60.0, 12500);
+            // B5. Kept over a save and load, on no grid: a Mk.6 at 20,000 MWh (not cut to vanilla's 100), a Flux typed 5,000 at 4,000, and a
+            // Flux at 4,000 typed down to 1,000 (it loses the rest).
+            {
+                FBatteryRig &Rig = Bank(TEXT("B5. stores kept, no grid"), nullptr, 0.f);
+                Cell(Rig, TEXT("HyperPowerStorageMk6"), nullptr, 0, 20000).Holds = 20000;
+                FCell &Typed = Cell(Rig, TEXT("HyperPowerStorageFlux"), nullptr, 0, -1);
+                SetRate(Store, Typed.Battery.Get(), 5000.f);
+                FHypermachinesHooks::SetStore(Typed.Battery.Get(), 4000.f);
+                Typed.Holds = 4000;
+                FCell &Down = Cell(Rig, TEXT("HyperPowerStorageFlux"), nullptr, 0, -1);
+                SetRate(Store, Down.Battery.Get(), 4000.f);
+                FHypermachinesHooks::SetStore(Down.Battery.Get(), 4000.f);
+                SetRate(Store, Down.Battery.Get(), 1000.f);
+                Down.Holds = 1000;
+            }
+            // B6. A big grid whose generator stops: a Coal Mk.6 (18,750 MW) under 18,000 MW with a half-full Mk.6. 40 s in its fuel and water
+            // go; the battery carries the whole load and the fuse holds (TickStorage).
+            FBatteryRig &Big = Bank(TEXT("B6. Coal Mk.6 stops under 18000 MW, Mk.6 at 12500"), TEXT("HyperCoalGeneratorMk6"), 18000.f);
+            Big.StopAt = 40;
+            Cell(Big, TEXT("HyperPowerStorageMk6"), nullptr, 0, 12500).bCheckRate = false;
+        }
+
         for (FRig &Rig : Rigs)
             Rig.Actor = GetNameSafe(Rig.Machine.Get()), Rig.SinkActor = Rig.Sink.IsValid() ? Rig.Sink->GetName() : FString();
+        for (FSinkRig &Rig : Sinks)
+            Rig.Actor = GetNameSafe(Rig.Sink.Get());
+        for (FBatteryRig &Rig : Batteries)
+        {
+            Rig.GenActor = Rig.Gen.IsValid() ? Rig.Gen->GetName() : FString(), Rig.LoadActor = Rig.Load.IsValid() ? Rig.Load->GetName() : FString();
+            for (FCell &C : Rig.Cells)
+                C.Actor = GetNameSafe(C.Battery.Get());
+        }
         for (FGenRig &Rig : Gens)
             Rig.GenActor = GetNameSafe(Rig.Gen.Get()), Rig.LoadActor = GetNameSafe(Rig.Load.Get()), Rig.bFuelByHand = Rig.Fuel != nullptr;
         Started = WindowStart = World->GetTimeSeconds();
@@ -1141,7 +1373,9 @@ struct FHypermachinesSelfTest
             {{Row(TEXT("Hyperblender")), 0}, 2400, 453}, {{Row(TEXT("Hyperblender")), 5}, 120000, 4732}, {{Row(TEXT("Hyperblender")), Tiers}, 24000, 1802},
             {{Row(TEXT("HyperResourceWellPressurizer")), 0}, 1200, 905}, {{Row(TEXT("HyperResourceWellPressurizer")), 5}, 60000, 9464},
             {{Row(TEXT("HyperResourceWellPressurizer")), Tiers}, 45000, 7964}, {{Row(TEXT("HyperWaterCollector")), 0}, 1200, 80},
-            {{Row(TEXT("HyperWaterCollector")), 5}, 60000, 833}, {{Row(TEXT("HyperNitrogenCollector")), 0}, 1200, 597}, {{Row(TEXT("HyperNitrogenCollector")), 5}, 60000, 6244}};
+            {{Row(TEXT("HyperWaterCollector")), 5}, 60000, 833}, {{Row(TEXT("HyperNitrogenCollector")), 0}, 1200, 597}, {{Row(TEXT("HyperNitrogenCollector")), 5}, 60000, 6244},
+            {{Row(TEXT("HyperAwesomeSink")), 0}, 2400, 45}, {{Row(TEXT("HyperAwesomeSink")), 5}, 120000, 475}, {{Row(TEXT("HyperAwesomeSink")), Tiers}, 200000, 646},
+            {{Row(TEXT("HyperAwesomeSink")), Tiers}, 240000, 721}};
         for (const auto &S : Spots)
             Check(PowerFor(S.Kind, S.Rate) == S.Want, FString::Printf(TEXT("%s at %.0f draws %.0f MW, want %.0f"), *KindName(S.Kind).ToString(), S.Rate, PowerFor(S.Kind, S.Rate), S.Want));
         // Variable power: a recipe's average (MW) at the tier's rate, and the build menu's range (its rows' least and most).
@@ -1174,11 +1408,26 @@ struct FHypermachinesSelfTest
             Check(Rate == G.Rate && FMath::IsNearlyEqual(GeneratorMW(Kind, Rate), G.Want, G.Want * 1e-5f),
                   FString::Printf(TEXT("%s at %.1f a minute makes %.0f MW, want %.0f at %.1f"), *KindName(Kind).ToString(), Rate, GeneratorMW(Kind, Rate), G.Want, G.Rate));
         }
+        // Power storage: k times vanilla's 100 MWh and 100 MW a tier, on the class default the battery info is made from; the Flux's at its
+        // most, 25,000, so a load never cuts a saved charge. It draws nothing: not PowerFor's 1 MW floor.
+        for (int32 Tier = 0; Tier <= Tiers; ++Tier)
+        {
+            const FKind Kind{Row(TEXT("HyperPowerStorage")), Tier};
+            const float Want = Tier == Tiers ? 25000.f : 100.f * GeneratorScale[Tier], Rate = Kind.Machine ? (Tier == Tiers ? Kind.Most() : Kind.TierRate()) : -1.f;
+            UClass *Class = Load(TEXT("Build_HyperPowerStorage") + TierSuffix(Tier));
+            float Capacity = -1.f, Cap = -1.f;
+            FHypermachinesHooks::DefaultCapacities(Class, Capacity, Cap);
+            const auto *Defaults = Class ? GetDefault<AFGBuildableFactory>(Class) : nullptr;
+            Check(Rate == Want && Capacity == Want && Cap == Want && Defaults && Defaults->GetProducingPowerConsumption() == 0.f,
+                  FString::Printf(TEXT("Hyper Power Storage %s: %.0f MWh, class default %.0f MWh and %.0f MW, want %.0f; draws %.1f MW, want 0"), *TierSuffix(Tier), Rate, Capacity, Cap,
+                                  Want, Defaults ? Defaults->GetProducingPowerConsumption() : -1.f));
+        }
         AHypermachinesSubsystem *Subsystem = Store(World);
-        // The menu shows a new Flux's starting figure: the last rate set on a Flux of that machine. The last Hyperminer Flux set is the coal
-        // miner's 3,750 (Nuclear Flux set to 7 rods since has no say in it); a generator's is what it makes at its own last rate.
+        // The menu shows a new Flux's starting figure: the last rate set on a Flux of that machine. The last Hyperminer Flux set is the feeder
+        // of section 24's last sink rig, at 2,400 (a Nuclear Flux set to 7 rods has no say in it); a generator's is what it makes at its own
+        // last rate.
         const AFGBuildableFactory *Menu = GetDefault<AFGBuildableFactory>(Load(TEXT("Build_HyperminerFlux")));
-        const float MenuWant = PowerFor({Miner, Tiers}, 3750.f);
+        const float MenuWant = PowerFor({Miner, Tiers}, 2400.f);
         Check(Menu && Menu->GetProducingPowerConsumption() == MenuWant,
               FString::Printf(TEXT("build menu Hyperminer Flux: %.0f MW, want %.0f"), Menu ? Menu->GetProducingPowerConsumption() : -1.f, MenuWant));
         const TPair<const TCHAR *, float> GenMenus[] = {{TEXT("HyperCoalGenerator"), 10000.f}, {TEXT("HyperFuelGenerator"), 25000.f}, {TEXT("HyperNuclearPowerPlant"), 87500.f}};
@@ -1192,7 +1441,7 @@ struct FHypermachinesSelfTest
         {
             AFGBuildableFactory *M = Rig.Machine.Get();
             const FKind *Kind = KindOf(M);
-            if (!Kind || !Subsystem)
+            if (!Kind || !Kind->Draws() || !Subsystem)
                 continue;
             const float Want = PowerFor(*Kind, Kind->Tier == Tiers ? Subsystem->FluxRate(M) : Kind->TierRate(), FHypermachinesHooks::RecipeMW(M));
             const UFGPowerInfoComponent *Info = M->GetPowerInfo();
@@ -1206,11 +1455,20 @@ struct FHypermachinesSelfTest
         }
     }
 
+    /** Tops a slot up to a level (at most its size: a fuel slot holds 20 s of fuel) and gives what went in. */
+    static double TopUp(UFGInventoryComponent *Inventory, int32 Slot, TSubclassOf<UFGItemDescriptor> Type, int32 To)
+    {
+        To = FMath::Min(To, Inventory->GetSlotSize(Slot, Type));
+        const int32 Has = AtIndex(Inventory, Slot);
+        if (Has < To)
+            Inventory->AddStackToIndex(Slot, FInventoryStack(To - Has, Type), true);
+        return double(AtIndex(Inventory, Slot) - Has);
+    }
+    static constexpr int32 Level = 2000; // items, or litres of water: under a grown slot, over a frame's burn
     /** Every frame: tops fuel and water up to a level and counts what went (to the MJ: the part of a piece burning counts), takes
      * the waste out, sets each load once its generator makes its full figure, and adds up the MJ the grid took. */
     static void TickGenerators(float Dt)
     {
-        constexpr int32 Level = 2000; // items, or litres of water: under a grown slot, over a frame's burn
         for (FGenRig &Rig : Gens)
         {
             AFGBuildableGenerator *G = Rig.Gen.Get();
@@ -1221,18 +1479,11 @@ struct FHypermachinesSelfTest
             if (Fuel)
             {
                 UFGInventoryComponent *Inventory = Fuel->GetFuelInventory();
-                const auto TopUp = [&](int32 Slot, TSubclassOf<UFGItemDescriptor> Type, int32 To) {
-                    To = FMath::Min(To, Inventory->GetSlotSize(Slot, Type)); // a fuel slot holds 20 s of fuel
-                    const int32 Has = AtIndex(Inventory, Slot);
-                    if (Has < To)
-                        Inventory->AddStackToIndex(Slot, FInventoryStack(To - Has, Type), true);
-                    return double(AtIndex(Inventory, Slot) - Has);
-                };
                 const bool bFluid = Rig.Fuel && IsFluid(Rig.Fuel);
                 if (Rig.Fuel) // litres for a fluid; the piece burning counted by its MJ left
-                    Rig.Burnt += TopUp(Fuel->GetFuelInventoryIndex(), Rig.Fuel, bFluid ? Level * 100 : Level) / (bFluid ? 1000 : 1);
+                    Rig.Burnt += TopUp(Inventory, Fuel->GetFuelInventoryIndex(), Rig.Fuel, bFluid ? Level * 100 : Level) / (bFluid ? 1000 : 1);
                 if (Rig.bWater)
-                    Rig.Water += TopUp(Fuel->GetSupplementalResourceInventoryIndex(), Fuel->GetSupplementalResourceClass(), Level * 1000) / 1000;
+                    Rig.Water += TopUp(Inventory, Fuel->GetSupplementalResourceInventoryIndex(), Fuel->GetSupplementalResourceClass(), Level * 1000) / 1000;
                 if (auto *Nuclear = Cast<AFGBuildableGeneratorNuclear>(G))
                 {
                     Rig.Waste += AtIndex(Nuclear->GetWasteInventory(), 0);
@@ -1330,6 +1581,200 @@ struct FHypermachinesSelfTest
         }
     }
 
+    /** A battery's store (MWh): its battery info's float, else the actor's. Not the battery hook's double, which only shows the hook. */
+    static double StoreOf(AFGBuildableFactory *B)
+    {
+        UFGPowerInfoComponent *Info = B ? B->GetPowerInfo() : nullptr;
+        if (const UFGBatteryInfo *Battery = Info ? Info->GetBatteryInfo() : nullptr)
+            return Battery->GetPowerStore();
+        auto *Storage = Cast<AFGBuildablePowerStorage>(B);
+        return Storage ? Storage->GetPowerStore() : -1;
+    }
+    static UFGPowerCircuit *CircuitOf(const FBatteryRig &Rig)
+    {
+        AFGBuildableFactory *B = Rig.Cells.Num() ? Rig.Cells[0].Battery.Get() : nullptr;
+        UFGPowerInfoComponent *Info = B ? B->GetPowerInfo() : nullptr;
+        return Info ? Info->GetPowerCircuit() : nullptr;
+    }
+    /** Every frame: the battery rigs' generators topped up and loads stocked, a fuse tripped before the window reset (a grid whose
+     * generator had not started yet), and B6's generator run dry at its time, its grid checked 5 and 20 s later. */
+    static void TickBatteries(double Now)
+    {
+        for (FBatteryRig &Rig : Batteries)
+        {
+            if (AFGBuildableManufacturer *Load = Rig.Load.Get())
+            {
+                Stock(Load);
+                Load->GetOutputInventory()->Empty();
+            }
+            AFGBuildableGeneratorFuel *G = Rig.Gen.Get();
+            UFGPowerCircuit *Circuit = CircuitOf(Rig);
+            if (G && !Rig.bStopped && Rig.StopAt > 0 && Now - Started >= Rig.StopAt)
+            {
+                G->GetFuelInventory()->Empty();
+                Rig.bStopped = true, Rig.Stopped = Now;
+                UE_LOG(LogHypermachines, Display, TEXT("Self-test: %s: fuel and water taken away, %.0f s in"), *Rig.Name, Now - Started);
+            }
+            else if (G && !Rig.bStopped && Rig.Fuel)
+            {
+                UFGInventoryComponent *Inventory = G->GetFuelInventory();
+                TopUp(Inventory, G->GetFuelInventoryIndex(), Rig.Fuel, Level);
+                if (G->GetRequiresSupplementalResource())
+                    TopUp(Inventory, G->GetSupplementalResourceInventoryIndex(), G->GetSupplementalResourceClass(), Level * 1000);
+            }
+            if (!bWarm && Circuit && Circuit->IsFuseTriggered())
+                Circuit->ResetFuse();
+            if (!Rig.bStopped || Rig.bStopChecked || !Rig.Cells.Num())
+                continue;
+            AFGBuildableFactory *B = Rig.Cells[0].Battery.Get();
+            if (Rig.StopStore < 0 && Now - Rig.Stopped >= 5)
+                Rig.StopStore = StoreOf(B), Rig.Stopped = Now;
+            else if (Rig.StopStore >= 0 && Now - Rig.Stopped >= 15)
+            {
+                // 15 s of the whole load from the battery: 75 MWh for 18,000 MW.
+                const double Fell = Rig.StopStore - StoreOf(B), Want = Rig.LoadMW * (Now - Rig.Stopped) / 3600;
+                const bool bFuse = !Circuit || Circuit->IsFuseTriggered();
+                Rig.bStopChecked = true;
+                if (NoPowerRule(B))
+                    Skip(Rig.Name + TEXT(": the battery carrying the load after its generator stops"));
+                else
+                    Check(!bFuse && !G->IsProducing() && FMath::Abs(Fell - Want) <= Want * .01,
+                      FString::Printf(TEXT("%s: generator %s, fuse %s, battery gave %.2f MWh in %.1f s, want %.2f"), *Rig.Name, G->IsProducing() ? TEXT("STILL PRODUCING") : TEXT("stopped"),
+                                      bFuse ? TEXT("TRIPPED") : TEXT("held"), Fell, Now - Rig.Stopped, Want));
+            }
+        }
+    }
+    static void OpenBatteries()
+    {
+        for (FBatteryRig &Rig : Batteries)
+            for (FCell &C : Rig.Cells)
+                C.Open = StoreOf(C.Battery.Get());
+    }
+    /** Each battery's MWh a minute over the window (or the store it holds), its figures (actor and battery info) against its tier's or
+     * typed figure, and that it draws nothing; and B3's grids found their batteries in different orders. */
+    static void ReportBatteries(UWorld *World, double Seconds)
+    {
+        AHypermachinesSubsystem *Rates = Store(World);
+        TArray<bool> VanillaFirst;
+        for (FBatteryRig &Rig : Batteries)
+        {
+            UFGPowerCircuit *Circuit = CircuitOf(Rig);
+            const bool bFuse = Circuit && Circuit->IsFuseTriggered();
+            if (Circuit)
+            {
+                FPowerCircuitStats Stats;
+                Circuit->GetStats(Stats);
+                const AFGBuildableManufacturer *L = Rig.Load.Get();
+                UE_LOG(LogHypermachines, Display, TEXT("Self-test: %s: grid produced %.1f MW, consumed %.1f MW, batteries in %.1f out %.1f MW; load %s, %s, draws %.1f MW"),
+                       *Rig.Name, Stats.PowerProduced, Stats.PowerConsumed, Circuit->GetBatterySumPowerInput(), Circuit->GetBatterySumPowerOutput(),
+                       L ? (L->IsProducing() ? TEXT("producing") : TEXT("not producing")) : TEXT("none"), L && L->HasPower() ? TEXT("has power") : TEXT("no power"),
+                       L ? L->GetProducingPowerConsumption() : 0.f);
+            }
+            if (Rig.bOrder)
+            {
+                const TArray<AActor *> Order = FHypermachinesHooks::BatteryOrder(Circuit);
+                FString Names;
+                for (const AActor *A : Order)
+                    Names += (Names.IsEmpty() ? TEXT("") : TEXT(", ")) + (KindOf(A) ? KindName(*KindOf(A)).ToString() : FString(TEXT("vanilla Power Storage")));
+                UE_LOG(LogHypermachines, Display, TEXT("Self-test: %s: the game finds %s"), *Rig.Name, *Names);
+                if (Order.Num())
+                    VanillaFirst.Add(!KindOf(Order[0]));
+            }
+            for (FCell &C : Rig.Cells)
+            {
+                AFGBuildableFactory *B = C.Battery.Get();
+                const double Now = StoreOf(B), PerMinute = (Now - C.Open) / Seconds * 60;
+                const FKind *Kind = KindOf(B);
+                float Actor = -1, ActorCap = -1, Info = -1, InfoCap = -1;
+                FHypermachinesHooks::Capacities(B, Actor, ActorCap, Info, InfoCap);
+                const FString What = FString::Printf(TEXT("%s, %s"), *Rig.Name, Kind ? *KindName(*Kind).ToString() : TEXT("vanilla Power Storage"));
+                UE_LOG(LogHypermachines, Display, TEXT("Self-test: %-70s holds %10.3f MWh of %8.0f (hook %10.3f), %+9.3f MWh a minute (want %+9.3f)%s"), *What, Now, Actor,
+                       FHypermachinesHooks::HeldStore(B), PerMinute, C.Holds >= 0 ? 0.0 : C.Want, bFuse ? TEXT("  FUSE") : TEXT(""));
+                C.Open = Now;
+                if (bDone)
+                    continue;
+                if (C.Holds >= 0)
+                    Check(FMath::Abs(Now - C.Holds) <= .01, FString::Printf(TEXT("%s: holds %.3f MWh, want %.0f"), *What, Now, C.Holds));
+                else if (C.bCheckRate && C.Want < 0 && NoPowerRule(World))
+                    Skip(What + TEXT(": discharge rate"));
+                else if (C.bCheckRate)
+                    Check(!bFuse && FMath::Abs(PerMinute - C.Want) <= FMath::Max(FMath::Abs(C.Want) * .01, .005),
+                          FString::Printf(TEXT("%s: %+.3f MWh a minute, want %+.3f%s"), *What, PerMinute, C.Want, bFuse ? TEXT(", fuse tripped") : TEXT("")));
+                if (!Kind || !B)
+                    continue;
+                const float Want = Kind->Tier == Tiers ? (Rates ? Rates->FluxRate(B) : -1.f) : Kind->TierRate();
+                Check(Actor == Want && ActorCap == Want && (Info < 0 || (Info == Want && InfoCap == Want)) && B->GetProducingPowerConsumption() == 0.f,
+                      FString::Printf(TEXT("%s: %.0f MWh and %.0f MW, battery info %.0f and %.0f, want %.0f; draws %.1f MW, want 0"), *What, Actor, ActorCap, Info, InfoCap, Want,
+                                      B->GetProducingPowerConsumption()));
+            }
+        }
+        if (!bDone && VanillaFirst.Num() == 2)
+            Check(VanillaFirst[0] != VanillaFirst[1], TEXT("B3: one grid finds the vanilla battery first and the other the Mk.6"));
+    }
+
+    static void OpenSinks(UWorld *World)
+    {
+        const AFGResourceSinkSubsystem *Points = AFGResourceSinkSubsystem::Get(World);
+        PointsAtOpen = Points ? Points->GetNumTotalPoints(EResourceSinkTrack::RST_Default) : 0;
+        for (FSinkRig &Rig : Sinks)
+        {
+            const FSinkBudgetRef Budget = BudgetOf(Rig.Sink.Get());
+            Rig.Items = Budget ? Budget->Items.load() : 0, Rig.Points = Budget ? Budget->Points.load() : 0;
+        }
+    }
+    /** Each sink's items and points a minute over the window, and a Hyper Sink's draw (its tier's, or its Flux's typed rate's). */
+    static void ReportSinks(UWorld *World, double Seconds)
+    {
+        const AFGResourceSinkSubsystem *Subsystem = AFGResourceSinkSubsystem::Get(World);
+        const int64 Total = (Subsystem ? Subsystem->GetNumTotalPoints(EResourceSinkTrack::RST_Default) : 0) - PointsAtOpen;
+        int64 Hyper = 0;
+        for (const FSinkRig &Rig : Sinks)
+            if (const FSinkBudgetRef Budget = BudgetOf(Rig.Sink.Get()))
+                Hyper += Budget->Points - Rig.Points;
+        AHypermachinesSubsystem *Rates = Store(World);
+        for (FSinkRig &Rig : Sinks)
+        {
+            AFGBuildableFactory *S = Rig.Sink.Get();
+            const FSinkBudgetRef Budget = BudgetOf(S);
+            // A vanilla sink's (there is one): the game's total less every Hyper Sink's.
+            const double Points = Budget ? Budget->Points - Rig.Points : Total - Hyper;
+            const double Items = Budget ? Budget->Items - Rig.Items : Points / FMath::Max(OrePoints, 1);
+            const double PerMinute = Items / Seconds * 60, PointsPerMinute = Points / Seconds * 60;
+            UE_LOG(LogHypermachines, Display, TEXT("Self-test: %-55s target %7.0f  got %7.0f a minute, %7.0f points a minute, %s"), *Rig.Name, Rig.Target, PerMinute,
+                   PointsPerMinute, S && S->IsProducing() ? TEXT("producing") : TEXT("NOT producing"));
+            if (bDone || !Rig.bCheckRate)
+                continue;
+            Check(FMath::Abs(PerMinute - Rig.Target) <= FMath::Max(Rig.Target * .01, 1.01), FString::Printf(TEXT("%s: %.0f a minute, want %.0f"), *Rig.Name, PerMinute, Rig.Target));
+            if (!Budget)
+                continue;
+            Check(FMath::IsNearlyEqual(PointsPerMinute, PerMinute * OrePoints, 1e-6), FString::Printf(TEXT("%s: %.0f points a minute for %.0f iron ore"), *Rig.Name, PointsPerMinute, PerMinute));
+            const FKind *Kind = KindOf(S);
+            const float Want = Kind && Rates ? PowerFor(*Kind, Kind->Tier == Tiers ? Rates->FluxRate(S) : Kind->TierRate()) : -1.f;
+            Check(S->GetProducingPowerConsumption() == Want, FString::Printf(TEXT("%s draws %.0f MW, want %.0f"), *Rig.Name, S->GetProducingPowerConsumption(), Want));
+        }
+        OpenSinks(World);
+    }
+    /** The sink whose belt is taken away: 40 s in it loses its belt, and 3.5 s later it must have stopped producing and drawing. */
+    static void TickIdleSink(double Now)
+    {
+        AFGBuildableFactory *S = IdleSink.Get();
+        if (AFGBuildableConveyorBelt *Line = IdleBelt.Get(); S && Line && Now - Started > 40)
+        {
+            Check(FHypermachinesHooks::ProducingTimer(S) > 0.f, FString::Printf(TEXT("sink about to lose its belt is producing: %.2f s left"), FHypermachinesHooks::ProducingTimer(S)));
+            IdleBelt = nullptr, IdleSince = Now;
+            IFGDismantleInterface::Execute_Dismantle(Line);
+        }
+        if (S && IdleSince > 0 && Now - IdleSince >= 3.5)
+        {
+            const UFGPowerInfoComponent *Info = S->GetPowerInfo();
+            const float Timer = FHypermachinesHooks::ProducingTimer(S), Draw = Info ? Info->GetTargetConsumption() : -1.f;
+            Check(Timer == 0.f && !S->IsProducing() && Info && Draw <= S->GetIdlePowerConsumption() + 1e-3f,
+                  FString::Printf(TEXT("sink %.1f s after losing its belt: %.2f s producing left, %s, draws %.1f MW (idle %.1f)"), Now - IdleSince, Timer,
+                                  S->IsProducing() ? TEXT("producing") : TEXT("stopped"), Draw, S->GetIdlePowerConsumption()));
+            IdleSince = 0;
+        }
+    }
+
     static bool Tick(UWorld *World)
     {
         for (FRig &Rig : Rigs)
@@ -1380,6 +1825,8 @@ struct FHypermachinesSelfTest
             Check(!Core->IsOccupied() && Machine(World, TEXT("FrackingSmasher"), Core->GetActorLocation(), Core, nullptr, Vanilla) && !KindOf(Core->GetActivator().Get()),
                   TEXT("a well's Hyper pressurizer dismantled and the game's own built in its place"));
         }
+        TickIdleSink(Now);
+        TickBatteries(Now);
         // A Flux generator's new rate once it produces, its want with it; its load follows once the grid has the new figure.
         for (FGenRig &Rig : Gens)
             if (AFGBuildableGenerator *G = Rig.Gen.Get(); G && Rig.SwitchTo > 0 && Now - Started > 15 && G->IsProducing())
@@ -1404,6 +1851,8 @@ struct FHypermachinesSelfTest
                 Rig.Counted = Rig.PowerSum = Rig.PowerTime = 0;
             for (FGenRig &Rig : Gens)
                 Rig.Open();
+            OpenSinks(World);
+            OpenBatteries();
         }
         if (bWarm && Now - WindowStart >= 60)
         {
@@ -1455,6 +1904,8 @@ struct FHypermachinesSelfTest
                 Rig.Counted = Rig.PowerSum = Rig.PowerTime = 0;
             }
             ReportGenerators(Now - WindowStart);
+            ReportSinks(World, Now - WindowStart);
+            ReportBatteries(World, Now - WindowStart);
             UE_LOG(LogHypermachines, Display, TEXT("Self-test: %lld miner ticks taken over"), MinerSlices.exchange(0));
             if (auto *X = Cast<AFGBuildableResourceExtractor>(DemoMiner.Get()))
                 if (auto *M = Cast<AFGBuildableManufacturer>(DemoSmelter.Get()))

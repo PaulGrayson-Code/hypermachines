@@ -259,7 +259,11 @@ slot when the burnt rod is spent and there is room. Measured: Mk.6 2,500 waste a
 **`NoPower` leaves circuits running.** `FG.GameRules.NoPower` (GNoPower) is read only in `AFGBuildableFactory::
 Factory_HasPower` (and the hover pack); `AFGCircuitSubsystem::Tick` still balances every circuit, so consumers' target
 draw counts, generators make power and fuses trip. A generator only produces on a circuit: `CanStartPowerProduction`
-checks its power info's circuit id.
+checks its power info's circuit id. **But it makes up any shortfall** (measured 2026-12-18): with the rule on, a grid whose
+load is more than its generators make reports production equal to consumption and takes nothing from its batteries (a full
+battery, no generator, a 10,000 MW load: 10,000 MW produced, 0 out of the battery). So no battery ever discharges under
+`NoPower`; the self-test skips its discharge checks there, and a run with the rule off checks them. The rule is
+`AFGGameState::mCheatNoPower` (`GetCheatNoPower`), not a console variable.
 
 **Geothermal.** `UpdatePowerProduction` sets `mPowerProduction = curve(frac((time + offset) / cycle)) × factor + constant`
 and `SetBaseProduction` with it each tick (base production, not regulated). `OnExtractableResourceSet` picks the purity's
