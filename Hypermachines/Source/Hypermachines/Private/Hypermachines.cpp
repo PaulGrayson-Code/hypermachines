@@ -387,7 +387,7 @@ TWeakObjectPtr<UFGFactoryClipboardSettings> CopiedSettings;
 float CopiedRate = 0.f;
 const FMachine *CopiedMachine = nullptr;
 
-bool bInFactoryTick = false; // game thread: inside the game's own factory tick (AFGBuildableSubsystem::TickFactory)
+bool bInFactoryTick = false; // game thread: inside the game's own factory tick (AFGBuildableSubsystem::TickFactoryActors)
 bool bBypassUse = false; // the rate box's "Machine menu" button opens the vanilla window through the use hook
 FUseState LastUse;
 
@@ -1150,9 +1150,11 @@ class FHypermachinesHooks
         // generator takes from that belt. Only outside the game's own factory tick: the fast pass runs on the game thread once that
         // is done, so no building or chain is mid-tick. The game's tick runs chains through ParallelFor, which also uses the game
         // thread, so being on it is not enough: the flag marks the game's tick, and those chains are left to the tick's own collect.
-        SUBSCRIBE_METHOD(AFGBuildableSubsystem::TickFactory, [](auto &Scope, AFGBuildableSubsystem *Self, float Dt, ELevelTick Type) {
+        // It marks TickFactoryActors (each sub-step's parallel work), not TickFactory: when Hyperbelt loads first, a hook on
+        // TickFactory wraps Hyperbelt's own, fast pass included, and the generator got one piece a frame (half a Mk.6's fuel).
+        SUBSCRIBE_METHOD(AFGBuildableSubsystem::TickFactoryActors, [](auto &Scope, AFGBuildableSubsystem *Self, float Dt) {
             TGuardValue<bool> In(bInFactoryTick, true);
-            Scope(Self, Dt, Type);
+            Scope(Self, Dt);
         });
         SUBSCRIBE_METHOD_AFTER(AFGConveyorChainActor::Factory_Tick, [](AFGConveyorChainActor *Chain, float) {
             if (!IsInGameThread() || bInFactoryTick || !Chain->HasAuthority())
