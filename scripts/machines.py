@@ -2,12 +2,14 @@
 build.sh). The game-side half of each row (kind, power, name) is Machines() in Hypermachines.cpp: keep the two in step.
 
     folder  the vanilla building: Buildable/Factory/<folder>/Build_<folder>, with its icon UI/<icon> as tools/asset-export
-            exports it (icon: IconDesc_<folder>_512.png unless given)
+            exports it (icon: IconDesc_<folder>_512.png unless given); building, when given, names its Build_ and Desc_
+            in place of the folder (PowerStorage/Build_PowerStorageMk1)
     mesh    the game's static mesh under that folder (.glb, exported)
     place   where the game's mesh sits in its actor (its FGColoredInstanceMeshProxy, from the Blueprint JSON): our parts
             go there too. (x, y, z) cm and a yaw in degrees
     limits  how far our parts may reach, (low, high) corners in the game mesh's Blender axes: above the building, but
-            not out to the sides or below it (they have no collision)
+            not out to the sides or below it (they have no collision); a dict by tier when the footprint changes
+    animated  the game's animated mesh under the folder, when the previews draw it (.glb, at the same place)
     views   render-looks.py's cameras: (direction, "parts" to frame only ours or None, distance)
 
 A plain manufacturer (or pump) is a row here, one in Hypermachines.cpp, a parts function in make-models.py and its name in
@@ -108,6 +110,47 @@ MACHINES = {
         folder="FrackingSmasher", mesh="Mesh/SM_Fracker_01.glb", place=((0, 0, 0), 0), icon="IconDesc_Smasher_512.png",
         limits=((-977, -660, 0), (977, 1060, 1500)),
         views=[((1, -1.2, .6), None, 1.0), ((-1.2, -.8, .8), "parts", .9), ((1, 1.2, .9), "parts", .9)]),
+    # The AWESOME Sink. Its grinder drum and arms (SK_ResourceSink, animated) turn in the hopper (|x| < 433, y -470 to 214, z 100 to
+    # 953): keep clear of them. Its icon isn't named IconDesc_.
+    "HyperAwesomeSink": dict(
+        folder="ResourceSink", mesh="Mesh/SM_ResourceSink.glb", place=((0, 0, 0), 0), icon="ResourceSink_512.png",
+        limits=((-522, -608, 0), (923, 697, 2400)),  # up to the Flux lens over the mast's tip (z 2390)
+        views=[((1, -1.2, .5), None, 1.3), ((-1.2, -.8, .6), "parts", 1.25), ((1, 1.2, .7), "parts", 1.25)]),  # tall: further back
+    # Power storage: a cluster of the game's batteries 800 cm apart, one a foundation, the game's own in the middle
+    # (research/models-sink-storage.md). Per tier, `copies` are the other batteries' centres (cm, Unreal = Blender here), which
+    # make-assets.py adds as components (the game's mesh and lid, not in our OBJ), and `clearance` its boxes (Unreal axes).
+    # From Mk.3 the live power connection moves to the (0, -800) copy's mast, as the middle one's is boxed in.
+    "HyperPowerStorage": dict(
+        folder="PowerStorage", building="PowerStorageMk1", mesh="Mesh/SM_PowerStorage_01.glb", place=((0, 0, 0), 0),
+        animated="Mesh/SK_PowerStorage_01.glb",  # the lid, drawn on every battery in the previews
+        # Per tier, as the footprint grows: the clearance's sides, out to the masts on the +y side as the game's mesh reaches
+        # (y 351, and 1151 from Mk.3) and the live mast's ring 10 past them, and up to the columns' tops.
+        limits={
+            "Mk1": ((-300, -300, 0), (300, 361, 1200)),
+            "Mk2": ((-1100, -300, 0), (1100, 361, 1200)),
+            "Mk3": ((-1100, -1100, 0), (1100, 1161, 1200)),
+            "Mk4": ((-1100, -1100, 0), (1100, 1161, 1200)),
+            "Mk5": ((-1100, -1100, 0), (1100, 1161, 1500)),
+            "Mk6": ((-1100, -1100, 0), (1100, 1161, 1900)),
+            "Flux": ((-1100, -1100, 0), (1100, 1161, 2400)),
+        },
+        copies={
+            "Mk1": [],
+            "Mk2": [(-800, 0), (800, 0)],
+            "Mk3": [(-800, 0), (800, 0), (0, -800), (0, 800)],
+            **{tier: [(x, y) for x in (-800, 0, 800) for y in (-800, 0, 800) if (x, y) != (0, 0)] for tier in ("Mk4", "Mk5", "Mk6", "Flux")},
+        },
+        clearance={
+            "Mk1": [((-300, -300, 0), (300, 300, 1200))],
+            "Mk2": [((-1100, -300, 0), (1100, 300, 1200))],
+            "Mk3": [((-1100, -300, 0), (1100, 300, 1200)), ((-300, -1100, 0), (300, 1100, 1200))],
+            "Mk4": [((-1100, -1100, 0), (1100, 1100, 1200))],
+            "Mk5": [((-1100, -1100, 0), (1100, 1100, 1500))],
+            "Mk6": [((-1100, -1100, 0), (1100, 1100, 1900))],
+            "Flux": [((-1100, -1100, 0), (1100, 1100, 2400))],
+        },
+        # Wide: the whole cluster; then the +y side (Unreal's -y), where the live mast is, and low, as from a foundation.
+        views=[((1, -1.2, .6), None, 1.3), ((.5, 1.3, .45), "parts", 1.0), ((-1.2, -.8, .25), "parts", .85)]),
 }
 
 

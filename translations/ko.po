@@ -11,6 +11,66 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 #: Hypermachines.cpp
+msgctxt "Hypermachines,Miner"
+msgid "Hyperminer"
+msgstr "Hyperminer"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Smelter"
+msgid "Hypersmelter"
+msgstr "Hypersmelter"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Constructor"
+msgid "Hyperconstructor"
+msgstr "Hyperconstructor"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Assembler"
+msgid "Hyperassembler"
+msgstr "Hyperassembler"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Foundry"
+msgid "Hyperfoundry"
+msgstr "Hyperfoundry"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Manufacturer"
+msgid "Hypermanufacturer"
+msgstr "Hypermanufacturer"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,WaterExtractor"
+msgid "Hyper Water Extractor"
+msgstr "Hyper Water Extractor"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,OilExtractor"
+msgid "Hyper Oil Extractor"
+msgstr "Hyper Oil Extractor"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Refinery"
+msgid "Hyperrefinery"
+msgstr "Hyperrefinery"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Packager"
+msgid "Hyperpackager"
+msgstr "Hyperpackager"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Blender"
+msgid "Hyperblender"
+msgstr "Hyperblender"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Converter"
+msgid "Hyperconverter"
+msgstr "Hyperconverter"
+
+#: Hypermachines.cpp
 msgctxt "Hypermachines,MinerFluxInfo"
 msgid "Mines the rate you type, up to {0} a minute, on any node. Use it to set the rate."
 msgstr "어떤 자원 노드에서든 입력한 속도로 분당 최대 {0}개를 채굴합니다. 설치한 뒤 사용하면 속도를 설정할 수 있습니다."
@@ -46,6 +106,11 @@ msgid "Runs its recipe so that its busiest input or output moves the rate you ty
 msgstr "가장 붐비는 입구 또는 출구가 입력한 속도(벨트에서 분당 최대 {0}개, 파이프에서 분당 최대 {1} m³)로 움직이도록 레시피를 실행합니다. 설치한 뒤 사용하면 속도를 설정할 수 있습니다."
 
 #: Hypermachines.cpp
+msgctxt "Hypermachines,ParticleAccelerator"
+msgid "Hyper Particle Accelerator"
+msgstr "Hyper Particle Accelerator"
+
+#: Hypermachines.cpp
 msgctxt "Hypermachines,FluidManufacturerInfo"
 msgid "Runs its recipe so that its busiest input or output moves {0} a minute on a belt, or {1} m³ on a pipe."
 msgstr "가장 붐비는 입구 또는 출구가 벨트에서 분당 {0}개, 파이프에서 분당 {1} m³를 옮기도록 레시피를 실행합니다."
@@ -59,6 +124,11 @@ msgstr "입력한 만큼의 {2}을(를) 분당 태우며(유체는 m³) 최대 {
 msgctxt "Hypermachines,GeneratorInfo"
 msgid "Makes {0} MW, {1} times a vanilla generator: it burns {1} times the fuel and water."
 msgstr "{0} MW를 생산합니다. 일반 발전기의 {1}배로, 연료와 물도 {1}배 소모합니다."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,QuantumEncoder"
+msgid "Hyper Quantum Encoder"
+msgstr "Hyper Quantum Encoder"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,PressurizerFluxInfo"
@@ -86,6 +156,31 @@ msgid "Collects {0} m³ of {1} a minute out of the air: build it anywhere, no wa
 msgstr "공기 중에서 분당 {0} m³를 모읍니다({1}). 물이나 노드 없이 어디에나 지을 수 있습니다."
 
 #: Hypermachines.cpp
+msgctxt "Hypermachines,SinkFluxInfo"
+msgid "Sinks the rate you type, up to {0} a minute, for the same points as the AWESOME Sink. Use it to set the rate."
+msgstr "입력한 속도로 분당 최대 {0}개를 싱크하며, AWESOME 싱크와 같은 포인트를 얻습니다. 설치한 뒤 사용하면 속도를 설정할 수 있습니다."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,SinkInfo"
+msgid "Sinks up to {0} items a minute from its belt, for the same points as the AWESOME Sink."
+msgstr "벨트에서 분당 최대 {0}개의 아이템을 싱크하며, AWESOME 싱크와 같은 포인트를 얻습니다."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,StorageFluxInfo"
+msgid "Stores the MWh you type, up to {0}, and charges at up to that many MW. Use it to set the size; typing less than it holds loses the rest."
+msgstr "입력한 MWh를 최대 {0}까지 저장하고, 같은 값의 MW까지 충전합니다. 용량을 설정할 때 사용합니다. 저장된 양보다 적게 입력하면 나머지는 사라집니다."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,StorageInfo"
+msgid "Stores {0} MWh and charges at up to {0} MW, {1} times a vanilla Power Storage. It gives out power as fast as the grid needs it."
+msgstr "{0} MWh를 저장하고 최대 {0} MW로 충전하며, 일반 전력 저장소의 {1}배입니다. 전력망이 필요로 하는 만큼 빠르게 전력을 공급합니다."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,CoalGenerator"
+msgid "Hyper Coal Generator"
+msgstr "Hyper Coal Generator"
+
+#: Hypermachines.cpp
 msgctxt "Hypermachines,GeothermalFluxInfo"
 msgid "Makes the power you type, up to {0} MW on average on a normal geyser. Use it to set the rate."
 msgstr "입력한 전력을 생산합니다. 일반 간헐천에서 평균 최대 {0} MW. 사용하면 속도를 설정할 수 있습니다."
@@ -94,141 +189,6 @@ msgstr "입력한 전력을 생산합니다. 일반 간헐천에서 평균 최�
 msgctxt "Hypermachines,GeothermalInfo"
 msgid "Makes {1} times a vanilla Geothermal Generator's power: {0} MW on average on a normal geyser."
 msgstr "일반 지열 발전기의 {1}배 전력을 생산합니다. 일반 간헐천에서 평균 {0} MW."
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,Miner"
-msgid "Hyperminer"
-msgstr "Hyperminer"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,Smelter"
-msgid "Hypersmelter"
-msgstr "Hypersmelter"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,ListLast"
-msgid "{0} and {1}"
-msgstr "{0} 및 {1}"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,ListNext"
-msgid "{0}, {1}"
-msgstr "{0}, {1}"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,Constructor"
-msgid "Hyperconstructor"
-msgstr "Hyperconstructor"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,Assembler"
-msgid "Hyperassembler"
-msgstr "Hyperassembler"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,ResearchGeneratorsFlux"
-msgid "{0} Its generators make up to {1} times a vanilla generator's power."
-msgstr "{0} 이 단계의 발전기는 일반 발전기의 최대 {1}배 전력을 생산합니다."
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,ResearchGenerators"
-msgid "{0} Its generators make {1} times a vanilla generator's power."
-msgstr "{0} 이 단계의 발전기는 일반 발전기의 {1}배 전력을 생산합니다."
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,Foundry"
-msgid "Hyperfoundry"
-msgstr "Hyperfoundry"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,ResearchEarlier"
-msgid "{0} It also unlocks the earlier tiers of the {1}."
-msgstr "{0} 다음의 이전 등급도 해금합니다: {1}."
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,Manufacturer"
-msgid "Hypermanufacturer"
-msgstr "Hypermanufacturer"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,ResearchFluxName"
-msgid "Hypermachines Flux"
-msgstr "Hypermachines Flux"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,ResearchName"
-msgid "Hypermachines Mk.{0}"
-msgstr "Hypermachines Mk.{0}"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,ResearchFluxInfo"
-msgid "Unlocks the Flux of the {0}: the rate you type, up to {1} a minute on a belt or {2} m³ on a pipe."
-msgstr "{0}의 Flux 해금: 입력한 속도로 벨트에서 분당 최대 {1}개, 파이프에서 분당 최대 {2} m³."
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,ResearchInfo"
-msgid "Unlocks Mk.{0} of the {1}: {2} a minute through each machine's busiest belt, or {3} m³ through its busiest pipe."
-msgstr "{1}의 Mk.{0} 해금: 각 기계의 가장 붐비는 컨베이어 벨트에서 분당 {2}개, 가장 붐비는 파이프에서 분당 {3} m³."
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,WaterExtractor"
-msgid "Hyper Water Extractor"
-msgstr "Hyper Water Extractor"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,OilExtractor"
-msgid "Hyper Oil Extractor"
-msgstr "Hyper Oil Extractor"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,Refinery"
-msgid "Hyperrefinery"
-msgstr "Hyperrefinery"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,Schematic"
-msgid "Hypermachines"
-msgstr "Hypermachines"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,Packager"
-msgid "Hyperpackager"
-msgstr "Hyperpackager"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,Blender"
-msgid "Hyperblender"
-msgstr "Hyperblender"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,ResearchTree"
-msgid "Hypermachines"
-msgstr "Hypermachines"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,ResearchTreeInfo"
-msgid "Production machines far faster than vanilla, in six tiers and a Flux."
-msgstr "기본 게임보다 훨씬 빠른 생산 기계. 6개 등급과 Flux."
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,Converter"
-msgid "Hyperconverter"
-msgstr "Hyperconverter"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,ParticleAccelerator"
-msgid "Hyper Particle Accelerator"
-msgstr "Hyper Particle Accelerator"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,QuantumEncoder"
-msgid "Hyper Quantum Encoder"
-msgstr "Hyper Quantum Encoder"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,CoalGenerator"
-msgid "Hyper Coal Generator"
-msgstr "Hyper Coal Generator"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,FuelGenerator"
@@ -246,9 +206,54 @@ msgid "Hyper Geothermal Generator"
 msgstr "Hyper Geothermal Generator"
 
 #: Hypermachines.cpp
+msgctxt "Hypermachines,ListLast"
+msgid "{0} and {1}"
+msgstr "{0} 및 {1}"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ListNext"
+msgid "{0}, {1}"
+msgstr "{0}, {1}"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchGeneratorsFlux"
+msgid "{0} Its generators make up to {1} times a vanilla generator's power, and its power storage holds up to {1} times a vanilla Power Storage's charge."
+msgstr "{0} 이 단계의 발전기는 일반 발전기의 최대 {1}배 전력을 생산하고, 전력 저장소는 일반 전력 저장소의 최대 {1}배를 저장합니다."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchGenerators"
+msgid "{0} Its generators make {1} times a vanilla generator's power, and its power storage holds {1} times a vanilla Power Storage's charge."
+msgstr "{0} 이 단계의 발전기는 일반 발전기의 {1}배 전력을 생산하고, 전력 저장소는 일반 전력 저장소의 {1}배를 저장합니다."
+
+#: Hypermachines.cpp
 msgctxt "Hypermachines,ResourceWellPressurizer"
 msgid "Hyper Resource Well Pressurizer"
 msgstr "Hyper Resource Well Pressurizer"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchEarlier"
+msgid "{0} It also unlocks the earlier tiers of the {1}."
+msgstr "{0} 다음의 이전 등급도 해금합니다: {1}."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchFluxName"
+msgid "Hypermachines Flux"
+msgstr "Hypermachines Flux"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchName"
+msgid "Hypermachines Mk.{0}"
+msgstr "Hypermachines Mk.{0}"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchFluxInfo"
+msgid "Unlocks the Flux of the {0}: the rate you type, up to {1} a minute on a belt or {2} m³ on a pipe, or up to {3} MWh of power storage."
+msgstr "{0}의 Flux 해금: 입력한 속도로 벨트에서 분당 최대 {1}개, 파이프에서 분당 최대 {2} m³, 전력 저장소는 최대 {3} MWh."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchInfo"
+msgid "Unlocks Mk.{0} of the {1}: {2} a minute through each machine's busiest belt, or {3} m³ through its busiest pipe."
+msgstr "{1}의 Mk.{0} 해금: 각 기계의 가장 붐비는 컨베이어 벨트에서 분당 {2}개, 가장 붐비는 파이프에서 분당 {3} m³."
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,WaterCollector"
@@ -261,19 +266,49 @@ msgid "Hyper Nitrogen Collector"
 msgstr "Hyper Nitrogen Collector"
 
 #: Hypermachines.cpp
+msgctxt "Hypermachines,Schematic"
+msgid "Hypermachines"
+msgstr "Hypermachines"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,AwesomeSink"
+msgid "Hyper AWESOME Sink"
+msgstr "Hyper AWESOME Sink"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,PowerStorage"
+msgid "Hyper Power Storage"
+msgstr "Hyper Power Storage"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchTree"
+msgid "Hypermachines"
+msgstr "Hypermachines"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchTreeInfo"
+msgid "Production machines far faster than vanilla, in six tiers and a Flux."
+msgstr "기본 게임보다 훨씬 빠른 생산 기계. 6개 등급과 Flux."
+
+#: Hypermachines.cpp
 msgctxt "Hypermachines,BoxNow"
 msgid "Current rate"
 msgstr "현재 속도"
 
 #: Hypermachines.cpp
-msgctxt "Hypermachines,BoxRate"
-msgid "{0} / MIN"
-msgstr "{0} / 분"
-
-#: Hypermachines.cpp
 msgctxt "Hypermachines,BoxRateMW"
 msgid "{0} MW"
 msgstr "{0} MW"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxRateMWh"
+msgid "{0} MWh"
+msgstr "{0} MWh"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxRate"
+msgid "{0} / MIN"
+msgstr "{0} / 분"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,BoxHintGenerator"
@@ -294,6 +329,16 @@ msgstr "우물의 추출기 하나당 분당 양(m³). 어떤 노드든 같습�
 msgctxt "Hypermachines,BoxHintCollector"
 msgid "m³ collected a minute, out of the air. Up to {0}."
 msgstr "공기 중에서 모으는 분당 양(m³). 최대 {0}."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxHintSink"
+msgid "Items sunk a minute from its belt. Up to {0}."
+msgstr "벨트에서 싱크하는 분당 아이템 수. 최대 {0}개."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxHintStorage"
+msgid "MWh it stores; it charges at up to as many MW. Up to {0}. Typing less than it holds loses the rest."
+msgstr "저장하는 MWh. 같은 값의 MW까지 충전합니다. 최대 {0}. 저장된 양보다 적게 입력하면 나머지는 사라집니다."
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,BoxHintPump"
@@ -324,6 +369,11 @@ msgstr "속도(분당 m³)"
 msgctxt "Hypermachines,BoxLabelGeothermal"
 msgid "POWER (MW)"
 msgstr "전력(MW)"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxLabelStorage"
+msgid "CAPACITY (MWH)"
+msgstr "용량(MWh)"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,BoxLabelFluidManufacturer"

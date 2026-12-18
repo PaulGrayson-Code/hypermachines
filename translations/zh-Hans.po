@@ -11,6 +11,66 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 #: Hypermachines.cpp
+msgctxt "Hypermachines,Miner"
+msgid "Hyperminer"
+msgstr "Hyperminer"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Smelter"
+msgid "Hypersmelter"
+msgstr "Hypersmelter"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Constructor"
+msgid "Hyperconstructor"
+msgstr "Hyperconstructor"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Assembler"
+msgid "Hyperassembler"
+msgstr "Hyperassembler"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Foundry"
+msgid "Hyperfoundry"
+msgstr "Hyperfoundry"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Manufacturer"
+msgid "Hypermanufacturer"
+msgstr "Hypermanufacturer"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,WaterExtractor"
+msgid "Hyper Water Extractor"
+msgstr "Hyper Water Extractor"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,OilExtractor"
+msgid "Hyper Oil Extractor"
+msgstr "Hyper Oil Extractor"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Refinery"
+msgid "Hyperrefinery"
+msgstr "Hyperrefinery"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Packager"
+msgid "Hyperpackager"
+msgstr "Hyperpackager"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Blender"
+msgid "Hyperblender"
+msgstr "Hyperblender"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Converter"
+msgid "Hyperconverter"
+msgstr "Hyperconverter"
+
+#: Hypermachines.cpp
 msgctxt "Hypermachines,MinerFluxInfo"
 msgid "Mines the rate you type, up to {0} a minute, on any node. Use it to set the rate."
 msgstr "在任意资源节点上按你输入的速率采矿，每分钟至多{0}个。建造后使用互动键即可设置速率。"
@@ -46,6 +106,11 @@ msgid "Runs its recipe so that its busiest input or output moves the rate you ty
 msgstr "按配方运行，使最繁忙的输入或输出口达到你输入的速率：传送带每分钟至多{0}个，管道每分钟至多{1}立方米。建造后使用互动键即可设置速率。"
 
 #: Hypermachines.cpp
+msgctxt "Hypermachines,ParticleAccelerator"
+msgid "Hyper Particle Accelerator"
+msgstr "Hyper Particle Accelerator"
+
+#: Hypermachines.cpp
 msgctxt "Hypermachines,FluidManufacturerInfo"
 msgid "Runs its recipe so that its busiest input or output moves {0} a minute on a belt, or {1} m³ on a pipe."
 msgstr "按配方运行，使最繁忙的输入或输出口每分钟通过：传送带{0}个，或管道{1}立方米。"
@@ -59,6 +124,11 @@ msgstr "每分钟燃烧你输入数量的{2}（流体按立方米计），最多
 msgctxt "Hypermachines,GeneratorInfo"
 msgid "Makes {0} MW, {1} times a vanilla generator: it burns {1} times the fuel and water."
 msgstr "发电 {0} 兆瓦，是普通发电机的 {1} 倍：燃料和水的消耗也是 {1} 倍。"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,QuantumEncoder"
+msgid "Hyper Quantum Encoder"
+msgstr "Hyper Quantum Encoder"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,PressurizerFluxInfo"
@@ -86,6 +156,31 @@ msgid "Collects {0} m³ of {1} a minute out of the air: build it anywhere, no wa
 msgstr "每分钟从空气中收集{0}立方米（{1}）：无需水源或节点，可建在任何地方。"
 
 #: Hypermachines.cpp
+msgctxt "Hypermachines,SinkFluxInfo"
+msgid "Sinks the rate you type, up to {0} a minute, for the same points as the AWESOME Sink. Use it to set the rate."
+msgstr "按你输入的速率回收，每分钟至多{0}个，得分与 AWESOME 回收站相同。建造后使用互动键即可设置速率。"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,SinkInfo"
+msgid "Sinks up to {0} items a minute from its belt, for the same points as the AWESOME Sink."
+msgstr "每分钟从传送带回收至多{0}个物品，得分与 AWESOME 回收站相同。"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,StorageFluxInfo"
+msgid "Stores the MWh you type, up to {0}, and charges at up to that many MW. Use it to set the size; typing less than it holds loses the rest."
+msgstr "储存你输入的兆瓦时，最多 {0}，充电功率最多为同样数值的兆瓦。用它来设置容量；输入的值低于当前储量时，多出的部分会丢失。"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,StorageInfo"
+msgid "Stores {0} MWh and charges at up to {0} MW, {1} times a vanilla Power Storage. It gives out power as fast as the grid needs it."
+msgstr "储存 {0} 兆瓦时，充电功率最多 {0} 兆瓦，是普通储能器的 {1} 倍。按电网所需的速度供电。"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,CoalGenerator"
+msgid "Hyper Coal Generator"
+msgstr "Hyper Coal Generator"
+
+#: Hypermachines.cpp
 msgctxt "Hypermachines,GeothermalFluxInfo"
 msgid "Makes the power you type, up to {0} MW on average on a normal geyser. Use it to set the rate."
 msgstr "发出你输入的电力，在普通间歇泉上平均最多 {0} 兆瓦。使用它来设置速率。"
@@ -94,141 +189,6 @@ msgstr "发出你输入的电力，在普通间歇泉上平均最多 {0} 兆瓦�
 msgctxt "Hypermachines,GeothermalInfo"
 msgid "Makes {1} times a vanilla Geothermal Generator's power: {0} MW on average on a normal geyser."
 msgstr "发电量是普通地热发电机的 {1} 倍：在普通间歇泉上平均 {0} 兆瓦。"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,Miner"
-msgid "Hyperminer"
-msgstr "Hyperminer"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,Smelter"
-msgid "Hypersmelter"
-msgstr "Hypersmelter"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,ListLast"
-msgid "{0} and {1}"
-msgstr "{0}和{1}"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,ListNext"
-msgid "{0}, {1}"
-msgstr "{0}、{1}"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,Constructor"
-msgid "Hyperconstructor"
-msgstr "Hyperconstructor"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,Assembler"
-msgid "Hyperassembler"
-msgstr "Hyperassembler"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,ResearchGeneratorsFlux"
-msgid "{0} Its generators make up to {1} times a vanilla generator's power."
-msgstr "{0} 其发电机的发电量最多是普通发电机的 {1} 倍。"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,ResearchGenerators"
-msgid "{0} Its generators make {1} times a vanilla generator's power."
-msgstr "{0} 其发电机的发电量是普通发电机的 {1} 倍。"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,Foundry"
-msgid "Hyperfoundry"
-msgstr "Hyperfoundry"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,ResearchEarlier"
-msgid "{0} It also unlocks the earlier tiers of the {1}."
-msgstr "{0} 同时解锁以下机器的较早等级：{1}。"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,Manufacturer"
-msgid "Hypermanufacturer"
-msgstr "Hypermanufacturer"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,ResearchFluxName"
-msgid "Hypermachines Flux"
-msgstr "Hypermachines Flux"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,ResearchName"
-msgid "Hypermachines Mk.{0}"
-msgstr "Hypermachines Mk.{0}"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,ResearchFluxInfo"
-msgid "Unlocks the Flux of the {0}: the rate you type, up to {1} a minute on a belt or {2} m³ on a pipe."
-msgstr "解锁{0}的Flux：按你输入的速率，传送带每分钟至多{1}个，管道每分钟至多{2}立方米。"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,ResearchInfo"
-msgid "Unlocks Mk.{0} of the {1}: {2} a minute through each machine's busiest belt, or {3} m³ through its busiest pipe."
-msgstr "解锁{1}的Mk.{0}：每台机器最繁忙的传送带每分钟{2}，最繁忙的管道每分钟{3}立方米。"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,WaterExtractor"
-msgid "Hyper Water Extractor"
-msgstr "Hyper Water Extractor"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,OilExtractor"
-msgid "Hyper Oil Extractor"
-msgstr "Hyper Oil Extractor"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,Refinery"
-msgid "Hyperrefinery"
-msgstr "Hyperrefinery"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,Schematic"
-msgid "Hypermachines"
-msgstr "Hypermachines"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,Packager"
-msgid "Hyperpackager"
-msgstr "Hyperpackager"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,Blender"
-msgid "Hyperblender"
-msgstr "Hyperblender"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,ResearchTree"
-msgid "Hypermachines"
-msgstr "Hypermachines"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,ResearchTreeInfo"
-msgid "Production machines far faster than vanilla, in six tiers and a Flux."
-msgstr "远快于原版的生产机器，共六个等级外加Flux。"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,Converter"
-msgid "Hyperconverter"
-msgstr "Hyperconverter"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,ParticleAccelerator"
-msgid "Hyper Particle Accelerator"
-msgstr "Hyper Particle Accelerator"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,QuantumEncoder"
-msgid "Hyper Quantum Encoder"
-msgstr "Hyper Quantum Encoder"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,CoalGenerator"
-msgid "Hyper Coal Generator"
-msgstr "Hyper Coal Generator"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,FuelGenerator"
@@ -246,9 +206,54 @@ msgid "Hyper Geothermal Generator"
 msgstr "Hyper Geothermal Generator"
 
 #: Hypermachines.cpp
+msgctxt "Hypermachines,ListLast"
+msgid "{0} and {1}"
+msgstr "{0}和{1}"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ListNext"
+msgid "{0}, {1}"
+msgstr "{0}、{1}"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchGeneratorsFlux"
+msgid "{0} Its generators make up to {1} times a vanilla generator's power, and its power storage holds up to {1} times a vanilla Power Storage's charge."
+msgstr "{0} 其发电机的发电量最多是普通发电机的 {1} 倍，其储能器的容量最多是普通储能器的 {1} 倍。"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchGenerators"
+msgid "{0} Its generators make {1} times a vanilla generator's power, and its power storage holds {1} times a vanilla Power Storage's charge."
+msgstr "{0} 其发电机的发电量是普通发电机的 {1} 倍，其储能器的容量是普通储能器的 {1} 倍。"
+
+#: Hypermachines.cpp
 msgctxt "Hypermachines,ResourceWellPressurizer"
 msgid "Hyper Resource Well Pressurizer"
 msgstr "Hyper Resource Well Pressurizer"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchEarlier"
+msgid "{0} It also unlocks the earlier tiers of the {1}."
+msgstr "{0} 同时解锁以下机器的较早等级：{1}。"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchFluxName"
+msgid "Hypermachines Flux"
+msgstr "Hypermachines Flux"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchName"
+msgid "Hypermachines Mk.{0}"
+msgstr "Hypermachines Mk.{0}"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchFluxInfo"
+msgid "Unlocks the Flux of the {0}: the rate you type, up to {1} a minute on a belt or {2} m³ on a pipe, or up to {3} MWh of power storage."
+msgstr "解锁{0}的Flux：按你输入的速率，传送带每分钟至多{1}个，管道每分钟至多{2}立方米，储能器至多{3}兆瓦时。"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchInfo"
+msgid "Unlocks Mk.{0} of the {1}: {2} a minute through each machine's busiest belt, or {3} m³ through its busiest pipe."
+msgstr "解锁{1}的Mk.{0}：每台机器最繁忙的传送带每分钟{2}，最繁忙的管道每分钟{3}立方米。"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,WaterCollector"
@@ -261,19 +266,49 @@ msgid "Hyper Nitrogen Collector"
 msgstr "Hyper Nitrogen Collector"
 
 #: Hypermachines.cpp
+msgctxt "Hypermachines,Schematic"
+msgid "Hypermachines"
+msgstr "Hypermachines"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,AwesomeSink"
+msgid "Hyper AWESOME Sink"
+msgstr "Hyper AWESOME Sink"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,PowerStorage"
+msgid "Hyper Power Storage"
+msgstr "Hyper Power Storage"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchTree"
+msgid "Hypermachines"
+msgstr "Hypermachines"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchTreeInfo"
+msgid "Production machines far faster than vanilla, in six tiers and a Flux."
+msgstr "远快于原版的生产机器，共六个等级外加Flux。"
+
+#: Hypermachines.cpp
 msgctxt "Hypermachines,BoxNow"
 msgid "Current rate"
 msgstr "当前速率"
 
 #: Hypermachines.cpp
-msgctxt "Hypermachines,BoxRate"
-msgid "{0} / MIN"
-msgstr "{0} / 分钟"
-
-#: Hypermachines.cpp
 msgctxt "Hypermachines,BoxRateMW"
 msgid "{0} MW"
 msgstr "{0} 兆瓦"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxRateMWh"
+msgid "{0} MWh"
+msgstr "{0} 兆瓦时"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxRate"
+msgid "{0} / MIN"
+msgstr "{0} / 分钟"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,BoxHintGenerator"
@@ -294,6 +329,16 @@ msgstr "其资源井上每台提取器每分钟的立方米数，任意节点均
 msgctxt "Hypermachines,BoxHintCollector"
 msgid "m³ collected a minute, out of the air. Up to {0}."
 msgstr "每分钟从空气中收集的立方米数。至多{0}。"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxHintSink"
+msgid "Items sunk a minute from its belt. Up to {0}."
+msgstr "每分钟从传送带回收的物品数。至多{0}。"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxHintStorage"
+msgid "MWh it stores; it charges at up to as many MW. Up to {0}. Typing less than it holds loses the rest."
+msgstr "它储存的兆瓦时；充电功率最多为同样数值的兆瓦。最多 {0}。输入的值低于当前储量时，多出的部分会丢失。"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,BoxHintPump"
@@ -324,6 +369,11 @@ msgstr "速率（每分钟立方米）"
 msgctxt "Hypermachines,BoxLabelGeothermal"
 msgid "POWER (MW)"
 msgstr "功率（兆瓦）"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxLabelStorage"
+msgid "CAPACITY (MWH)"
+msgstr "容量（兆瓦时）"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,BoxLabelFluidManufacturer"

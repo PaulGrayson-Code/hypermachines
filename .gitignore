@@ -1,5 +1,5 @@
 dist/
 out/
 Hypermachines/Content/
-vanilla/
+/vanilla
 __pycache__/

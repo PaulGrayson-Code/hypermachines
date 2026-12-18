@@ -33,7 +33,7 @@ def blueprint(name, parent_class):
 
 
 for name, machine in MACHINES.items():
-    parent_class = unreal.EditorAssetLibrary.load_blueprint_class("%s%s/Build_%s" % (base, machine["folder"], machine["folder"]))
+    parent_class = unreal.EditorAssetLibrary.load_blueprint_class("%s%s/Build_%s" % (base, machine["folder"], machine.get("building", machine["folder"])))
     for tier in TIERS:
         blueprint("Build_" + name + tier, parent_class)
         blueprint("Desc_" + name + tier, unreal.load_class(None, "/Script/Hypermachines.HypermachinesDescriptor"))
@@ -229,6 +229,80 @@ for name in MACHINES:
         turn, want = kept.get_editor_property("relative_rotation"), PLACES[name][1]
         if any(abs((a - b + 180) % 360 - 180) > .1 for a, b in ((turn.roll, want.roll), (turn.pitch, want.pitch), (turn.yaw, want.yaw))):
             raise RuntimeError("Build_%s%s's parts turned %s, not %s" % (name, tier, turn, want))
+
+
+# Power storage's clusters (machines.py's copies and clearance): the other batteries as more components, the game's mesh as
+# a colour proxy (the class of its MainMesh, so paint reaches it; ConfigureStorage gives it the display's data) with the
+# same collision, and its animated lid with the real lid's settings (its anim Blueprint reads the owning actor, so every lid
+# follows the building). Then the tier's clearance, and from Mk.3 the live power connection on the (0, -800) copy's mast.
+LID = ("skeletal_mesh_asset", "anim_class", "visibility_based_anim_tick_option", "component_use_fixed_skel_bounds", "ld_max_draw_distance",
+       "enable_physics_on_dedicated_server")
+CONNECTION = unreal.Vector(-0.0369, -321.483, 1149.996)  # Build_PowerStorageMk1's PowerConnection
+
+
+def clearance(low, high):
+    data = unreal.FGClearanceData()
+    data.import_text("(Type=CT_Default,ClearanceBox=(Min=(X=%d,Y=%d,Z=%d),Max=(X=%d,Y=%d,Z=%d),IsValid=True))" % (*low, *high))
+    return data
+
+
+def add(building, parent, new_class, name):
+    handle, reason = subobjects.add_new_subobject(unreal.AddNewSubobjectParams(parent_handle=parent, new_class=new_class, blueprint_context=building))
+    if not S.is_handle_valid(handle):
+        raise RuntimeError("Could not add %s to %s: %s" % (name, building.get_name(), reason))
+    subobjects.rename_subobject(handle, name)
+    return component(building, name)[1]
+
+
+for name, machine in MACHINES.items():
+    for tier in TIERS if "copies" in machine else ():
+        building = unreal.EditorAssetLibrary.load_asset("/Hypermachines/Build_" + name + tier)
+        # The mesh component's object is called MainMesh, but its variable (what component() matches) is mMeshMesh.
+        main, lid = component(building, "mMeshMesh")[1], component(building, "SK_PowerStorage_01")[1]
+        if main is None or lid is None:
+            raise RuntimeError("Build_%s%s has no MainMesh or lid to copy" % (name, tier))
+        for i, (x, y) in enumerate(machine["copies"][tier]):
+            body = add(building, root(building), unreal.FGColoredInstanceMeshProxy, "HyperBattery%d" % i)
+            body.set_editor_property("static_mesh", main.get_editor_property("static_mesh"))
+            body.set_editor_property("mobility", unreal.ComponentMobility.STATIC)
+            body.set_editor_property("body_instance", main.get_editor_property("body_instance"))
+            body.set_editor_property("relative_location", unreal.Vector(x, y, 0))
+            copy = add(building, root(building), unreal.SkeletalMeshComponent, "HyperBatteryLid%d" % i)
+            for field in LID:
+                copy.set_editor_property(field, lid.get_editor_property(field))
+            copy.set_editor_property("relative_location", unreal.Vector(x, y, 0))
+        defaults = unreal.get_default_object(building.generated_class())
+        defaults.set_editor_property("mClearanceData", [clearance(low, high) for low, high in machine["clearance"][tier]])
+        moved = (0, -800) in machine["copies"][tier]
+        if moved:
+            # An inherited component's override in our Blueprint, never the game's own template (that would move every
+            # tier's, the game's battery's included, in this editor).
+            connection = component(building, "PowerConnection")[1]
+            if connection is None or not connection.get_path_name().startswith("/Hypermachines/"):
+                raise RuntimeError("Build_%s%s: the power connection can't be overridden here (%s); the fallback is a second connection "
+                                   "on the (0, -800) copy's mast, joined to the real one by a hidden link (docs/roadmap.md)"
+                                   % (name, tier, connection and connection.get_path_name()))
+            connection.set_editor_property("relative_location", CONNECTION + unreal.Vector(0, -800, 0))
+        unreal.BlueprintEditorLibrary.compile_blueprint(building)
+        save(building)
+        for i, (x, y) in enumerate(machine["copies"][tier]):
+            body, copy = component(building, "HyperBattery%d" % i)[1], component(building, "HyperBatteryLid%d" % i)[1]
+            if body is None or copy is None or body.get_editor_property("static_mesh") != main.get_editor_property("static_mesh") or copy.get_editor_property("anim_class") != lid.get_editor_property("anim_class"):
+                raise RuntimeError("Build_%s%s did not keep battery %d" % (name, tier, i))
+            if body.get_collision_profile_name() != main.get_collision_profile_name():
+                raise RuntimeError("Build_%s%s's battery %d collides as %s, not %s" % (name, tier, i, body.get_collision_profile_name(), main.get_collision_profile_name()))
+        kept = unreal.get_default_object(building.generated_class()).get_editor_property("mClearanceData")
+        boxes = [c.get_editor_property("clearance_box") for c in kept]  # EditDefaultsOnly: not a plain attribute
+        if [(tuple(round(v) for v in (b.min.x, b.min.y, b.min.z)), tuple(round(v) for v in (b.max.x, b.max.y, b.max.z))) for b in boxes] != \
+                [(tuple(low), tuple(high)) for low, high in machine["clearance"][tier]]:
+            raise RuntimeError("Build_%s%s did not keep its clearance" % (name, tier))
+        where = component(building, "PowerConnection")[1].get_editor_property("relative_location")
+        if abs(where.y - (CONNECTION.y - (800 if moved else 0))) > 1:
+            raise RuntimeError("Build_%s%s's power connection is at %s" % (name, tier, where))
+    if "copies" in machine:
+        template = component(unreal.EditorAssetLibrary.load_asset("%s%s/Build_%s" % (base, machine["folder"], machine["building"])), "PowerConnection")[1]
+        if template is None or abs(template.get_editor_property("relative_location").y - CONNECTION.y) > 1:
+            raise RuntimeError("The game's own power storage's connection moved: %s" % (template and template.get_editor_property("relative_location")))
 
 
 # Build menu icons: the game's, with a tier badge (make-models.py).

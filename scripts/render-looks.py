@@ -51,9 +51,18 @@ for machine, row in MACHINES.items():
             bpy.data.objects.remove(obj, do_unlink=True)
         before = set(bpy.data.objects)
         bpy.ops.import_scene.gltf(filepath=str(VANILLA / mesh))
+        if "animated" in row:
+            bpy.ops.import_scene.gltf(filepath=str(VANILLA / row["folder"] / row["animated"]))
         game = [o for o in set(bpy.data.objects) - before if o.type == "MESH"]
         for obj in game:
             obj.scale = (100,) * 3
+        one = list(game)
+        for x, y in row.get("copies", {}).get(tier, []):  # power storage: the game's battery again at each copy's centre (Unreal axes)
+            for obj in one:
+                copy = obj.copy()
+                bpy.context.collection.objects.link(copy)
+                copy.location = (obj.location.x + x, obj.location.y - y, obj.location.z)
+                game.append(copy)
         bpy.context.view_layer.update()
         colour = linear(TIER_COLOURS[TIERS.index(tier)]) if tier != "vanilla" else (1, 1, 1)
         game_look(game, [], colour, EXPORTS)

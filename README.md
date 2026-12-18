@@ -2,7 +2,7 @@
 
 ![Hypermachines](docs/media/banner.png)
 
-An unofficial [Satisfactory](https://www.satisfactorygame.com/) mod, a companion to [Hyperbelt](https://github.com/josh-tf/hyperbelt) and [Hyperpipes](https://github.com/josh-tf/hyperpipes). Every production machine, extractor and generator in the game, from the Constructor to the Nuclear Power Plant, in six tiers plus the Flux, whose rate you type into each machine, up to 240,000 items a minute.
+An unofficial [Satisfactory](https://www.satisfactorygame.com/) mod, a companion to [Hyperbelt](https://github.com/josh-tf/hyperbelt) and [Hyperpipes](https://github.com/josh-tf/hyperpipes). Every production machine, extractor and generator in the game, from the Constructor to the Nuclear Power Plant, plus the AWESOME Sink and Power Storage, in six tiers plus the Flux, whose rate you type into each machine, up to 240,000 items a minute.
 
 Built for Satisfactory 1.2.6 (CL520140) with SML 3.12.1. Windows client, plus Windows and Linux dedicated servers. In beta.
 
@@ -51,15 +51,28 @@ Both are built on the Packager's frame and package as it does. Feed Empty Canist
 
 The **Hyper Coal Generator, Hyper Fuel Generator and Hyper Nuclear Power Plant** make 10, 25, 50, 100, 175 and 250 times a vanilla generator's power from Mk.1 to Mk.6, burning that many times the fuel and water: a Mk.6 Nuclear Power Plant makes 625,000 MW from 50 uranium rods a minute. The **Hyper Geothermal Generator** makes the same multiple of a vanilla one's power on its geyser.
 
+### AWESOME Sink
+
+The **Hyper AWESOME Sink** takes up to its tier's belt rate from its one belt, 2,400 to 120,000 items a minute (the Flux up to 240,000), for the same points an item as the vanilla sink. It draws power only while it sinks. It has no copy and paste.
+
+### Power Storage
+
+The **Hyper Power Storage** holds 10, 25, 50, 100, 175 and 250 times a vanilla battery from Mk.1 to Mk.6, 1,000 to 25,000 MWh, and charges at as many MW, so every tier fills in an hour. The Flux holds what you type, up to 25,000 MWh (typing less than it holds loses the rest). It gives out as fast as the grid needs and draws nothing. It has no copy and paste.
+
+From Mk.2 it is a cluster of batteries, one on each foundation (3 in a row at Mk.2, 5 in a plus at Mk.3, 3 × 3 from Mk.4):
+
+- **Build it on foundations.** Only the middle battery has legs, so on uneven ground the others float or sink.
+- **One mast takes the power line:** the one with a glowing ring under its connector. At Mk.1 and Mk.2 it is the middle battery's, as vanilla. From Mk.3 the middle one is boxed in, so it is the mast of the next battery out on the side the masts face. The other masts look the same but take no wire.
+
 ### Power draw
 
 A machine's draw grows more slowly than its rate (rate to the power 0.6), so bigger machines cost less per item. A Hyperconstructor draws 55 MW at Mk.1 and 580 MW at Mk.6. A Hyperminer Flux at 240,000 a minute draws 2,839 MW, against 45,000 MW for the 1,000 Miner Mk.3s it replaces.
 
 ### The Flux
 
-The Flux has no fixed rate. Use a placed one (the interact key) and type a rate: items a minute for its busiest belt, m³ for a pump, fuel a minute for a generator, or MW for the Geothermal. Enter sets it; E or Esc closes the window.
+The Flux has no fixed rate. Use a placed one (the interact key) and type a rate: items a minute for its busiest belt, m³ for a pump, fuel a minute for a generator, MW for the Geothermal, or MWh for Power Storage. Enter sets it; E or Esc closes the window.
 
-- **Copy and paste** carry the rate to another Flux of the same machine.
+- **Copy and paste** carry the rate to another Flux of the same machine (not the AWESOME Sink or Power Storage, which have none).
 - **A new Flux** starts at the last rate you gave that machine.
 - **The save** keeps each one's rate.
 

@@ -60,6 +60,18 @@ Every tier glows in its Hyperbelt colour and adds an upgrade to the one before. 
            at (0, 1050) and (+-900, -520), the pistons' arms (also animated) on its sides; a spring at (0, 430) z 1050..1180
   geothermal: a spine |y| < 110 bare from the body's roof (z 1350) to the first pods (z 1650); pods at (+-500, +-200) in three
            rows to z 3170; a cap on the spine at z 3170..3230; body roof z 1340 at |y| < 330
+  AWESOME sink: tower x 320..831, y -98..638 (upper box z ~1000..1397, its roof z 1397..1405; its -x wall at x 333..350, a
+           ladder's rails in front of it at x <= 320, z 800..1400); a dish block on the roof x 500..660, y 68..582 to z
+           1500; the antenna mast at (581, 110) r 6 from z ~1830 to its tip at 2344, its foot on a pedestal (top z 1506),
+           r 40 at z 1512, under the dish's arms (z 1550); the tower's +x face x ~800 for y 160..480 between a ledge (z
+           ~525) and a mid box (x to 831, y 114..650, z 801..~970); the grinder drum and its arms (SK_ResourceSink,
+           animated, separate) turn in the hopper, |x| < 433, y -470..214, z 100..953: keep clear; the front block over
+           the belt's mouth x -307..307, its face y -516..-521, its top lip z 358 (behind the lip it slopes down into the
+           hopper); skids, top z ~25, ends at (-490, -585), (-490, 640), (500, -585), (880, 640)
+  power storage: one battery's body |x|, |y| <= 277 at z 820 (above the charge display, z 558..765 on the +-y faces), 253
+           at z 450 (under it); its base plate +-290 from z ~45 to 130, the body within 250 below z 30; the lid (SK, animated)
+           r < 290 above z 930; the mast round (0, 321), r 18 at z 1150 under its connector (z 1130..1200), a bracket out to
+           y 347 below z 1110. The batteries of a cluster stand 800 apart, so 220 between collars and bases
 """
 import json
 import math
@@ -519,13 +531,117 @@ def pressurizer(tier, game):
         crown(cx, cy, 1320, r + 2)
 
 
+def ceiling(x, y, above):
+    """Height of the first surface straight up from (x, y, above): where a column standing there must stop."""
+    hit, where, *_ = bpy.context.scene.ray_cast(bpy.context.view_layer.depsgraph, Vector((x, y, above)), Vector((0, 0, 1)))
+    if not hit:
+        raise ValueError("nothing over (%g, %g) from z %g" % (x, y, above))
+    return where.z
+
+
+def sink(tier, game):
+    # Every tier: glowing segments up the antenna mast from its tip down, one more each tier, as the smelter's chimney.
+    for i in range(tier if tier < FLUX else 8):
+        z = 2290 - i * 45
+        ring(581, 110, 5, 14, z, z + 4, "steel", 16, 1)
+        ring(581, 110, 5, 12, z + 4, z + 30, "glow", 16, 1)
+    # The tower, not the ladder's rails in front of its -x wall (wall x 333..350, rails x <= 320 from z 800 to 1400): bands
+    # that pass between them are 6 deep, to clear the rails.
+    tower = lambda x, y: x > 325
+    hug(section(game, 1370, tower), 1370, 12)  # and a band round the tower's upper box, under the roof
+    if tier >= 2:  # a second band on the box, over the screen recess (z 1000..1120)
+        hug(section(game, 1180, tower), 1180, 10, depth=6)
+    if tier >= 3:  # a strip across the front block over the belt's mouth, under its top lip (z 358); only the front, as
+        # behind the lip the block slopes down into the hopper under the drum
+        hug(section(game, 335, lambda x, y: y < -505 and abs(x) < 330), 335, 8)
+    if tier >= 4:  # columns on the tower's +x face, from its ledge (z ~525) up to the mid box (z 801)
+        for spot in (200, 440):
+            x = max(p[0] for p in section(game, 700, lambda x, y: x > 700 and abs(y - spot) < 20)) + 16
+            column(x, spot, ground(x, spot, 790), ceiling(x, spot, 700), 10, 2)
+    if tier >= 5:  # beacons on the skids' ends and the tower's roof, each foot (r 20) wholly on flat steel: the skids are about
+        # 44 wide (centres x -490, 490 and 890) and end in a chamfer; the roof is flat only on two pairs of rails, z 1397 at x
+        # 410..420 and 750 and z 1388 at x 470..500 and 660..680, from y 70 to 240 (the dish arm's turntable between them)
+        for x, y in ((-490, -555), (-490, 640), (490, -555), (890, 610)):
+            beacon(x, y, ground(x, y, 500))
+        for x, y in ((420, 100), (750, 100), (420, 220), (750, 220)):
+            beacon(x, y, ground(x, y, 3000))
+    if tier >= 6:  # a crown round the mast's foot (r 40 at z 1512), on its pedestal (z 1506) and under the dish's arms (z 1550)
+        crown(581, 110, ground(581, 152, 1700), 42, 24)
+    if tier == FLUX:  # a lens on the mast's tip and a band round the mid box over the columns
+        lathe(581, 110, [(0, 2338), (16, 2338), (24, 2360), (16, 2384), (0, 2390)], "glow", 16)
+        hug(section(game, 945, tower), 945, 10, depth=6)  # near its top, where its -y face is flattest
+
+def storage(tier, game):
+    # A cluster of the game's batteries, 800 apart (machines.py's copies, in Unreal's axes: Blender's y is Unreal's -y), the
+    # game's own in the middle; the scene has the game's mesh at every centre (cluster()). Every battery gets the same bands.
+    centres = [(0, 0)] + [(x, -y) for x, y in MACHINES["HyperPowerStorage"]["copies"][TIERS[tier - 1]]]
+    middle = lambda x, y: math.hypot(x, y) < 300
+    collar, shoulder = section(game, 820, middle), section(game, 450, middle)
+    for cx, cy in centres:
+        hug([(x + cx, y + cy) for x, y in collar], 820, 12)  # above the charge display (z 558..765 on the +-y faces)
+        if tier >= 2:
+            hug([(x + cx, y + cy) for x, y in shoulder], 450, 10)  # under it
+    # The live power connection's mast, ringed under its connector: the middle battery's, from Mk.3 the (0, -800) copy's (Unreal),
+    # as make-assets.py moves it there. Round (0, 321) the mast is r 25 up to z 1104 (a bracket to r 26 on its +y side), a collar
+    # r 27 to 28.7 from 1104 to 1125, then an insulator stack, r 18 with discs to r 29.4 every 12 from z 1132, to its top at
+    # 1185. The ring sleeves the collar, clear of it (16 sides: flats at 98% of the radius) and under the first disc.
+    live = 800 if (0, 800) in centres else 0
+    ring(0, 321 + live, 29.5, 37, 1110, 1122, "glow", 16, 1)
+    for low in (1106, 1122):
+        ring(0, 321 + live, 29.5, 39, low, low + 4, "steel", 16, 1)
+    # Between neighbours, two each gap at +-150 off the line of centres (clear of the masts at x 0): bus ducts from body to
+    # body and rails on the ground between the base plates (+-290 from z ~45 up; the body is within 250 below z 30, so a
+    # rail's ends tuck under the plates). The body is round there (r 276 at z 792..848, alike on all four faces), so at 150
+    # off the line it is only `reach` out, under the collar: each duct runs to the body and is flanged on a plate tangent to
+    # it, sunk 2 into it (the body falls away from the plate by under 1 cm across its 44).
+    pitch, side_ = 800, 150
+    reach = max(p[0] + (q[0] - p[0]) * (side_ - p[1]) / (q[1] - p[1]) for p, q in zip(collar, collar[1:] + collar[:1]) if (p[1] - side_) * (q[1] - side_) < 0)
+    radius, slope = math.hypot(reach, side_), side_ / reach
+    clear = 15 * slope + 14 * radius / reach + 2  # how far past the duct's end the plate stands out at the strip's edge, and 2
+    for cx, cy in centres:
+        for dx, dy in ((1, 0), (0, 1)):
+            if (cx + dx * pitch, cy + dy * pitch) not in centres:
+                continue
+            for side in (-side_, side_):
+                x, y = cx + dx * pitch / 2 + dy * side, cy + dy * pitch / 2 + dx * side
+                span = lambda length, width: (length, width) if dx else (width, length)
+                gap = pitch - 2 * reach
+                box((x, y, 820), (*span(gap, 26), 40), "steel", 2)  # a duct, a glowing strip round its middle
+                box((x, y, 820), (*span(gap - 2 * clear, 30), 10), "glow", .5)
+                for end in (-1, 1):  # flanged onto the bodies: the plate's normal points from its battery's centre through (reach, side)
+                    nx, ny = (-end * dx * reach + dy * side) / radius, (-end * dy * reach + dx * side) / radius
+                    bx, by = x + end * dx * pitch / 2 - dy * side, y + end * dy * pitch / 2 - dx * side  # that battery's centre
+                    box((bx + nx * (radius + 6), by + ny * (radius + 6), 820), (16, 44, 56), "steel", 2, math.atan2(ny, nx))
+                box((x, y, 20), (*span(pitch - 2 * 280, 34), 40), "steel", 3)
+                box((x, y, 41), (*span(pitch - 2 * 290 - 20, 10), 4), "glow", .5)
+    if tier >= 5:  # capacitor columns in the four inner crossings, wired to the four collars round them
+        cap = {5: 1460, 6: 1860, FLUX: 2260}[tier]
+        for x, y in ((-400, -400), (-400, 400), (400, -400), (400, 400)):
+            lathe(x, y, [(0, 0), (110, 0), (110, 30), (80, 50), (80, 90), (0, 90)], "steel", 24)
+            lathe(x, y, [(0, 90), (45, 90), (45, cap), (0, cap)], "steel", 16)
+            for z in range(160, cap - 100, 110):
+                ring(x, y, 40, 70, z, z + 30, "steel", 16, 2)
+                ring(x, y, 40, 62, z + 30, z + 50, "glow", 16, 2)
+            ring(x, y, 40, 72, cap - 30, cap, "steel", 16, 2)
+            for sx in (-1, 1):
+                for sy in (-1, 1):  # a strut toward each battery, from the column's ring to the collar (566 - 290 out)
+                    a = math.atan2(sy, sx)
+                    mid = (70 + 276) / 2
+                    box((x + sx * mid / math.sqrt(2), y + sy * mid / math.sqrt(2), 835), (276 - 70, 12, 12), "glow", 1, a)
+            if tier >= 6:
+                crown(x, y, cap, 50, 24)
+            if tier == FLUX:  # a lens in the crown, to z 2350
+                lathe(x, y, [(0, cap), (34, cap), (40, cap + 50), (22, cap + 82), (0, cap + 90)], "glow", 24)
+
+
 PARTS = {"Hyperminer": miner, "Hypersmelter": smelter, "Hyperconstructor": constructor, "Hyperassembler": assembler, "Hyperfoundry": foundry,
          "Hypermanufacturer": manufacturer, "HyperWaterExtractor": water_pump, "HyperOilExtractor": oil_pump,
          "Hyperrefinery": refinery, "Hyperpackager": packager, "Hyperblender": blender,
          "Hyperconverter": converter, "HyperParticleAccelerator": particle_accelerator, "HyperQuantumEncoder": quantum_encoder,
          "HyperCoalGenerator": coal_generator, "HyperFuelGenerator": fuel_generator, "HyperNuclearPowerPlant": nuclear,
          "HyperGeothermalGenerator": geothermal, "HyperResourceWellPressurizer": pressurizer,
-         "HyperWaterCollector": water_collector, "HyperNitrogenCollector": nitrogen_collector}
+         "HyperWaterCollector": water_collector, "HyperNitrogenCollector": nitrogen_collector,
+         "HyperAwesomeSink": sink, "HyperPowerStorage": storage}
 
 
 def icon(machine, stock, tier):
@@ -586,6 +702,22 @@ def icon(machine, stock, tier):
         bpy.ops.render.render(write_still=True)
 
 
+def cluster(game, lid, copies):
+    """Power storage's scene: the game's lid, then the game's battery again at each copy's centre (Unreal (x, y), so Blender
+    (x, -y)). In game they are components on the Build_ Blueprint (make-assets.py), not in our OBJ; here they are for
+    ground() and the previews."""
+    game = game + import_game_mesh(lid)
+    one = list(game)
+    for x, y in copies:
+        for obj in one:
+            copy = obj.copy()
+            bpy.context.collection.objects.link(copy)
+            copy.location = (obj.location.x + x, obj.location.y - y, obj.location.z)
+            game.append(copy)
+    bpy.context.view_layer.update()
+    return game
+
+
 args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 previews = Path(args[0]) if args else None
 only = set(args[1:])  # e.g. "Hyperminer Flux": preview just those
@@ -599,10 +731,13 @@ for machine, row in MACHINES.items():
             continue
         bpy.ops.wm.read_factory_settings(use_empty=True)
         game = import_game_mesh(VANILLA / mesh)
+        if "copies" in row:
+            game = cluster(game, VANILLA / row["folder"] / row["animated"], row["copies"][name])
         PARTS[machine](tier, game)
         full = machine + name
         low, high = export(ROOT / "assets" / ("SM_%s.obj" % full), [o for o in bpy.data.objects if o.type == "MESH" and o not in game])
-        if any(a < b for a, b in zip(low, row["limits"][0])) or any(a > b for a, b in zip(high, row["limits"][1])):
+        limits = row["limits"][name] if isinstance(row["limits"], dict) else row["limits"]
+        if any(a < b for a, b in zip(low, limits[0])) or any(a > b for a, b in zip(high, limits[1])):
             raise RuntimeError("%s sticks out of the game's building: %s %s" % (full, low, high))
         bounds[full] = [[round(v, 1) for v in low], [round(v, 1) for v in high]]
         if previews:
