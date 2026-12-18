@@ -6,6 +6,8 @@ An unofficial [Satisfactory](https://www.satisfactorygame.com/) mod, a companion
 
 Built for Satisfactory 1.2.6 (CL520140) with SML 3.12.1. Windows client, plus Windows and Linux dedicated servers. In beta.
 
+**You'll need faster belts and pipes.** A vanilla belt (1,200 a minute) or pipe (600 m³) can't feed even a Mk.1, so use a mod whose belts and pipes keep up, such as [Hyperbelt](https://github.com/josh-tf/hyperbelt) and [Hyperpipes](https://github.com/josh-tf/hyperpipes).
+
 **Why one machine is enough.** The game finishes at most one production cycle per machine per factory step, so a vanilla machine can't simply be sped up past a few thousand cycles a minute. A Hypermachine runs every cycle due in a step in one go, with slots far larger than a stack, and pulls from its belts and pipes as fast as they deliver. Each tier is sized so that **one belt or pipe of the same tier feeds it**, whatever the recipe: its busiest input or output moves exactly the tier's belt rate, or Hyperpipes' rate on a pipe. Every rate was checked on a dedicated server.
 
 ## What you get
@@ -80,7 +82,7 @@ The Flux has no fixed rate. Use a placed one (the interact key) and type a rate:
 
 1. Research the **Hypermachines** tree in the MAM, one tier at a time. Each research unlocks that tier of every machine.
 2. Build them from the build menu: each one sits just after the vanilla building it's based on.
-3. Feed them with **[Hyperbelt](https://github.com/josh-tf/hyperbelt)** and **[Hyperpipes](https://github.com/josh-tf/hyperpipes)** of the same tier. Neither is required, but a vanilla belt (1,200 a minute) or pipe (600 m³) can't keep up with even a Mk.1.
+3. Feed them with belts and pipes that keep up, such as **[Hyperbelt](https://github.com/josh-tf/hyperbelt)** and **[Hyperpipes](https://github.com/josh-tf/hyperpipes)** of the same tier.
 
 | Tier | Busiest belt | Busiest pipe | Generators | Research (MAM) | Build cost |
 | --- | --- | --- | --- | --- | --- |

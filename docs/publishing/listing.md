@@ -1,13 +1,15 @@
 <!-- ficsit.app listing for Hypermachines. Short description (max 128 characters):
 Every machine, extractor, generator, sink and battery in six tiers plus the Flux, up to 240,000 items a minute.
 GitHub repo description:
-Unofficial Satisfactory mod: six tiers and the Flux of every production machine, extractor, generator, sink and battery, up to 240,000 items a minute.
+Unofficial Satisfactory mod: six tiers and the Flux of every production machine, extractor, generator, sink and battery, up to 240,000 items a minute. Needs a faster belt and pipe mod, such as Hyperbelt and Hyperpipes.
 -->
 <img alt="Hypermachines" src="https://raw.githubusercontent.com/josh-tf/hypermachines/main/docs/media/banner.png" width="860">
 
 **One machine where you'd build a thousand.**
 
 Every production machine, extractor and generator in the game, from the Constructor to the Nuclear Power Plant, plus the AWESOME Sink and Power Storage, in six new tiers plus the Flux, whose rate you type into each machine. Up to 240,000 items a minute through one machine, each tier fed by a single belt or pipe of the same tier.
+
+**You'll need faster belts and pipes.** A vanilla belt (1,200 a minute) or pipe (600 m³) can't feed even a Mk.1, so use a mod whose belts and pipes keep up, such as [Hyperbelt](https://ficsit.app/mod/Hyperbelt) and [Hyperpipes](https://ficsit.app/mod/Hyperpipes).
 
 ## What you get
 
@@ -50,8 +52,7 @@ The game finishes at most one production cycle per machine per factory step, so 
 
 1. Research **Hypermachines Mk.1** in the MAM. It unlocks Mk.1 of every machine.
 2. Build them from the build menu: each sits just after the vanilla building it's based on.
-
-Pair it with **Hyperbelt** and **Hyperpipes** for belts and pipes of the same tiers. Neither is required.
+3. Feed them with belts and pipes that keep up, such as **Hyperbelt** and **Hyperpipes** of the same tier.
 
 ## Tiers
 
