@@ -30,13 +30,20 @@ The **Hyperrefinery, Hyperpackager, Hyperblender, Hyperconverter, Hyper Particle
 
 ### Extractors
 
-![Hyperminer, Hyper Water Extractor, Hyper Oil Extractor and Hyper Resource Well Pressurizer](docs/media/lineup-extractors.png)
+![Hyperminer, Hyper Resource Well Pressurizer, Hyper Oil Extractor, Hyper Water Extractor, Hyper Water Collector and Hyper Nitrogen Collector](docs/media/lineup-extractors.png)
 
 - **Hyperminer:** mines its tier's belt rate on a normal node, half on impure and double on pure.
 - **Hyper Water Extractor** and **Hyper Oil Extractor:** pump their tier's pipe rate (oil by node purity, as vanilla).
 - **Hyper Resource Well Pressurizer:** makes every Resource Well Extractor on its well pump its tier's pipe rate.
 
 A pump never goes over 60,000 m³ a minute, all one port can pass.
+
+### Collectors
+
+- **Hyper Water Collector:** takes water out of the air, so it works anywhere: on land, on a foundation or up a tower. It collects its tier's pipe rate, 1,200 to 60,000 m³ a minute, for the same power as a Hyper Water Extractor (80 MW at Mk.1, 833 MW at Mk.6).
+- **Hyper Nitrogen Collector:** collects Nitrogen Gas in the same way. It unlocks with Hypermachines Mk.2 and draws 7.5 times the power (597 MW at Mk.1, 6,244 MW at Mk.6), because nitrogen otherwise only comes from resource wells.
+
+Both are built on the Packager's frame and make only their own fluid.
 
 ### Power
 

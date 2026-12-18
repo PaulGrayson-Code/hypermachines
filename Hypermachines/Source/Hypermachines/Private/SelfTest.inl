@@ -316,9 +316,12 @@ struct FHypermachinesSelfTest
             const TArray<UFGUnlock *> Unlocks = Node ? UFGSchematic::GetUnlocks(Node) : TArray<UFGUnlock *>();
             const auto *Unlock = Unlocks.Num() == 1 ? Cast<UFGUnlockRecipe>(Unlocks[0]) : nullptr;
             const TArray<TSubclassOf<UFGRecipe>> Gives = Unlock ? Unlock->GetRecipesToUnlock() : TArray<TSubclassOf<UFGRecipe>>();
+            // This tier of every machine, and the earlier tiers of one that starts here (FirstResearch).
             TArray<UClass *> Ours;
             for (const FMachine &M : Machines())
-                Ours.Add(Load(TEXT("Recipe_") + FString(M.Asset) + TierSuffix(Tier)));
+                for (int32 Of = 0; Of <= Tiers; ++Of)
+                    if (FMath::Max(Of, M.FirstResearch) == Tier)
+                        Ours.Add(Load(TEXT("Recipe_") + FString(M.Asset) + TierSuffix(Of)));
             const auto All = [&](bool bAvailable) { return Ours.Num() && Algo::AllOf(Ours, [&](UClass *R) { return R && Recipes->IsRecipeAvailable(R) == bAvailable; }); };
             const int32 Costs = Node ? UFGSchematic::GetCost(Node).Num() : 0;
             Check(Node && InTree.Contains(Node) && Costs > 0 && Gives.Num() == Ours.Num() && Algo::AllOf(Ours, [&](UClass *R) { return R && Gives.Contains(R); }),
@@ -852,6 +855,41 @@ struct FHypermachinesSelfTest
             AddRig(TEXT("... > Hyperpipe Mk.6 > Hyper Particle Accelerator Mk.6, DarkMatter"), Collider, 12000).bStock = true;
             Check(bIn && bOn, FString::Printf(TEXT("variable-power chain piped: photonic matter in %d, residue on %d"), bIn, bOn));
         }
+        // 24. Collectors: water and nitrogen out of the air, in mid-air (no water, no node), nothing stocked: Mk.1, Mk.6 and a Flux of
+        // each. The first Water Collector is given the Packager's Packaged Water, as a paste or Blueprint could: it must go back to its
+        // own recipe and make water. Then a Water Collector Mk.6 out through Hyperpipes Mk.6, all 60,000 m³.
+        {
+            const FVector At = Labs + FVector(0, 6000 * (Step / 6 + 3), 0);
+            const struct
+            {
+                const TCHAR *Asset;
+                int32 Tier;
+                float Rate; // a Flux's typed rate
+                double Want;
+            } Collectors[] = {
+                {TEXT("HyperWaterCollector"), 0, 0, 1200},  {TEXT("HyperWaterCollector"), 5, 0, 60000},  {TEXT("HyperWaterCollector"), Tiers, 30000, 30000},
+                {TEXT("HyperNitrogenCollector"), 0, 0, 1200}, {TEXT("HyperNitrogenCollector"), 5, 0, 60000}, {TEXT("HyperNitrogenCollector"), Tiers, 45000, 45000},
+            };
+            int32 Spot = 0;
+            for (const auto &C : Collectors)
+            {
+                const TSubclassOf<UFGRecipe> Given = Spot ? Row(C.Asset)->Recipe : VanillaRecipe(TEXT("OilRefinery/Recipe_PackagedWater"));
+                auto *M = Cast<AFGBuildableManufacturer>(Machine(World, *(C.Asset + TierSuffix(C.Tier)), At + FVector(4000 * Spot++, 0, 0), nullptr, Given));
+                if (C.Tier == Tiers)
+                    SetRate(Store, M, C.Rate);
+                TArray<TSubclassOf<UFGRecipe>> Offered;
+                if (M)
+                    M->GetAvailableRecipes(Offered);
+                Check(Offered.Num() == 1 && Offered[0] == Row(C.Asset)->Recipe,
+                      FString::Printf(TEXT("%s offers only its own recipe (%d offered)"), *KindName({Row(C.Asset), C.Tier}).ToString(), Offered.Num()));
+                AddRig(FString::Printf(TEXT("%s, out of the air%s"), *KindName({Row(C.Asset), C.Tier}).ToString(), Spot == 1 ? TEXT(" (given Packaged Water)") : TEXT("")), M, C.Want);
+            }
+            UClass *Mk6Pipe = LoadClass<UObject>(nullptr, TEXT("/Hyperpipes/Build_HyperpipeMk6.Build_HyperpipeMk6_C"));
+            auto *Piped = Cast<AFGBuildableManufacturer>(Machine(World, TEXT("HyperWaterCollectorMk6"), At + FVector(0, 6000, 0), nullptr, Row(TEXT("HyperWaterCollector"))->Recipe));
+            FRig &Rig = AddRig(TEXT("Hyper Water Collector Mk.6 > Hyperpipes Mk.6"), Piped, 60000);
+            Rig.Sink = Piped ? PipeRun(World, PipeOf(Piped, 0, EPipeConnectionType::PCT_PRODUCER), Mk6Pipe, 3) : nullptr;
+            Check(Rig.Sink.IsValid(), TEXT("Hyper Water Collector Mk.6: water piped out (needs Hyperpipes installed)"));
+        }
 
         // 21. Generators, each on a grid of its own (Gens): Mk.1, Mk.6 and a Flux of each, fuel and water by hand.
         const FVector GenAt = Up + FVector(-40000, 0, 2000);
@@ -1089,7 +1127,8 @@ struct FHypermachinesSelfTest
             {{Row(TEXT("Hyperrefinery")), Tiers}, 240000, 6591}, {{Row(TEXT("Hyperpackager")), 0}, 2400, 91}, {{Row(TEXT("Hyperpackager")), 5}, 120000, 956},
             {{Row(TEXT("Hyperblender")), 0}, 2400, 453}, {{Row(TEXT("Hyperblender")), 5}, 120000, 4732}, {{Row(TEXT("Hyperblender")), Tiers}, 24000, 1802},
             {{Row(TEXT("HyperResourceWellPressurizer")), 0}, 1200, 905}, {{Row(TEXT("HyperResourceWellPressurizer")), 5}, 60000, 9464},
-            {{Row(TEXT("HyperResourceWellPressurizer")), Tiers}, 45000, 7964}};
+            {{Row(TEXT("HyperResourceWellPressurizer")), Tiers}, 45000, 7964}, {{Row(TEXT("HyperWaterCollector")), 0}, 1200, 80},
+            {{Row(TEXT("HyperWaterCollector")), 5}, 60000, 833}, {{Row(TEXT("HyperNitrogenCollector")), 0}, 1200, 597}, {{Row(TEXT("HyperNitrogenCollector")), 5}, 60000, 6244}};
         for (const auto &S : Spots)
             Check(PowerFor(S.Kind, S.Rate) == S.Want, FString::Printf(TEXT("%s at %.0f draws %.0f MW, want %.0f"), *KindName(S.Kind).ToString(), S.Rate, PowerFor(S.Kind, S.Rate), S.Want));
         // Variable power: a recipe's average (MW) at the tier's rate, and the build menu's range (its rows' least and most).

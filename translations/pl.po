@@ -11,6 +11,16 @@ msgstr ""
 "Plural-Forms: nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 
 #: Hypermachines.cpp
+msgctxt "Hypermachines,MinerFluxInfo"
+msgid "Mines the rate you type, up to {0} a minute, on any node. Use it to set the rate."
+msgstr "Wydobywa z wpisaną wydajnością, do {0} na minutę, na dowolnym złożu. Po zbudowaniu użyj go, aby ustawić wydajność."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,MinerInfo"
+msgid "Mines {0} a minute on a normal node: half on an impure node, double on a pure one."
+msgstr "Wydobywa {0} na minutę na normalnym złożu: połowę na zanieczyszczonym, dwa razy więcej na czystym."
+
+#: Hypermachines.cpp
 msgctxt "Hypermachines,PumpFluxInfo"
 msgid "Pumps the rate you type, up to {0} m³ a minute, from water or any node. Use it to set the rate."
 msgstr "Pompuje z wpisaną wydajnością, do {0} m³ na minutę, z wody lub dowolnego złoża. Po zbudowaniu użyj jej, aby ustawić wydajność."
@@ -61,6 +71,16 @@ msgid "Each Resource Well Extractor on its well pumps {0} m³ a minute from a no
 msgstr "Każdy ekstraktor odwiertu zasobów na jego odwiercie pompuje {0} m³ na minutę z normalnego złoża: połowę na zanieczyszczonym, dwa razy więcej na czystym (maksymalnie {1})."
 
 #: Hypermachines.cpp
+msgctxt "Hypermachines,CollectorFluxInfo"
+msgid "Collects the rate you type, up to {0} m³ of {1} a minute, out of the air: build it anywhere. Use it to set the rate."
+msgstr "Zbiera z powietrza z wpisaną wydajnością, do {0} m³ na minutę ({1}): można go zbudować wszędzie. Po zbudowaniu użyj go, aby ustawić wydajność."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,CollectorInfo"
+msgid "Collects {0} m³ of {1} a minute out of the air: build it anywhere, no water or node needed."
+msgstr "Zbiera z powietrza {0} m³ na minutę ({1}): można go zbudować wszędzie, bez wody ani złoża."
+
+#: Hypermachines.cpp
 msgctxt "Hypermachines,GeothermalFluxInfo"
 msgid "Makes the power you type, up to {0} MW on average on a normal geyser. Use it to set the rate."
 msgstr "Wytwarza wpisaną moc, średnio do {0} MW na zwykłym gejzerze. Użyj go, aby ustawić wydajność."
@@ -91,6 +111,21 @@ msgid "{0} Its generators make {1} times a vanilla generator's power."
 msgstr "{0} Jego generatory wytwarzają {1} razy więcej energii niż zwykły generator."
 
 #: Hypermachines.cpp
+msgctxt "Hypermachines,Miner"
+msgid "Hyperminer"
+msgstr "Hyperminer"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchEarlier"
+msgid "{0} It also unlocks the earlier tiers of the {1}."
+msgstr "{0} Odblokowuje też wcześniejsze poziomy: {1}."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Smelter"
+msgid "Hypersmelter"
+msgstr "Hypersmelter"
+
+#: Hypermachines.cpp
 msgctxt "Hypermachines,ResearchFluxName"
 msgid "Hypermachines Flux"
 msgstr "Hypermachines Flux"
@@ -111,16 +146,6 @@ msgid "Unlocks Mk.{0} of the {1}: {2} a minute through each machine's busiest be
 msgstr "Odblokowuje Mk.{0}: {1}. {2} na minutę przez najbardziej obciążony przenośnik każdej maszyny lub {3} m³ przez jej najbardziej obciążoną rurę."
 
 #: Hypermachines.cpp
-msgctxt "Hypermachines,Miner"
-msgid "Hyperminer"
-msgstr "Hyperminer"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,Smelter"
-msgid "Hypersmelter"
-msgstr "Hypersmelter"
-
-#: Hypermachines.cpp
 msgctxt "Hypermachines,Constructor"
 msgid "Hyperconstructor"
 msgstr "Hyperconstructor"
@@ -131,11 +156,6 @@ msgid "Hyperassembler"
 msgstr "Hyperassembler"
 
 #: Hypermachines.cpp
-msgctxt "Hypermachines,Schematic"
-msgid "Hypermachines"
-msgstr "Hypermachines"
-
-#: Hypermachines.cpp
 msgctxt "Hypermachines,Foundry"
 msgid "Hyperfoundry"
 msgstr "Hyperfoundry"
@@ -144,6 +164,11 @@ msgstr "Hyperfoundry"
 msgctxt "Hypermachines,Manufacturer"
 msgid "Hypermanufacturer"
 msgstr "Hypermanufacturer"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Schematic"
+msgid "Hypermachines"
+msgstr "Hypermachines"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,WaterExtractor"
@@ -216,6 +241,11 @@ msgid "Hyper Geothermal Generator"
 msgstr "Hyper Geothermal Generator"
 
 #: Hypermachines.cpp
+msgctxt "Hypermachines,ResourceWellPressurizer"
+msgid "Hyper Resource Well Pressurizer"
+msgstr "Hyper Resource Well Pressurizer"
+
+#: Hypermachines.cpp
 msgctxt "Hypermachines,BoxNow"
 msgid "Current rate"
 msgstr "Obecna wydajność"
@@ -231,11 +261,6 @@ msgid "{0} MW"
 msgstr "{0} MW"
 
 #: Hypermachines.cpp
-msgctxt "Hypermachines,ResourceWellPressurizer"
-msgid "Hyper Resource Well Pressurizer"
-msgstr "Hyper Resource Well Pressurizer"
-
-#: Hypermachines.cpp
 msgctxt "Hypermachines,BoxHintGenerator"
 msgid "{1} burnt a minute (m³ for a fluid); the power follows. Up to {0}."
 msgstr "{1} spalane na minutę (m³ dla płynu); moc idzie za tym. Do {0}."
@@ -249,6 +274,16 @@ msgstr "MW średnio na zwykłym gejzerze. Do {0}."
 msgctxt "Hypermachines,BoxHintPressurizer"
 msgid "m³ a minute from each extractor on its well, on any node. Up to {0}."
 msgstr "m³ na minutę z każdego ekstraktora na jego odwiercie, na dowolnym złożu. Do {0}."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxHintCollector"
+msgid "m³ collected a minute, out of the air. Up to {0}."
+msgstr "m³ zbierane na minutę z powietrza. Do {0}."
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,WaterCollector"
+msgid "Hyper Water Collector"
+msgstr "Hyper Water Collector"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,BoxHintPump"
@@ -291,6 +326,11 @@ msgid "RATE (ITEMS PER MINUTE)"
 msgstr "WYDAJNOŚĆ (PRZEDMIOTY NA MINUTĘ)"
 
 #: Hypermachines.cpp
+msgctxt "Hypermachines,NitrogenCollector"
+msgid "Hyper Nitrogen Collector"
+msgstr "Hyper Nitrogen Collector"
+
+#: Hypermachines.cpp
 msgctxt "Hypermachines,BoxSet"
 msgid "Set rate"
 msgstr "Ustaw wydajność"
@@ -324,14 +364,4 @@ msgstr "{0} Flux"
 msgctxt "Hypermachines,TierName"
 msgid "{0} Mk.{1}"
 msgstr "{0} Mk.{1}"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,MinerFluxInfo"
-msgid "Mines the rate you type, up to {0} a minute, on any node. Use it to set the rate."
-msgstr "Wydobywa z wpisaną wydajnością, do {0} na minutę, na dowolnym złożu. Po zbudowaniu użyj go, aby ustawić wydajność."
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,MinerInfo"
-msgid "Mines {0} a minute on a normal node: half on an impure node, double on a pure one."
-msgstr "Wydobywa {0} na minutę na normalnym złożu: połowę na zanieczyszczonym, dwa razy więcej na czystym."
 

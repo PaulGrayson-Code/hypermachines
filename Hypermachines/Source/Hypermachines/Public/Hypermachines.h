@@ -37,6 +37,33 @@ class HYPERMACHINES_API UHypermachinesRecipe : public UFGRecipe
     }
 };
 
+/** A Hyper collector's one recipe: 1 m³ of a fluid a second from nothing, made in that collector's buildings only. Filled in at
+ * startup (SetUp); a collector sets it on itself. */
+UCLASS(Abstract)
+class HYPERMACHINES_API UHypermachinesCollectorRecipe : public UFGRecipe
+{
+    GENERATED_BODY()
+  public:
+    UHypermachinesCollectorRecipe() { mManufactoringDuration = 1; }
+    void Setup(TSubclassOf<UFGItemDescriptor> Product, UClass *ProducedIn)
+    {
+        if (Product)
+            mProduct = {FItemAmount(Product, 1000)};
+        if (ProducedIn)
+            mProducedIn.AddUnique(TSoftClassPtr<UObject>(ProducedIn));
+    }
+};
+UCLASS()
+class HYPERMACHINES_API UHypermachinesWaterRecipe : public UHypermachinesCollectorRecipe
+{
+    GENERATED_BODY()
+};
+UCLASS()
+class HYPERMACHINES_API UHypermachinesNitrogenRecipe : public UHypermachinesCollectorRecipe
+{
+    GENERATED_BODY()
+};
+
 UCLASS()
 class HYPERMACHINES_API UHypermachinesUnlock : public UFGUnlockRecipe
 {

@@ -23,9 +23,10 @@ Every production machine, extractor and generator in the game, from the Construc
 
 - **Fluids:** Refinery, Packager, Blender, Converter, Particle Accelerator and Quantum Encoder, with pipe ports at Hyperpipes' rates.
 
-<img alt="Hyperminer, Hyper Water Extractor, Hyper Oil Extractor and Hyper Resource Well Pressurizer" src="https://raw.githubusercontent.com/josh-tf/hypermachines/main/docs/media/lineup-extractors.png" width="860">
+<img alt="Hyperminer, Hyper Resource Well Pressurizer, Hyper Oil Extractor, Hyper Water Extractor, Hyper Water Collector and Hyper Nitrogen Collector" src="https://raw.githubusercontent.com/josh-tf/hypermachines/main/docs/media/lineup-extractors.png" width="860">
 
 - **Extractors:** a Mk.6 Hyperminer mines 120,000 a minute on a normal node; the water, oil and resource well pumps reach 60,000 m³.
+- **Collectors:** the Hyper Water Collector and Hyper Nitrogen Collector take water or Nitrogen Gas out of the air, so you can build them anywhere, up to 60,000 m³ a minute. Nitrogen comes later in the research and costs more power.
 
 <img alt="Hyper Coal Generator, Hyper Fuel Generator, Hyper Nuclear Power Plant and Hyper Geothermal Generator" src="https://raw.githubusercontent.com/josh-tf/hypermachines/main/docs/media/lineup-power.png" width="860">
 

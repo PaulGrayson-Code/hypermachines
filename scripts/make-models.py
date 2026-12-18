@@ -32,6 +32,7 @@ Every tier glows in its Hyperbelt colour and adds an upgrade to the one before. 
            upper tank x +-220, y -450..-900, z 1400..2120 (flat top); vessel y 380..850 from z 400 to 1560; pipe bridge z 1850..1950
   packager: tank at (-225, 205) radius 175, z 530..1150 (a handle over its top, feet down to z ~1080); base block |x| < 360,
            |y| < 395 up to z 540, inside a frame of posts at |y| ~430
+  (the collectors: the packager's roof is not flat; see water_collector for the measured spots)
   blender: bowl round (-250, 0) under a lid, rim radius 475..490 at z 1300..1377 (two lips; the lid flush with the top), centred (-259, 0), wall z
            1130..1300, cone down to z 650 (the deck's slanted truss comes within its reach below z ~1000); base
            block z 60..380, x -800..830, |y| < 780; side frames up to z 1050 at |y| ~720
@@ -279,21 +280,63 @@ def refinery(tier, game):
         hug(section(game, 250, lambda x, y: abs(x) < 440 and abs(y) < 1000), 250, 10)  # inside the ladders
 
 
-def packager(tier, game):
+def packager(tier, game, bands=True):
     # Every tier: light bands down the tank, one more each tier.
     tank = lambda x, y: math.hypot(x + 225, y - 205) < 200
     for z in (1020, 950, 880, 810, 740, 670, 600)[:tier]:  # under the handle's feet
         hug(section(game, z, tank), z, 12)
     base = lambda x, y: abs(x) < 360 and abs(y) < 395  # inside the frame's posts
-    if tier >= 2:  # a band round the base block's top
+    if tier >= 2 and bands:  # a band round the base block's top (not on the collectors: it would run through their kits)
         hug(section(game, 450, base), 450, 10)
     if tier >= 3:  # beacons on the base's open corners
         for x, y in ((300, 300), (300, -330)):
             beacon(x, y, ground(x, y, 1500))
     if tier >= 6:  # the tank crowned
         crown(-225, 205, ground(-225, 205, 1500), 90)
-    if tier == FLUX:  # and a second band round the base
+    if tier == FLUX and bands:  # and a second band round the base
         hug(section(game, 300, base), 300, 10)
+
+
+def water_collector(tier, game):
+    # The Packager's tier lights, then the same kit at every tier: two intake fans on the right deck, a condenser stack in
+    # the pit beside the tank. Spots from a height map of the roof (it is not flat): the deck x 180..300 at z 400 for y
+    # -290..-180 and -10..100 (pipes rise to z ~510 between); the pit x -300..-210, y -160..-60 at z ~310.
+    packager(tier, game, bands=False)
+    water_kit()
+
+
+def water_kit():
+    for y in (-235, 45):  # intake fans: a drum, a chrome grille ring, spokes and a glowing hub
+        g = max(ground(240 + dx, y + dy, 1500) for dx, dy in ((0, 0), (50, 0), (-50, 0), (0, 50), (0, -50)))
+        lathe(240, y, [(0, g), (55, g), (55, g + 110), (50, g + 118), (0, g + 118)], "secondary")
+        ring(240, y, 42, 57, g + 118, g + 128, "chrome")
+        for i in range(6):
+            a = i * math.tau / 6
+            box((240 + 22 * math.cos(a), y + 22 * math.sin(a), g + 123), (40, 6, 4), "grey", 1, a)
+        ring(240, y, 0, 13, g + 118, g + 130, "glow", 16)
+    g = ground(-255, -110, 1500)  # condenser: chrome fins round a glowing core
+    column(-255, -110, g, g + 420, 14, 0)
+    for z in range(int(g) + 30, int(g) + 400, 26):
+        ring(-255, -110, 16, 40, z, z + 9, "chrome", 24, 1)
+
+
+def nitrogen_collector(tier, game):
+    # The Packager's tier lights, then at every tier: two gas bottles with a glowing band each on the right deck, and a
+    # compressor in the pit beside the tank (spots as water_collector's).
+    packager(tier, game, bands=False)
+    nitrogen_kit()
+
+
+def nitrogen_kit():
+    for y in (-235, 45):
+        g = max(ground(240 + dx, y + dy, 1500) for dx, dy in ((0, 0), (50, 0), (-50, 0), (0, 50), (0, -50)))
+        lathe(240, y, [(0, g), (52, g), (55, g + 8), (55, g + 360), (51, g + 385), (42, g + 405), (28, g + 420), (14, g + 427), (0, g + 429)], "primary")
+        ring(240, y, 50, 59, g + 240, g + 258, "glow")
+        ring(240, y, 0, 14, g + 427, g + 452, "steel", 16)  # the valve
+    g = ground(-245, -110, 1500)  # between the tank's leg (-225, -45) and the pit's sloped corner
+    box((-245, -110, g + 70), (60, 60, 140), "secondary", 3)
+    band((-275, -140), (-215, -80), g + 100, 12)
+    lathe(-245, -110, [(0, g + 140), (26, g + 140), (26, g + 240), (0, g + 240)], "grey")  # the motor
 
 
 def blender(tier, game):
@@ -481,7 +524,8 @@ PARTS = {"Hyperminer": miner, "Hypersmelter": smelter, "Hyperconstructor": const
          "Hyperrefinery": refinery, "Hyperpackager": packager, "Hyperblender": blender,
          "Hyperconverter": converter, "HyperParticleAccelerator": particle_accelerator, "HyperQuantumEncoder": quantum_encoder,
          "HyperCoalGenerator": coal_generator, "HyperFuelGenerator": fuel_generator, "HyperNuclearPowerPlant": nuclear,
-         "HyperGeothermalGenerator": geothermal, "HyperResourceWellPressurizer": pressurizer}
+         "HyperGeothermalGenerator": geothermal, "HyperResourceWellPressurizer": pressurizer,
+         "HyperWaterCollector": water_collector, "HyperNitrogenCollector": nitrogen_collector}
 
 
 def icon(machine, stock, tier):

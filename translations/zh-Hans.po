@@ -11,6 +11,16 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 #: Hypermachines.cpp
+msgctxt "Hypermachines,MinerFluxInfo"
+msgid "Mines the rate you type, up to {0} a minute, on any node. Use it to set the rate."
+msgstr "在任意资源节点上按你输入的速率采矿，每分钟至多{0}个。建造后使用互动键即可设置速率。"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,MinerInfo"
+msgid "Mines {0} a minute on a normal node: half on an impure node, double on a pure one."
+msgstr "在中纯度资源节点上每分钟采矿{0}个：低纯度减半，高纯度翻倍。"
+
+#: Hypermachines.cpp
 msgctxt "Hypermachines,PumpFluxInfo"
 msgid "Pumps the rate you type, up to {0} m³ a minute, from water or any node. Use it to set the rate."
 msgstr "从水体或任意节点按你输入的速率抽取，每分钟至多{0}立方米。建造后使用互动键即可设置速率。"
@@ -61,6 +71,16 @@ msgid "Each Resource Well Extractor on its well pumps {0} m³ a minute from a no
 msgstr "其资源井上的每台资源井提取器从中纯度节点每分钟抽取{0}立方米：低纯度减半，高纯度翻倍（至多{1}）。"
 
 #: Hypermachines.cpp
+msgctxt "Hypermachines,CollectorFluxInfo"
+msgid "Collects the rate you type, up to {0} m³ of {1} a minute, out of the air: build it anywhere. Use it to set the rate."
+msgstr "按你输入的速率从空气中收集，每分钟至多{0}立方米（{1}）：可建在任何地方。建造后使用互动键即可设置速率。"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,CollectorInfo"
+msgid "Collects {0} m³ of {1} a minute out of the air: build it anywhere, no water or node needed."
+msgstr "每分钟从空气中收集{0}立方米（{1}）：无需水源或节点，可建在任何地方。"
+
+#: Hypermachines.cpp
 msgctxt "Hypermachines,GeothermalFluxInfo"
 msgid "Makes the power you type, up to {0} MW on average on a normal geyser. Use it to set the rate."
 msgstr "发出你输入的电力，在普通间歇泉上平均最多 {0} 兆瓦。使用它来设置速率。"
@@ -91,6 +111,21 @@ msgid "{0} Its generators make {1} times a vanilla generator's power."
 msgstr "{0} 其发电机的发电量是普通发电机的 {1} 倍。"
 
 #: Hypermachines.cpp
+msgctxt "Hypermachines,Miner"
+msgid "Hyperminer"
+msgstr "Hyperminer"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchEarlier"
+msgid "{0} It also unlocks the earlier tiers of the {1}."
+msgstr "{0} 同时解锁以下机器的较早等级：{1}。"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Smelter"
+msgid "Hypersmelter"
+msgstr "Hypersmelter"
+
+#: Hypermachines.cpp
 msgctxt "Hypermachines,ResearchFluxName"
 msgid "Hypermachines Flux"
 msgstr "Hypermachines Flux"
@@ -111,16 +146,6 @@ msgid "Unlocks Mk.{0} of the {1}: {2} a minute through each machine's busiest be
 msgstr "解锁{1}的Mk.{0}：每台机器最繁忙的传送带每分钟{2}，最繁忙的管道每分钟{3}立方米。"
 
 #: Hypermachines.cpp
-msgctxt "Hypermachines,Miner"
-msgid "Hyperminer"
-msgstr "Hyperminer"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,Smelter"
-msgid "Hypersmelter"
-msgstr "Hypersmelter"
-
-#: Hypermachines.cpp
 msgctxt "Hypermachines,Constructor"
 msgid "Hyperconstructor"
 msgstr "Hyperconstructor"
@@ -131,11 +156,6 @@ msgid "Hyperassembler"
 msgstr "Hyperassembler"
 
 #: Hypermachines.cpp
-msgctxt "Hypermachines,Schematic"
-msgid "Hypermachines"
-msgstr "Hypermachines"
-
-#: Hypermachines.cpp
 msgctxt "Hypermachines,Foundry"
 msgid "Hyperfoundry"
 msgstr "Hyperfoundry"
@@ -144,6 +164,11 @@ msgstr "Hyperfoundry"
 msgctxt "Hypermachines,Manufacturer"
 msgid "Hypermanufacturer"
 msgstr "Hypermanufacturer"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Schematic"
+msgid "Hypermachines"
+msgstr "Hypermachines"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,WaterExtractor"
@@ -216,6 +241,11 @@ msgid "Hyper Geothermal Generator"
 msgstr "Hyper Geothermal Generator"
 
 #: Hypermachines.cpp
+msgctxt "Hypermachines,ResourceWellPressurizer"
+msgid "Hyper Resource Well Pressurizer"
+msgstr "Hyper Resource Well Pressurizer"
+
+#: Hypermachines.cpp
 msgctxt "Hypermachines,BoxNow"
 msgid "Current rate"
 msgstr "当前速率"
@@ -231,11 +261,6 @@ msgid "{0} MW"
 msgstr "{0} 兆瓦"
 
 #: Hypermachines.cpp
-msgctxt "Hypermachines,ResourceWellPressurizer"
-msgid "Hyper Resource Well Pressurizer"
-msgstr "Hyper Resource Well Pressurizer"
-
-#: Hypermachines.cpp
 msgctxt "Hypermachines,BoxHintGenerator"
 msgid "{1} burnt a minute (m³ for a fluid); the power follows. Up to {0}."
 msgstr "每分钟燃烧的{1}（流体按立方米计）；电力随之变化。最多 {0}。"
@@ -249,6 +274,16 @@ msgstr "在普通间歇泉上的平均兆瓦数。最多 {0}。"
 msgctxt "Hypermachines,BoxHintPressurizer"
 msgid "m³ a minute from each extractor on its well, on any node. Up to {0}."
 msgstr "其资源井上每台提取器每分钟的立方米数，任意节点均相同。至多{0}。"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxHintCollector"
+msgid "m³ collected a minute, out of the air. Up to {0}."
+msgstr "每分钟从空气中收集的立方米数。至多{0}。"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,WaterCollector"
+msgid "Hyper Water Collector"
+msgstr "Hyper Water Collector"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,BoxHintPump"
@@ -291,6 +326,11 @@ msgid "RATE (ITEMS PER MINUTE)"
 msgstr "速率（每分钟物品数）"
 
 #: Hypermachines.cpp
+msgctxt "Hypermachines,NitrogenCollector"
+msgid "Hyper Nitrogen Collector"
+msgstr "Hyper Nitrogen Collector"
+
+#: Hypermachines.cpp
 msgctxt "Hypermachines,BoxSet"
 msgid "Set rate"
 msgstr "设置速率"
@@ -324,14 +364,4 @@ msgstr "{0} Flux"
 msgctxt "Hypermachines,TierName"
 msgid "{0} Mk.{1}"
 msgstr "{0} Mk.{1}"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,MinerFluxInfo"
-msgid "Mines the rate you type, up to {0} a minute, on any node. Use it to set the rate."
-msgstr "在任意资源节点上按你输入的速率采矿，每分钟至多{0}个。建造后使用互动键即可设置速率。"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,MinerInfo"
-msgid "Mines {0} a minute on a normal node: half on an impure node, double on a pure one."
-msgstr "在中纯度资源节点上每分钟采矿{0}个：低纯度减半，高纯度翻倍。"
 

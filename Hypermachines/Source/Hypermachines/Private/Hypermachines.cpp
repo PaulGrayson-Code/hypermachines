@@ -93,6 +93,7 @@ enum class EMachine : uint8
     Generator,         // burns fuel (and water): rated by its fuel a minute
     Geothermal,        // no fuel: rated in MW
     Pressurizer,       // a resource well's core: runs the game's own extractors on its well as pumps of its tier, rated by pipe per extractor
+    Collector,         // a manufacturer pinned to its one recipe, a fluid from nothing, built anywhere: rated by pipe, in m³
 };
 struct FMachine
 {
@@ -102,6 +103,8 @@ struct FMachine
     float MW, Rate; // the vanilla building's draw, and its busiest input or output a minute (PowerFor); a generator's output and fuel a minute
     FText Name;
     float MaxMW = 0.f; // a variable-power machine: MW is the least its recipes draw on average, this the most (the build menu's range)
+    TSubclassOf<UFGRecipe> Recipe = nullptr; // a collector's one recipe
+    int32 FirstResearch = 0; // its tiers below this one unlock with this tier's research (nitrogen arrives with Tier 8, as Mk.2)
 };
 TConstArrayView<FMachine> Machines()
 {
@@ -143,6 +146,13 @@ TConstArrayView<FMachine> Machines()
         // its well has (150 MW for a whole well); scale by the count if balance asks.
         {TEXT("HyperResourceWellPressurizer"), TEXT("FrackingSmasher"), EMachine::Pressurizer, 150.f, 60.f,
          NSLOCTEXT("Hypermachines", "ResourceWellPressurizer", "Hyper Resource Well Pressurizer")},
+        // Collectors: water or nitrogen out of the air, anywhere, on the Packager (small, with a pipe out). Water costs what the Water
+        // Extractor does (20 MW at 120 m³ a minute); nitrogen 7.5 times that, and from Mk.2's research. ponytail: power and research
+        // are a first pass, balance once played.
+        {TEXT("HyperWaterCollector"), TEXT("Packager"), EMachine::Collector, 20.f, 120.f, NSLOCTEXT("Hypermachines", "WaterCollector", "Hyper Water Collector"), 0.f,
+         UHypermachinesWaterRecipe::StaticClass()},
+        {TEXT("HyperNitrogenCollector"), TEXT("Packager"), EMachine::Collector, 150.f, 120.f, NSLOCTEXT("Hypermachines", "NitrogenCollector", "Hyper Nitrogen Collector"),
+         0.f, UHypermachinesNitrogenRecipe::StaticClass(), 1},
     };
     return Rows;
 }
@@ -152,7 +162,7 @@ struct FKind
     const FMachine *Machine = nullptr;
     int32 Tier = 0; // Tiers for the Flux
     bool IsMiner() const { return Machine->Kind == EMachine::Extractor; }
-    bool IsPump() const { return Machine->Kind == EMachine::FluidExtractor || Machine->Kind == EMachine::Pressurizer; } // rated by pipe, in m³
+    bool IsPump() const { return Machine->Kind == EMachine::FluidExtractor || Machine->Kind == EMachine::Pressurizer || Machine->Kind == EMachine::Collector; } // rated by pipe, in m³
     bool IsGenerator() const { return Machine->Kind == EMachine::Generator || Machine->Kind == EMachine::Geothermal; }
     // A tier's rate and its Flux's most: belts' (items), for a pump pipes' (m³), for a generator k times its vanilla fuel (or MW).
     float RateOf(int32 OfTier) const;
@@ -382,6 +392,15 @@ class FHypermachinesHooks
             break;
         case EMachine::Pressurizer:
             ConfigureWell(Cast<AFGBuildableFrackingActivator>(Machine), Kind, Rate);
+            break;
+        case EMachine::Collector:
+            if (auto *M = Cast<AFGBuildableManufacturer>(Machine))
+            {
+                // Its one recipe, whatever was pasted or Blueprinted onto it (paste brings ours too: the clipboard hook).
+                if (M->HasAuthority() && M->GetCurrentRecipe() != Kind.Machine->Recipe)
+                    M->SetRecipe(Kind.Machine->Recipe);
+                ConfigureManufacturer(M, Kind, Rate);
+            }
             break;
         }
     }
@@ -733,6 +752,11 @@ class FHypermachinesHooks
                                      if (KindOf(Self))
                                          Scope.Override(Self->AFGBuildableFactory::GetProducingPowerConsumptionBase());
                                  });
+        // A collector's window offers its one recipe, not the Packager's it is built on.
+        SUBSCRIBE_METHOD_AFTER(AFGBuildableManufacturer::GetAvailableRecipes, [](const AFGBuildableManufacturer *Self, TArray<TSubclassOf<UFGRecipe>> &Out) {
+            if (const FKind *Kind = KindOf(Self); Kind && Kind->Machine->Recipe)
+                Out = {Kind->Machine->Recipe};
+        });
         // A machine takes from its belts only while an input holds less than a stack, so it can't take more than about a stack a
         // frame (180,000 a minute at 30 Hz). After the game's own collect, a Hypersmelter goes on taking each ingredient from its
         // belts until its bigger slots are full.
@@ -869,8 +893,8 @@ class FHypermachinesHooks
         SUBSCRIBE_METHOD_VIRTUAL(UFGManufacturerClipboardRCO::Server_PasteSettings_Implementation, GetMutableDefault<UFGManufacturerClipboardRCO>(),
                                  [](auto &Scope, UFGManufacturerClipboardRCO *Self, AFGBuildableManufacturer *M, AFGCharacterPlayer *By, TSubclassOf<UFGRecipe> Recipe, float,
                                     float, TSubclassOf<UFGPowerShardDescriptor>, TSubclassOf<UFGPowerShardDescriptor>) {
-                                     if (KindOf(M))
-                                         Scope(Self, M, By, Recipe, 1.f, 1.f, nullptr, nullptr);
+                                     if (const FKind *Kind = KindOf(M))
+                                         Scope(Self, M, By, Kind->Machine->Recipe ? Kind->Machine->Recipe : Recipe, 1.f, 1.f, nullptr, nullptr);
                                  });
         SUBSCRIBE_METHOD_VIRTUAL(UFGResourceExtractorClipboardRCO::Server_PasteSettings_Implementation, GetMutableDefault<UFGResourceExtractorClipboardRCO>(),
                                  [](auto &Scope, UFGResourceExtractorClipboardRCO *Self, AFGBuildableResourceExtractorBase *X, AFGCharacterPlayer *By, float, float,
@@ -1030,6 +1054,13 @@ FText Describe(const FKind &Kind)
                      : FText::Format(NSLOCTEXT("Hypermachines", "PressurizerInfo",
                                                "Each Resource Well Extractor on its well pumps {0} m³ a minute from a normal node: half on an impure node, double on a pure one (at most {1})."),
                                      Rate, FText::AsNumber(int32(PipeRates[Tiers - 1])));
+    case EMachine::Collector:
+    {
+        const FText Fluid = UFGItemDescriptor::GetItemName(UFGRecipe::GetProducts(Kind.Machine->Recipe)[0].ItemClass);
+        return bFlux ? FText::Format(NSLOCTEXT("Hypermachines", "CollectorFluxInfo", "Collects the rate you type, up to {0} m³ of {1} a minute, out of the air: build it anywhere. Use it to set the rate."),
+                                     Rate, Fluid)
+                     : FText::Format(NSLOCTEXT("Hypermachines", "CollectorInfo", "Collects {0} m³ of {1} a minute out of the air: build it anywhere, no water or node needed."), Rate, Fluid);
+    }
     case EMachine::Geothermal:
         return bFlux ? FText::Format(NSLOCTEXT("Hypermachines", "GeothermalFluxInfo", "Makes the power you type, up to {0} MW on average on a normal geyser. Use it to set the rate."), Rate)
                      : FText::Format(NSLOCTEXT("Hypermachines", "GeothermalInfo", "Makes {1} times a vanilla Geothermal Generator's power: {0} MW on average on a normal geyser."), Rate,
@@ -1063,12 +1094,27 @@ void SetUp()
         Items({{TEXT("ModularFrameFused"), 50}, {TEXT("DarkMatter"), 100}, {TEXT("SingularityCell"), 10}, {TEXT("TemporalProcessor"), 10}, {TEXT("QuantumOscillator"), 10}}),
         Items({{TEXT("ModularFrameFused"), 50}, {TEXT("DarkMatter"), 200}, {TEXT("SingularityCell"), 20}, {TEXT("TemporalProcessor"), 20}, {TEXT("QuantumOscillator"), 20}}),
     };
-    // One research per tier, unlocking that tier of every machine: "the Hyperminer, Hypersmelter and ...".
-    const TConstArrayView<FMachine> Rows = Machines();
-    FText Names = Rows[0].Name;
-    for (int32 I = 1; I < Rows.Num(); ++I)
-        Names = FText::Format(I + 1 == Rows.Num() ? NSLOCTEXT("Hypermachines", "ListLast", "{0} and {1}") : NSLOCTEXT("Hypermachines", "ListNext", "{0}, {1}"), Names, Rows[I].Name);
+    // One research per tier, unlocking that tier of every machine there yet: "the Hyperminer, Hypersmelter and ...". A machine that
+    // starts later (FirstResearch) gets its earlier tiers with its first research.
+    const auto List = [](TFunctionRef<bool(const FMachine &)> Keep) {
+        TArray<FText> Kept;
+        for (const FMachine &M : Machines())
+            if (Keep(M))
+                Kept.Add(M.Name);
+        FText Text = Kept.Num() ? Kept[0] : FText::GetEmpty();
+        for (int32 I = 1; I < Kept.Num(); ++I)
+            Text = FText::Format(I + 1 == Kept.Num() ? NSLOCTEXT("Hypermachines", "ListLast", "{0} and {1}") : NSLOCTEXT("Hypermachines", "ListNext", "{0}, {1}"), Text, Kept[I]);
+        return TPair<int32, FText>(Kept.Num(), Text);
+    };
     UHypermachinesUnlock *Unlocks[Tiers + 1] = {};
+    // A collector's recipe makes its fluid; each of its buildings is added as a producer below.
+    for (const FMachine &M : Machines())
+        if (M.Recipe)
+            M.Recipe->GetDefaultObject<UHypermachinesCollectorRecipe>()->Setup(
+                LoadClass<UFGItemDescriptor>(nullptr, M.Recipe == UHypermachinesWaterRecipe::StaticClass()
+                                                          ? TEXT("/Game/FactoryGame/Resource/RawResources/Water/Desc_Water.Desc_Water_C")
+                                                          : TEXT("/Game/FactoryGame/Resource/RawResources/NitrogenGas/Desc_NitrogenGas.Desc_NitrogenGas_C")),
+                nullptr);
     const auto Generators = [](int32 Tier, const FText &Text) {
         return Tier == Tiers ? FText::Format(NSLOCTEXT("Hypermachines", "ResearchGeneratorsFlux", "{0} Its generators make up to {1} times a vanilla generator's power."), Text,
                                              FText::AsNumber(GeneratorScale[Tiers - 1]))
@@ -1085,14 +1131,19 @@ void SetUp()
         }
         Node->AddToRoot();
         Unlocks[Tier] = Cast<UHypermachinesUnlock>(UFGSchematic::GetUnlocks(Node)[0]);
+        const FText Names = List([Tier](const FMachine &M) { return M.FirstResearch <= Tier; }).Value;
+        const TPair<int32, FText> Earlier = List([Tier](const FMachine &M) { return Tier > 0 && M.FirstResearch == Tier; });
+        const auto AndEarlier = [&](const FText &Text) {
+            return Earlier.Key ? FText::Format(NSLOCTEXT("Hypermachines", "ResearchEarlier", "{0} It also unlocks the earlier tiers of the {1}."), Text, Earlier.Value) : Text;
+        };
         Node->GetDefaultObject<UHypermachinesResearch>()->Setup(
             Tier == Tiers ? NSLOCTEXT("Hypermachines", "ResearchFluxName", "Hypermachines Flux")
                           : FText::Format(NSLOCTEXT("Hypermachines", "ResearchName", "Hypermachines Mk.{0}"), FText::AsNumber(Tier + 1)),
-            Generators(Tier, Tier == Tiers ? FText::Format(NSLOCTEXT("Hypermachines", "ResearchFluxInfo", "Unlocks the Flux of the {0}: the rate you type, up to {1} a minute on a belt or {2} m³ on a pipe."),
+            AndEarlier(Generators(Tier, Tier == Tiers ? FText::Format(NSLOCTEXT("Hypermachines", "ResearchFluxInfo", "Unlocks the Flux of the {0}: the rate you type, up to {1} a minute on a belt or {2} m³ on a pipe."),
                                           Names, FText::AsNumber(int32(FluxMax)), FText::AsNumber(int32(PipeRates[Tiers - 1])))
                           : FText::Format(NSLOCTEXT("Hypermachines", "ResearchInfo",
                                                     "Unlocks Mk.{0} of the {1}: {2} a minute through each machine's busiest belt, or {3} m³ through its busiest pipe."),
-                                          FText::AsNumber(Tier + 1), Names, FText::AsNumber(int32(TierRates[Tier])), FText::AsNumber(int32(PipeRates[Tier])))),
+                                          FText::AsNumber(Tier + 1), Names, FText::AsNumber(int32(TierRates[Tier])), FText::AsNumber(int32(PipeRates[Tier]))))),
             Research[Tier], Icon(Tier));
     }
     for (const FMachine &Machine : Machines())
@@ -1111,14 +1162,17 @@ void SetUp()
                 Class->AddToRoot();
             const FKind Kind{&Machine, Tier};
             Kinds.Add(Buildable, Kind);
+            if (Machine.Recipe)
+                Machine.Recipe->GetDefaultObject<UHypermachinesCollectorRecipe>()->Setup(nullptr, Buildable);
             FHypermachinesHooks::SetDefaultPower(Buildable, Kind, Tier == Tiers ? StartRate(nullptr, Kind) : Kind.TierRate());
             const FText Name = KindName(Kind), Description = Describe(Kind);
             SetText(Buildable->GetDefaultObject(), TEXT("mDisplayName"), Name);
             SetText(Buildable->GetDefaultObject(), TEXT("mDescription"), Description);
-            Descriptor->GetDefaultObject<UHypermachinesDescriptor>()->Setup(Buildable, Vanilla, Name, Description, .01f * (Tier + 1));
+            // Machines on the same vanilla building (the Packager's) keep to their own rows in the menu.
+            Descriptor->GetDefaultObject<UHypermachinesDescriptor>()->Setup(Buildable, Vanilla, Name, Description, .01f * (Tier + 1) + .0001f * (&Machine - Machines().GetData()));
             Recipe->GetDefaultObject<UHypermachinesRecipe>()->Setup(Descriptor, Build[Tier]);
-            if (Unlocks[Tier])
-                Unlocks[Tier]->Add(Recipe);
+            if (UHypermachinesUnlock *Unlock = Unlocks[FMath::Max(Tier, Machine.FirstResearch)])
+                Unlock->Add(Recipe);
         }
     UE_LOG(LogHypermachines, Display, TEXT("%d Hypermachines set up"), Kinds.Num());
 }
@@ -1462,6 +1516,7 @@ TSharedRef<SWidget> UHypermachinesRateWidget::RebuildWidget()
         Of == EMachine::Generator ? FText::Format(NSLOCTEXT("Hypermachines", "BoxHintGenerator", "{1} burnt a minute (m³ for a fluid); the power follows. Up to {0}."), Most, FuelName(*Kind))
         : Of == EMachine::Geothermal ? FText::Format(NSLOCTEXT("Hypermachines", "BoxHintGeothermal", "MW on average on a normal geyser. Up to {0}."), Most)
         : Of == EMachine::Pressurizer ? FText::Format(NSLOCTEXT("Hypermachines", "BoxHintPressurizer", "m³ a minute from each extractor on its well, on any node. Up to {0}."), Most)
+        : Of == EMachine::Collector ? FText::Format(NSLOCTEXT("Hypermachines", "BoxHintCollector", "m³ collected a minute, out of the air. Up to {0}."), Most)
         : bPump                   ? FText::Format(NSLOCTEXT("Hypermachines", "BoxHintPump", "m³ pumped a minute, from water or any node. Up to {0}."), Most)
         : Kind && Kind->IsMiner() ? FText::Format(NSLOCTEXT("Hypermachines", "BoxHintMiner", "Items mined a minute, on any node. Up to {0}."), Most)
         : bPipes ? FText::Format(NSLOCTEXT("Hypermachines", "BoxHintFluidManufacturer", "Items or m³ a minute through the machine's busiest input or output. Up to {0}, or {1} m³ on a pipe."),

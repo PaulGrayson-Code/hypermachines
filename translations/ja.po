@@ -11,6 +11,16 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 
 #: Hypermachines.cpp
+msgctxt "Hypermachines,MinerFluxInfo"
+msgid "Mines the rate you type, up to {0} a minute, on any node. Use it to set the rate."
+msgstr "入力した速度で、どの資源ノードでも毎分最大{0}を採掘する。設置後に使用すると速度を設定できる。"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,MinerInfo"
+msgid "Mines {0} a minute on a normal node: half on an impure node, double on a pure one."
+msgstr "中純度の資源ノードで毎分{0}を採掘する。低純度では半分、高純度では2倍。"
+
+#: Hypermachines.cpp
 msgctxt "Hypermachines,PumpFluxInfo"
 msgid "Pumps the rate you type, up to {0} m³ a minute, from water or any node. Use it to set the rate."
 msgstr "入力した速度で、水またはどの資源ノードからでも毎分最大{0} m³を汲み上げる。設置後に使用すると速度を設定できる。"
@@ -61,6 +71,16 @@ msgid "Each Resource Well Extractor on its well pumps {0} m³ a minute from a no
 msgstr "その資源井戸の各資源井戸抽出機が、中純度ノードから毎分{0} m³を汲み上げる。低純度では半分、高純度では2倍（最大{1}）。"
 
 #: Hypermachines.cpp
+msgctxt "Hypermachines,CollectorFluxInfo"
+msgid "Collects the rate you type, up to {0} m³ of {1} a minute, out of the air: build it anywhere. Use it to set the rate."
+msgstr "空気中から入力した速度で毎分最大{0} m³を回収する（{1}）。どこにでも建設できる。設置後に使用すると速度を設定できる。"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,CollectorInfo"
+msgid "Collects {0} m³ of {1} a minute out of the air: build it anywhere, no water or node needed."
+msgstr "空気中から毎分{0} m³を回収する（{1}）。水もノードも不要で、どこにでも建設できる。"
+
+#: Hypermachines.cpp
 msgctxt "Hypermachines,GeothermalFluxInfo"
 msgid "Makes the power you type, up to {0} MW on average on a normal geyser. Use it to set the rate."
 msgstr "入力した電力を発電する。通常の間欠泉で平均最大{0} MW。使用すると速度を設定できる。"
@@ -91,6 +111,21 @@ msgid "{0} Its generators make {1} times a vanilla generator's power."
 msgstr "{0} 発電機は通常の発電機の{1}倍を発電する。"
 
 #: Hypermachines.cpp
+msgctxt "Hypermachines,Miner"
+msgid "Hyperminer"
+msgstr "Hyperminer"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,ResearchEarlier"
+msgid "{0} It also unlocks the earlier tiers of the {1}."
+msgstr "{0} 次の以前のティアも解除する：{1}。"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Smelter"
+msgid "Hypersmelter"
+msgstr "Hypersmelter"
+
+#: Hypermachines.cpp
 msgctxt "Hypermachines,ResearchFluxName"
 msgid "Hypermachines Flux"
 msgstr "Hypermachines Flux"
@@ -111,16 +146,6 @@ msgid "Unlocks Mk.{0} of the {1}: {2} a minute through each machine's busiest be
 msgstr "{1}のMk.{0}をアンロックする。各機械の最も負荷の高いベルトで毎分{2}、最も負荷の高いパイプで毎分{3} m³。"
 
 #: Hypermachines.cpp
-msgctxt "Hypermachines,Miner"
-msgid "Hyperminer"
-msgstr "Hyperminer"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,Smelter"
-msgid "Hypersmelter"
-msgstr "Hypersmelter"
-
-#: Hypermachines.cpp
 msgctxt "Hypermachines,Constructor"
 msgid "Hyperconstructor"
 msgstr "Hyperconstructor"
@@ -131,11 +156,6 @@ msgid "Hyperassembler"
 msgstr "Hyperassembler"
 
 #: Hypermachines.cpp
-msgctxt "Hypermachines,Schematic"
-msgid "Hypermachines"
-msgstr "Hypermachines"
-
-#: Hypermachines.cpp
 msgctxt "Hypermachines,Foundry"
 msgid "Hyperfoundry"
 msgstr "Hyperfoundry"
@@ -144,6 +164,11 @@ msgstr "Hyperfoundry"
 msgctxt "Hypermachines,Manufacturer"
 msgid "Hypermanufacturer"
 msgstr "Hypermanufacturer"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,Schematic"
+msgid "Hypermachines"
+msgstr "Hypermachines"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,WaterExtractor"
@@ -216,6 +241,11 @@ msgid "Hyper Geothermal Generator"
 msgstr "Hyper Geothermal Generator"
 
 #: Hypermachines.cpp
+msgctxt "Hypermachines,ResourceWellPressurizer"
+msgid "Hyper Resource Well Pressurizer"
+msgstr "Hyper Resource Well Pressurizer"
+
+#: Hypermachines.cpp
 msgctxt "Hypermachines,BoxNow"
 msgid "Current rate"
 msgstr "現在の速度"
@@ -231,11 +261,6 @@ msgid "{0} MW"
 msgstr "{0} MW"
 
 #: Hypermachines.cpp
-msgctxt "Hypermachines,ResourceWellPressurizer"
-msgid "Hyper Resource Well Pressurizer"
-msgstr "Hyper Resource Well Pressurizer"
-
-#: Hypermachines.cpp
 msgctxt "Hypermachines,BoxHintGenerator"
 msgid "{1} burnt a minute (m³ for a fluid); the power follows. Up to {0}."
 msgstr "毎分燃やす{1}の量（流体ならm³）。発電量はそれに比例する。最大{0}。"
@@ -249,6 +274,16 @@ msgstr "通常の間欠泉での平均MW。最大{0}。"
 msgctxt "Hypermachines,BoxHintPressurizer"
 msgid "m³ a minute from each extractor on its well, on any node. Up to {0}."
 msgstr "その井戸の各抽出機の毎分の量（m³）。どのノードでも同じ。最大{0}。"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,BoxHintCollector"
+msgid "m³ collected a minute, out of the air. Up to {0}."
+msgstr "空気中から回収する毎分の量（m³）。最大{0}。"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,WaterCollector"
+msgid "Hyper Water Collector"
+msgstr "Hyper Water Collector"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,BoxHintPump"
@@ -291,6 +326,11 @@ msgid "RATE (ITEMS PER MINUTE)"
 msgstr "速度（アイテム/分）"
 
 #: Hypermachines.cpp
+msgctxt "Hypermachines,NitrogenCollector"
+msgid "Hyper Nitrogen Collector"
+msgstr "Hyper Nitrogen Collector"
+
+#: Hypermachines.cpp
 msgctxt "Hypermachines,BoxSet"
 msgid "Set rate"
 msgstr "速度を設定"
@@ -324,14 +364,4 @@ msgstr "{0} Flux"
 msgctxt "Hypermachines,TierName"
 msgid "{0} Mk.{1}"
 msgstr "{0} Mk.{1}"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,MinerFluxInfo"
-msgid "Mines the rate you type, up to {0} a minute, on any node. Use it to set the rate."
-msgstr "入力した速度で、どの資源ノードでも毎分最大{0}を採掘する。設置後に使用すると速度を設定できる。"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,MinerInfo"
-msgid "Mines {0} a minute on a normal node: half on an impure node, double on a pure one."
-msgstr "中純度の資源ノードで毎分{0}を採掘する。低純度では半分、高純度では2倍。"
 

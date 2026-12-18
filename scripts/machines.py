@@ -59,6 +59,15 @@ MACHINES = {
         folder="Packager", mesh="Mesh/SM_Packager_01.glb", place=((0, 0, 0), 180),
         limits=((-410, -450, 0), (400, 445, 1300)),
         views=[((1, -1.2, .7), None, 1.0), ((-1.2, -.8, .8), "parts", .9), ((1, 1.2, .9), "parts", .9)]),
+    # Collectors: the Packager with a water or nitrogen kit on its roof.
+    "HyperWaterCollector": dict(
+        folder="Packager", mesh="Mesh/SM_Packager_01.glb", place=((0, 0, 0), 180),
+        limits=((-410, -450, 0), (400, 445, 1300)),
+        views=[((1, -1.2, .7), None, 1.0), ((-1.2, -.8, .8), "parts", .9), ((1, 1.2, .9), "parts", .9)]),
+    "HyperNitrogenCollector": dict(
+        folder="Packager", mesh="Mesh/SM_Packager_01.glb", place=((0, 0, 0), 180),
+        limits=((-410, -450, 0), (400, 445, 1300)),
+        views=[((1, -1.2, .7), None, 1.0), ((-1.2, -.8, .8), "parts", .9), ((1, 1.2, .9), "parts", .9)]),
     "Hyperblender": dict(
         folder="Blender", mesh="Mesh/SM_Blender_01.glb", place=((0, 0, 0), 0),
         limits=((-880, -800, 0), (880, 800, 1500)),

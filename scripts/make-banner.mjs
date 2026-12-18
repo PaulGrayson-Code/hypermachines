@@ -27,8 +27,10 @@ const PRODUCTION = await lineup([['Hypersmelter', 0, 'Hypersmelter', '2,400 ingo
 const FLUIDS = await lineup([['Hyperrefinery', 0, 'Hyperrefinery', '2,400 a minute, or 1,200 m³ on a pipe'], ['Hyperpackager', 1, 'Hyperpackager', '10,000 a minute, or 2,400 m³'],
   ['Hyperblender', 2, 'Hyperblender', '30,000 a minute, or 6,000 m³'], ['Hyperconverter', 3, 'Hyperconverter', '60,000 a minute, or 15,000 m³'],
   ['HyperParticleAccelerator', 4, 'Hyper Particle Accelerator', '90,000 a minute, or 30,000 m³'], ['HyperQuantumEncoder', 6, 'Hyper Quantum Encoder', 'up to 240,000, or 60,000 m³']], 270, 170);
-const EXTRACTORS = await lineup([['Hyperminer', 5, 'Hyperminer', '120,000 a minute on a normal node'], ['HyperWaterExtractor', 1, 'Hyper Water Extractor', '2,400 m³ a minute'],
-  ['HyperOilExtractor', 2, 'Hyper Oil Extractor', '6,000 m³ a minute on a normal node'], ['HyperResourceWellPressurizer', 3, 'Hyper Resource Well Pressurizer', '15,000 m³ a minute per extractor']], 400, 200);
+const EXTRACTORS = await lineup([['Hyperminer', 5, 'Hyperminer', '120,000 a minute on a normal node'],
+  ['HyperResourceWellPressurizer', 3, 'Hyper Resource Well Pressurizer', '15,000 m³ a minute per extractor'],
+  ['HyperOilExtractor', 2, 'Hyper Oil Extractor', '6,000 m³ a minute on a normal node'], ['HyperWaterExtractor', 1, 'Hyper Water Extractor', '2,400 m³ a minute'],
+  ['HyperWaterCollector', 2, 'Hyper Water Collector', '6,000 m³ of water a minute, anywhere'], ['HyperNitrogenCollector', 4, 'Hyper Nitrogen Collector', '30,000 m³ of nitrogen a minute, anywhere']], 270, 170);
 const POWER = await lineup([['HyperCoalGenerator', 0, 'Hyper Coal Generator', '750 MW, 10× vanilla'], ['HyperFuelGenerator', 2, 'Hyper Fuel Generator', '12,500 MW, 50× vanilla'],
   ['HyperNuclearPowerPlant', 5, 'Hyper Nuclear Power Plant', '625,000 MW, 250× vanilla'], ['HyperGeothermalGenerator', 6, 'Hyper Geothermal Generator', 'the power you type, up to 250×']], 400, 200);
 const css = `@font-face{font-family:Plate;src:url(data:font/ttf;base64,${await b64(FONT)});font-weight:700}
@@ -47,7 +49,7 @@ const pages = {
   'lineup-tiers.png': [860, 440, TIERS],
   'lineup-production.png': [860, 520, PRODUCTION],
   'lineup-fluids.png': [860, 520, FLUIDS],
-  'lineup-extractors.png': [860, 600, EXTRACTORS],
+  'lineup-extractors.png': [860, 520, EXTRACTORS],
   'lineup-power.png': [860, 600, POWER],
   'logo.png': [512, 512, `<div style="position:relative;height:100%">
     <div class=t style="position:absolute;top:26px;width:100%;text-align:center;font-size:56px">HYPERMACHINES</div>
