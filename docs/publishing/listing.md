@@ -33,7 +33,13 @@ Every production machine, extractor and generator in the game, from the Construc
 <img alt="Hyper Coal Generator, Hyper Fuel Generator, Hyper Nuclear Power Plant and Hyper Geothermal Generator" src="https://raw.githubusercontent.com/josh-tf/hypermachines/main/docs/media/lineup-power.png" width="860">
 
 - **Generators:** Coal, Fuel, Nuclear and Geothermal, from 10 to 250 times a vanilla generator's power. A Mk.6 Hyper Nuclear Power Plant makes 625,000 MW.
+
+<img alt="Hyper AWESOME Sink Mk.1 to Mk.6 and the Flux: 2,400 to 120,000 items a minute, and up to 240,000 on the Flux" src="https://raw.githubusercontent.com/josh-tf/hypermachines/main/docs/media/lineup-sink.png" width="860">
+
 - **AWESOME Sink:** takes 2,400 to 120,000 items a minute from one belt (the Flux up to 240,000), for the same points an item as the vanilla sink. It draws power only while it sinks.
+
+<img alt="Hyper Power Storage Mk.1 to Mk.6 and the Flux: one battery, then clusters of 3, 5 and 9, holding 1,000 to 25,000 MWh" src="https://raw.githubusercontent.com/josh-tf/hypermachines/main/docs/media/lineup-storage.png" width="860">
+
 - **Power Storage:** holds 1,000 to 25,000 MWh, 10 to 250 times a vanilla battery, and charges at as many MW, so every tier fills in an hour. From Mk.2 it's a cluster of batteries: build it on foundations, and run the power line to the mast with the glowing ring.
 - **The Flux:** use a placed one and type a rate (MWh for Power Storage). Copy and paste carry it (not on the Sink or Power Storage), and the save keeps it.
 - **Power that scales well:** bigger machines cost less per item. A Hyperminer Flux at 240,000 a minute draws 2,839 MW, against 45,000 MW for the 1,000 Miner Mk.3s it replaces.
