@@ -33,6 +33,8 @@ const EXTRACTORS = await lineup([['Hyperminer', 5, 'Hyperminer', '120,000 a minu
   ['HyperWaterCollector', 2, 'Hyper Water Collector', '6,000 m³ of water a minute, anywhere'], ['HyperNitrogenCollector', 4, 'Hyper Nitrogen Collector', '30,000 m³ of nitrogen a minute, anywhere']], 270, 170);
 const POWER = await lineup([['HyperCoalGenerator', 0, 'Hyper Coal Generator', '750 MW, 10× vanilla'], ['HyperFuelGenerator', 2, 'Hyper Fuel Generator', '12,500 MW, 50× vanilla'],
   ['HyperNuclearPowerPlant', 5, 'Hyper Nuclear Power Plant', '625,000 MW, 250× vanilla'], ['HyperGeothermalGenerator', 6, 'Hyper Geothermal Generator', 'the power you type, up to 250×']], 400, 200);
+const SINK = await lineup(RATES.map((r, t) => ['HyperAwesomeSink', t, '', `${r} items a minute`]), 195, 150);
+const STORAGE = await lineup(['1,000', '2,500', '5,000', '10,000', '17,500', '25,000', 'up to 25,000'].map((m, t) => ['HyperPowerStorage', t, '', `${m} MWh`]), 195, 150);
 const css = `@font-face{font-family:Plate;src:url(data:font/ttf;base64,${await b64(FONT)});font-weight:700}
 *{box-sizing:border-box}body{margin:0;overflow:hidden;font-family:Arial,sans-serif;
 background:#1a2733;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:100px 100px,100px 100px,20px 20px,20px 20px}
@@ -51,6 +53,8 @@ const pages = {
   'lineup-fluids.png': [860, 520, FLUIDS],
   'lineup-extractors.png': [860, 520, EXTRACTORS],
   'lineup-power.png': [860, 600, POWER],
+  'lineup-sink.png': [860, 460, SINK],
+  'lineup-storage.png': [860, 460, STORAGE],
   'logo.png': [512, 512, `<div style="position:relative;height:100%">
     <div class=t style="position:absolute;top:26px;width:100%;text-align:center;font-size:56px">HYPERMACHINES</div>
     <img src="${SME}" style="position:absolute;left:14px;top:96px;width:300px">
