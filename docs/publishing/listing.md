@@ -1,13 +1,13 @@
 <!-- ficsit.app listing for Hypermachines. Short description (max 128 characters):
-Every production machine, extractor and generator in six tiers plus the Flux, up to 240,000 items a minute.
+Every machine, extractor, generator, sink and battery in six tiers plus the Flux, up to 240,000 items a minute.
 GitHub repo description:
-Unofficial Satisfactory mod: six tiers and the Flux of every production machine, extractor and generator, up to 240,000 items a minute.
+Unofficial Satisfactory mod: six tiers and the Flux of every production machine, extractor, generator, sink and battery, up to 240,000 items a minute.
 -->
 <img alt="Hypermachines" src="https://raw.githubusercontent.com/josh-tf/hypermachines/main/docs/media/banner.png" width="860">
 
 **One machine where you'd build a thousand.**
 
-Every production machine, extractor and generator in the game, from the Constructor to the Nuclear Power Plant, in six new tiers plus the Flux, whose rate you type into each machine. Up to 240,000 items a minute through one machine, each tier fed by a single belt or pipe of the same tier.
+Every production machine, extractor and generator in the game, from the Constructor to the Nuclear Power Plant, plus the AWESOME Sink and Power Storage, in six new tiers plus the Flux, whose rate you type into each machine. Up to 240,000 items a minute through one machine, each tier fed by a single belt or pipe of the same tier.
 
 ## What you get
 
@@ -31,7 +31,9 @@ Every production machine, extractor and generator in the game, from the Construc
 <img alt="Hyper Coal Generator, Hyper Fuel Generator, Hyper Nuclear Power Plant and Hyper Geothermal Generator" src="https://raw.githubusercontent.com/josh-tf/hypermachines/main/docs/media/lineup-power.png" width="860">
 
 - **Generators:** Coal, Fuel, Nuclear and Geothermal, from 10 to 250 times a vanilla generator's power. A Mk.6 Hyper Nuclear Power Plant makes 625,000 MW.
-- **The Flux:** use a placed one and type a rate. Copy and paste carry it, and the save keeps it.
+- **AWESOME Sink:** takes 2,400 to 120,000 items a minute from one belt (the Flux up to 240,000), for the same points an item as the vanilla sink. It draws power only while it sinks.
+- **Power Storage:** holds 1,000 to 25,000 MWh, 10 to 250 times a vanilla battery, and charges at as many MW, so every tier fills in an hour. From Mk.2 it's a cluster of batteries: build it on foundations, and run the power line to the mast with the glowing ring.
+- **The Flux:** use a placed one and type a rate (MWh for Power Storage). Copy and paste carry it (not on the Sink or Power Storage), and the save keeps it.
 - **Power that scales well:** bigger machines cost less per item. A Hyperminer Flux at 240,000 a minute draws 2,839 MW, against 45,000 MW for the 1,000 Miner Mk.3s it replaces.
 
 Unlocks through the **Hypermachines** research tree in the MAM, one research per tier.

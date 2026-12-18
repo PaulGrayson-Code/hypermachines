@@ -4,7 +4,7 @@
   "VersionName": "0.1.0",
   "SemVersion": "0.1.0",
   "FriendlyName": "Hypermachines",
-  "Description": "Mk.1 to Mk.6 and a Flux of every production machine, extractor and generator, from the Constructor to the Nuclear Power Plant. Each tier is fed by one belt or pipe of the same tier, and the Flux runs at the rate you type, up to 240,000 a minute. Each tier is researched in the MAM.",
+  "Description": "Mk.1 to Mk.6 and a Flux of every production machine, extractor and generator, from the Constructor to the Nuclear Power Plant, plus the AWESOME Sink and Power Storage. Each tier is fed by one belt or pipe of the same tier, and the Flux runs at the rate you type, up to 240,000 a minute. Each tier is researched in the MAM.",
   "CreatedBy": "josh-tf",
   "CreatedByURL": "https://github.com/josh-tf",
   "Category": "Production",
