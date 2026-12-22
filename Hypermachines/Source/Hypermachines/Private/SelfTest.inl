@@ -41,6 +41,7 @@ struct FHypermachinesSelfTest
         double Target = 0;   // of its recipe's first product (m³ for a fluid), or all a miner makes
         int32 Counts = 0;    // which product Target counts: a collector's packages are its second
         double Counted = 0;
+        float Boost = 1.f; // from Somersloops
         bool bCheckRate = true;
         TWeakObjectPtr<AFGBuildablePipeline> Sink; // its first product counted from this pipe, emptied by hand, instead of from the output
         double Window = 0;                         // an extractor's own rate when a pipe caps what is counted below it
@@ -739,6 +740,53 @@ struct FHypermachinesSelfTest
         }
         Check(Belts == 4, FString::Printf(TEXT("four Flux belts into the Hypermanufacturer Mk.6: %d"), Belts));
         AddRig(TEXT("Hypermanufacturer Mk.6, four belts in"), Fed, 1000);
+        // Somersloops: Mk.1 to Mk.4 make their boost's share more from the same ingredients (parts of an item carried over); a boost set
+        // anyway on a machine that takes none goes back to 1.
+        const TSubclassOf<UFGItemDescriptor> Sloop = LoadClass<UFGItemDescriptor>(nullptr, TEXT("/Game/FactoryGame/Prototype/WAT/Desc_WAT1.Desc_WAT1_C"));
+        const struct
+        {
+            const TCHAR *Asset;
+            int32 Tier;
+            const TCHAR *Recipe;
+            int32 Sloops;
+            float Boost;
+        } Slooped[] = {
+            {TEXT("Hypersmelter"), 3, TEXT("Smelter/Recipe_IngotIron"), 1, 2.f}, // 120,000: a Mk.6 belt's most
+            {TEXT("Hyperconstructor"), 0, TEXT("Constructor/Recipe_IronPlate"), 1, 2.f},
+            {TEXT("Hyperassembler"), 2, TEXT("Assembler/Recipe_IronPlateReinforced"), 1, 1.5f},
+            {TEXT("Hypermanufacturer"), 1, TEXT("Manufacturer/Recipe_Computer"), 1, 1.25f},
+            {TEXT("Hyperrefinery"), 3, TEXT("OilRefinery/Recipe_Plastic"), 2, 2.f},
+            {TEXT("HyperParticleAccelerator"), 0, TEXT("HadronCollider/Recipe_Diamond"), 4, 2.f},
+            {TEXT("Hypersmelter"), 4, TEXT("Smelter/Recipe_IngotIron"), 1, 1.f},
+            {TEXT("Hyperpackager"), 0, TEXT("OilRefinery/Recipe_PackagedWater"), 1, 1.f},
+        };
+        int32 At = 0;
+        for (const auto &C : Slooped)
+        {
+            const TSubclassOf<UFGRecipe> Recipe = VanillaRecipe(C.Recipe);
+            auto *M = Cast<AFGBuildableManufacturer>(Machine(World, *FString::Printf(TEXT("%sMk%d"), C.Asset, C.Tier + 1), Up + FVector(-12000, 5000 * At++, 6000), nullptr, Recipe));
+            const FKind *Kind = KindOf(M);
+            const FString Name = FString::Printf(TEXT("%s Mk.%d, %d sloops"), C.Asset, C.Tier + 1, C.Sloops);
+            if (!Kind || !Recipe || !Sloop)
+            {
+                Check(false, Name + TEXT(": built"));
+                continue;
+            }
+            const bool bTakes = C.Boost > 1.f;
+            Check(TakesSloops(*Kind, M) == bTakes, FString::Printf(TEXT("%s: takes Somersloops %d, want %d"), *Name, TakesSloops(*Kind, M), bTakes));
+            if (bTakes)
+            {
+                const int32 In = M->GetPotentialInventory()->AddStack(FInventoryStack(C.Sloops, Sloop), true);
+                UE_LOG(LogHypermachines, Display, TEXT("Self-test: %s: %d in, pending boost %.2f, most %.2f"), *Name, In, M->GetPendingProductionBoost(), M->GetCurrentMaxProductionBoost());
+                M->SetPendingProductionBoost(M->GetCurrentMaxProductionBoost()); // as the window does
+                Check(In == C.Sloops && M->GetPendingProductionBoost() == C.Boost, FString::Printf(TEXT("%s: %d in, boost %.2f, want %.2f"), *Name, In, M->GetPendingProductionBoost(), C.Boost));
+            }
+            else
+                M->SetPendingProductionBoost(2.f);
+            const TArray<FItemAmount> Out = UFGRecipe::GetProducts(Recipe);
+            FRig &Rig = AddRig(Name, M, CyclesPerMinute(UFGRecipe::GetIngredients(M, Recipe), Out, Kind->TierRate(), PipeRateOf(*Kind, Kind->TierRate())) * Units(Out[0]) * C.Boost);
+            Rig.bStock = true, Rig.Boost = C.Boost;
+        }
 
         // 16. Water Extractors on the nearest lake (a water volume: no purity), emptied by hand: vanilla's 120 m³, Mk.1, Mk.6, and a Flux
         // typed past its most (a pipe's 60,000). Placed in the air: a pump only needs its water volume set.
@@ -1443,10 +1491,13 @@ struct FHypermachinesSelfTest
             const FKind *Kind = KindOf(M);
             if (!Kind || !Kind->Draws() || !Subsystem)
                 continue;
-            const float Want = PowerFor(*Kind, Kind->Tier == Tiers ? Subsystem->FluxRate(M) : Kind->TierRate(), FHypermachinesHooks::RecipeMW(M));
+            // Somersloops cost their boost squared, as in the game.
+            const float Want = PowerFor(*Kind, Kind->Tier == Tiers ? Subsystem->FluxRate(M) : Kind->TierRate(), FHypermachinesHooks::RecipeMW(M)) * Rig.Boost * Rig.Boost;
             const UFGPowerInfoComponent *Info = M->GetPowerInfo();
             Check(M->GetProducingPowerConsumption() == Want,
                   FString::Printf(TEXT("%s draws %.0f MW, want %.0f (grid target %.1f)"), *Rig.Name, M->GetProducingPowerConsumption(), Want, Info ? Info->GetTargetConsumption() : -1.f));
+            if (Rig.Boost > 1.f)
+                Check(Info && FMath::IsNearlyEqual(Info->GetTargetConsumption(), Want, Want * 1e-3f), FString::Printf(TEXT("%s: the grid gives %.1f MW, want %.1f"), *Rig.Name, Info ? Info->GetTargetConsumption() : -1.f, Want));
             // A variable-power machine's peak is its average: the grid's most is the same figure.
             if (Cast<AFGBuildableManufacturerVariablePower>(M))
                 Check(Info && Info->GetTargetConsumption() == Want && Info->GetMaximumTargetConsumption() == Want,

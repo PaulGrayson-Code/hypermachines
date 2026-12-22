@@ -66,11 +66,6 @@ msgid "Hyperblender"
 msgstr "Hyperblender"
 
 #: Hypermachines.cpp
-msgctxt "Hypermachines,Converter"
-msgid "Hyperconverter"
-msgstr "Hyperconverter"
-
-#: Hypermachines.cpp
 msgctxt "Hypermachines,MinerFluxInfo"
 msgid "Mines the rate you type, up to {0} a minute, on any node. Use it to set the rate."
 msgstr "在任何資源節點上依你輸入的速率採礦，每分鐘最多 {0} 個。建造後使用互動鍵即可設定速率。"
@@ -106,11 +101,6 @@ msgid "Runs its recipe so that its busiest input or output moves the rate you ty
 msgstr "依配方運轉，使最繁忙的輸入或輸出口達到你輸入的速率：輸送帶每分鐘最多 {0} 個，管線每分鐘最多 {1} 立方公尺。建造後使用互動鍵即可設定速率。"
 
 #: Hypermachines.cpp
-msgctxt "Hypermachines,ParticleAccelerator"
-msgid "Hyper Particle Accelerator"
-msgstr "Hyper Particle Accelerator"
-
-#: Hypermachines.cpp
 msgctxt "Hypermachines,FluidManufacturerInfo"
 msgid "Runs its recipe so that its busiest input or output moves {0} a minute on a belt, or {1} m³ on a pipe."
 msgstr "依配方運轉，使最繁忙的輸入或輸出口每分鐘通過：輸送帶 {0} 個，或管線 {1} 立方公尺。"
@@ -121,14 +111,14 @@ msgid "Burns as much {2} a minute as you type (m³ for a fluid), up to {0}, and 
 msgstr "每分鐘燃燒你輸入數量的{2}（流體以立方公尺計），最多 {0}，並依比例發電：最多 {1} 百萬瓦。使用它來設定速率。"
 
 #: Hypermachines.cpp
+msgctxt "Hypermachines,Converter"
+msgid "Hyperconverter"
+msgstr "Hyperconverter"
+
+#: Hypermachines.cpp
 msgctxt "Hypermachines,GeneratorInfo"
 msgid "Makes {0} MW, {1} times a vanilla generator: it burns {1} times the fuel and water."
 msgstr "發電 {0} 百萬瓦，是一般發電機的 {1} 倍：燃料和水的消耗也是 {1} 倍。"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,QuantumEncoder"
-msgid "Hyper Quantum Encoder"
-msgstr "Hyper Quantum Encoder"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,PressurizerFluxInfo"
@@ -151,6 +141,11 @@ msgid "Collects the rate you type, up to {0} m³ of {1} a minute, out of the air
 msgstr "依你輸入的速率從空氣中收集，每分鐘最多 {0} 立方公尺（{1}）：可建在任何地方。建造後使用互動鍵即可設定速率。"
 
 #: Hypermachines.cpp
+msgctxt "Hypermachines,ParticleAccelerator"
+msgid "Hyper Particle Accelerator"
+msgstr "Hyper Particle Accelerator"
+
+#: Hypermachines.cpp
 msgctxt "Hypermachines,CollectorInfo"
 msgid "Collects {0} m³ of {1} a minute out of the air: build it anywhere, no water or node needed."
 msgstr "每分鐘從空氣中收集 {0} 立方公尺（{1}）：無需水源或節點，可建在任何地方。"
@@ -171,14 +166,14 @@ msgid "Stores the MWh you type, up to {0}, and charges at up to that many MW. Us
 msgstr "儲存你輸入的百萬瓦時，最多 {0}，充電功率最多為同樣數值的百萬瓦。使用它來設定容量；輸入的值低於目前儲量時，多出的部分會遺失。"
 
 #: Hypermachines.cpp
+msgctxt "Hypermachines,QuantumEncoder"
+msgid "Hyper Quantum Encoder"
+msgstr "Hyper Quantum Encoder"
+
+#: Hypermachines.cpp
 msgctxt "Hypermachines,StorageInfo"
 msgid "Stores {0} MWh and charges at up to {0} MW, {1} times a vanilla Power Storage. It gives out power as fast as the grid needs it."
 msgstr "儲存 {0} 百萬瓦時，充電功率最多 {0} 百萬瓦，是一般儲能器的 {1} 倍。依電網所需的速度供電。"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,CoalGenerator"
-msgid "Hyper Coal Generator"
-msgstr "Hyper Coal Generator"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,GeothermalFluxInfo"
@@ -191,19 +186,14 @@ msgid "Makes {1} times a vanilla Geothermal Generator's power: {0} MW on average
 msgstr "發電量是一般地熱發電機的 {1} 倍：在一般間歇泉上平均 {0} 百萬瓦。"
 
 #: Hypermachines.cpp
+msgctxt "Hypermachines,CoalGenerator"
+msgid "Hyper Coal Generator"
+msgstr "Hyper Coal Generator"
+
+#: Hypermachines.cpp
 msgctxt "Hypermachines,FuelGenerator"
 msgid "Hyper Fuel Generator"
 msgstr "Hyper Fuel Generator"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,NuclearPowerPlant"
-msgid "Hyper Nuclear Power Plant"
-msgstr "Hyper Nuclear Power Plant"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,GeothermalGenerator"
-msgid "Hyper Geothermal Generator"
-msgstr "Hyper Geothermal Generator"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,ListLast"
@@ -216,6 +206,16 @@ msgid "{0}, {1}"
 msgstr "{0}、{1}"
 
 #: Hypermachines.cpp
+msgctxt "Hypermachines,NuclearPowerPlant"
+msgid "Hyper Nuclear Power Plant"
+msgstr "Hyper Nuclear Power Plant"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,GeothermalGenerator"
+msgid "Hyper Geothermal Generator"
+msgstr "Hyper Geothermal Generator"
+
+#: Hypermachines.cpp
 msgctxt "Hypermachines,ResearchGeneratorsFlux"
 msgid "{0} Its generators make up to {1} times a vanilla generator's power, and its power storage holds up to {1} times a vanilla Power Storage's charge."
 msgstr "{0} 其發電機的發電量最多是一般發電機的 {1} 倍，其儲能器的容量最多是一般儲能器的 {1} 倍。"
@@ -224,11 +224,6 @@ msgstr "{0} 其發電機的發電量最多是一般發電機的 {1} 倍，其儲
 msgctxt "Hypermachines,ResearchGenerators"
 msgid "{0} Its generators make {1} times a vanilla generator's power, and its power storage holds {1} times a vanilla Power Storage's charge."
 msgstr "{0} 其發電機的發電量是一般發電機的 {1} 倍，其儲能器的容量是一般儲能器的 {1} 倍。"
-
-#: Hypermachines.cpp
-msgctxt "Hypermachines,ResourceWellPressurizer"
-msgid "Hyper Resource Well Pressurizer"
-msgstr "Hyper Resource Well Pressurizer"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,ResearchEarlier"
@@ -256,6 +251,11 @@ msgid "Unlocks Mk.{0} of the {1}: {2} a minute through each machine's busiest be
 msgstr "解鎖 {1} 的 Mk.{0}：每台機器最繁忙的輸送帶每分鐘 {2}，最繁忙的管線每分鐘 {3} 立方公尺。"
 
 #: Hypermachines.cpp
+msgctxt "Hypermachines,ResourceWellPressurizer"
+msgid "Hyper Resource Well Pressurizer"
+msgstr "Hyper Resource Well Pressurizer"
+
+#: Hypermachines.cpp
 msgctxt "Hypermachines,WaterCollector"
 msgid "Hyper Water Collector"
 msgstr "Hyper Water Collector"
@@ -276,11 +276,6 @@ msgid "Hyper AWESOME Sink"
 msgstr "Hyper AWESOME Sink"
 
 #: Hypermachines.cpp
-msgctxt "Hypermachines,PowerStorage"
-msgid "Hyper Power Storage"
-msgstr "Hyper Power Storage"
-
-#: Hypermachines.cpp
 msgctxt "Hypermachines,ResearchTree"
 msgid "Hypermachines"
 msgstr "Hypermachines"
@@ -289,6 +284,16 @@ msgstr "Hypermachines"
 msgctxt "Hypermachines,ResearchTreeInfo"
 msgid "Production machines far faster than vanilla, in six tiers and a Flux."
 msgstr "遠快於原版的生產機器，共六個等級外加 Flux。"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,PowerStorage"
+msgid "Hyper Power Storage"
+msgstr "Hyper Power Storage"
+
+#: Hypermachines.cpp
+msgctxt "Hypermachines,NoShards"
+msgid "Power shards aren't available on higher tiers"
+msgstr "高等級機器無法使用能量碎片"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,BoxNow"

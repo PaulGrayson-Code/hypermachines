@@ -376,7 +376,7 @@ Two new kinds, both plain `AFGBuildableFactory` children outside every code path
 (`export.sh --json`), the SML headers or the Linux server binary, and what wasn't is marked unverified.
 
 Both follow the decisions above: Mk.1 to Mk.6 and a Flux, each tier unlocked by the existing research of that tier, the
-same build cost table as every Hypermachine (`SetUp`), no clock or Somersloops.
+same build cost table as every Hypermachine (`SetUp`), no clock or Somersloops (these two take none in any tier).
 
 ### Vanilla numbers checked (2026-12-18)
 
@@ -837,7 +837,8 @@ Release can follow step 2 or 4; each later step adds a row to the table and one 
 Taken as: 1 busiest port at belt/Hyperpipes rate; 2 Hyperpipes' default rates, not its settings; 3 rate^0.6 for every
 machine, generators linear k = 10/25/50/100/175/250, Flux from its typed fuel rate; 4 one research per tier for every
 machine; 5 everything in the table including the Resource Well Pressurizer, Alien Power Augmenter parked, no new fuels.
-No clock or Somersloops on any Hypermachine.
+No clock on any Hypermachine. Somersloops on Mk.1 to Mk.4 only (Josh, 2026-12-22; none before 0.2.0): a doubled Mk.4 makes 120,000,
+a Mk.6 belt's most, and a doubled Mk.6 would make 240,000, which no tier's belt carries.
 
 1. **What a tier's rate means.** Proposed: the busiest port runs at the tier's belt (solid) or Hyperpipes (fluid) rate,
    instead of the first product. Changes the existing Hypersmelter on Caterium/Quickwire-type recipes.

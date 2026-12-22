@@ -86,7 +86,8 @@ misses it (`Configure`, `Describe`), but the rate box uses `?:` chains, so check
    building that must not draw (a generator, a battery) has to be kept out of both, and out of the self-test's draw check
    (`SelfTest.inl:1139-1154`).
 4. **`Configure`** (`:339-387`), every frame on server and clients. The shared part before the `switch`: minimum producing
-   and stopped times to 0, no clock or Somersloops (potential pinned at 1, boost at its least), power, wider pipe ports.
+   and stopped times to 0, no clock (potential pinned at 1), Somersloops only where `TakesSloops` says so (Mk.1 to Mk.4 of a manufacturer whose vanilla
+   class takes them; else the boost is pinned at its least), power, wider pipe ports.
    Then add a `case` calling a `ConfigureX(Cast<AFGThatClass>(Machine), Kind, Rate)`. Copy `ConfigureGeothermal`
    (`:511-527`): read the vanilla figure from `GetDefault<...>(G->GetClass())`, set ours as k × that with `Update` (`:300-306`,
    writes only when it moved), and set any window range figures with it. Set what is not saved or replicated here, every
@@ -126,7 +127,7 @@ All generic, keyed by the row's `Asset`; a new kind needs only its unit right.
   any class that does not override `OnUse` (neither the sink nor power storage does, per their headers).
 - Copy and paste: hooked per clipboard family, manufacturers (`:844-859`), extractors, generators (`:860-867`); `Paste`
   (`:907-919`) only onto a Flux of the same machine; the vanilla clipboard's clock and shards are dropped by the
-  `Server_PasteSettings` hooks (`:869-886`). A class with no clipboard of its own gets no copy and paste.
+  `Server_PasteSettings` hooks (`:869-886`), and its Somersloops kept where `TakesSloops`. A class with no clipboard of its own gets no copy and paste.
 - Typed in the box: `Apply` (`:1516-1539`) sends `Server_SetRate` through the remote call object (`:1343-1347`).
 
 ### 2.6 `scripts/make-assets.py`

@@ -358,3 +358,31 @@ miner's 3,750 and the Coal, Fuel and Nuclear Flux at their own last rates.
 one more report window: rates, machine windows, power, generators' MW, fuel, water and waste, so batches, generator
 capacity, a half-burnt rod's waste, wells and grown slots are all checked after a load. A Coal Flux changed from 1,000 to
 2,000 a minute while it produces checks the path that gives the grid a running generator's new figure.
+
+## 13. Somersloops on Mk.1 to Mk.4, and the shard slots (2026-12-22)
+
+`TakesSloops`: Mk.1 to Mk.4 of a manufacturer whose vanilla class has `mCanChangeProductionBoost` (all but the Packager, so
+not the collectors, which are built on it). `BatchTick` multiplies each product by the machine's boost and carries the part of
+an item left over (1.25 × 1) in `FBatch::Carry`, which is not saved: a load loses less than one item. `CyclesPossible` divides
+the output slot's room by the boost, so a boosted batch never overfills it. The game itself squares the boost for the
+power, but passes it on to the grid only when a machine starts, which a batch machine rarely does: a slooped Mk.4 smelter
+showed 1,532 MW and drew 383 until a reload. `Configure` recalculates when the grid's figure is off.
+
+**The shard panel.** `Widget_Overclock_C` never reads `mCanChangePotential`: with it off, the slots stay on show, refuse
+shards, and "Target production rate" shows vanilla's figure. `CoverShardSlots` (clients, from the subsystem's tick) hides
+`mOverClockPanel`, shows the game's own `mOverClockPanelLocked` plate and adds a line of text to it. Somersloops have a panel
+of their own (`BPW_AlienOverclocking`), which follows `mCanChangeProductionBoost`.
+
+**Measured** (self-test, 709 checks passed before a save and load, 1,341 after, 0 failed; the same rates after the load):
+
+| Machine | Somersloops | Want | Got |
+| --- | --- | --- | --- |
+| Hypersmelter Mk.4, Iron Ingot | 1 (2×) | 120,000 | 120,000 |
+| Hyperconstructor Mk.1, Iron Plate | 1 (2×) | 3,200 | 3,199 |
+| Hyperassembler Mk.3, Reinforced Iron Plate | 1 of 2 (1.5×) | 3,750 | 3,750 |
+| Hypermanufacturer Mk.2, Computer | 1 of 4 (1.25×) | 781 | 782 |
+| Hyperrefinery Mk.4, Plastic | 2 (2×) | 20,000 | 20,001 |
+| Hyper Particle Accelerator Mk.1, Diamonds | 4 (2×) | 240 | 240 |
+| Hypersmelter Mk.5 and Hyperpackager Mk.1, boost forced | none taken | 90,000 and 1,200 | 90,000 and 1,200 |
+
+Both panels checked in a real client by Josh (2026-12-22). Not confirmed: pasting Somersloops from another machine.

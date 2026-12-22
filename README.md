@@ -72,6 +72,12 @@ From Mk.2 it is a cluster of batteries, one on each foundation (3 in a row at Mk
 
 A machine's draw grows more slowly than its rate (rate to the power 0.6), so bigger machines cost less per item. A Hyperconstructor draws 55 MW at Mk.1 and 580 MW at Mk.6. A Hyperminer Flux at 240,000 a minute draws 2,839 MW, against 45,000 MW for the 1,000 Miner Mk.3s it replaces.
 
+### Somersloops and power shards
+
+Mk.1 to Mk.4 take **Somersloops**, in the machines whose vanilla building takes them (every production machine except the Packager). A full set doubles the output from the same ingredients, for four times the power, as in vanilla. The output can then need a faster belt or pipe than the machine's tier: a full Mk.4 makes up to 120,000 a minute, which takes a Mk.6 belt.
+
+Mk.5, Mk.6 and the Flux take no Somersloops. **Power shards** don't work in any Hypermachine: for a faster one, build the next tier. The machine's window covers the shard slots and says so.
+
 ### The Flux
 
 The Flux has no fixed rate. Use a placed one (the interact key) and type a rate: items a minute for its busiest belt, m³ for a pump, fuel a minute for a generator, MW for the Geothermal, or MWh for Power Storage. Enter sets it; E or Esc closes the window.

@@ -64,6 +64,12 @@
 #include "Widgets/SNullWidget.h"
 #include "Widgets/SOverlay.h"
 #include "Widgets/Text/STextBlock.h"
+#include "Blueprint/UserWidget.h"
+#include "Blueprint/WidgetTree.h"
+#include "Components/Overlay.h"
+#include "Components/OverlaySlot.h"
+#include "Components/TextBlock.h"
+#include "UObject/UObjectHash.h"
 #include <atomic>
 
 DEFINE_LOG_CATEGORY(LogHypermachines);
@@ -248,12 +254,22 @@ float StartRate(const AHypermachinesSubsystem *Subsystem, const FKind &Kind)
     return FMath::Min(Last > 0.f ? Last : Kind.RateOf(0), Kind.Most());
 }
 
+// Somersloops go in Mk.1 to Mk.4 of the machines that take them in the game (not the Packager, so not the collectors built on it). Doubled,
+// a Mk.4 makes 120,000 a minute, a Mk.6 belt's most; a Mk.6 would make 240,000, which no tier's belt carries.
+constexpr int32 SloopTiers = 4;
+bool TakesSloops(const FKind &Kind, const AFGBuildableFactory *Machine)
+{
+    return Kind.Tier < SloopTiers && Machine->IsA<AFGBuildableManufacturer>() && Machine->GetClass()->GetDefaultObject<AFGBuildableFactory>()->CanChangeProductionBoost();
+}
+
 // A smelter's batch: its recipe's amounts. Never changed once made: a new recipe gets a new batch, and a factory worker still
 // holding the old one keeps it alive. The batch's progress is the machine's own (saved, and shown in its window).
+// Carry: the part of an item each product is owed, as a boost need not come out whole (1.25 times 1). Only its machine's tick touches it.
 struct FBatch
 {
     TSubclassOf<UFGRecipe> Recipe;
     TArray<FItemAmount> In, Out;
+    mutable TArray<double> Carry;
     bool bCollector = false; // its empty is optional (CollectorCycles)
 };
 using FBatchRef = TSharedPtr<const FBatch, ESPMode::ThreadSafe>;
@@ -355,7 +371,7 @@ int64 CyclesPossible(AFGBuildableManufacturer *M, const FBatch &B, int64 Want)
     for (const FItemAmount &A : B.In)
         Want = FMath::Min<int64>(Want, In->GetNumItems(A.ItemClass) / FMath::Max(1, A.Amount));
     for (int32 I = 0; I < B.Out.Num(); ++I)
-        Want = FMath::Min<int64>(Want, (Out->GetSlotSize(I, B.Out[I].ItemClass) - AtIndex(Out, I)) / FMath::Max(1, B.Out[I].Amount));
+        Want = FMath::Min<int64>(Want, FMath::FloorToInt64((Out->GetSlotSize(I, B.Out[I].ItemClass) - AtIndex(Out, I)) / (FMath::Max(1, B.Out[I].Amount) * double(M->GetCurrentProductionBoost()))));
     return FMath::Max<int64>(Want, 0);
 }
 
@@ -417,18 +433,23 @@ class FHypermachinesHooks
         // The game keeps a stopped machine stopped for a while, and a started one going; a machine faster than its belts stops
         // and starts every frame and would spend that time idle.
         Machine->mMinimumProducingTime = Machine->mMinimumStoppedTime = 0.f;
-        // No clock and no Somersloops (the panel hides both): a tier runs at its rate, the Flux at the typed one. Shards
-        // already in a machine stay in its slots and come back when it is dismantled.
-        Machine->mCanChangePotential = Machine->mCanChangeProductionBoost = false;
+        // No clock (CoverShardSlots covers the shard slots), and Somersloops only where TakesSloops: a tier runs at its rate, the Flux at the
+        // typed one. Shards or sloops already in a machine stay in its slots and come back when it is dismantled.
+        Machine->mCanChangePotential = false;
+        Machine->mCanChangeProductionBoost = TakesSloops(Kind, Machine);
         if (Machine->HasAuthority())
         {
             if (Machine->GetPendingPotential() != 1.f)
                 Machine->SetPendingPotential(1.f);
-            if (Machine->GetPendingProductionBoost() != Machine->GetMinProductionBoost())
+            if (!Machine->mCanChangeProductionBoost && Machine->GetPendingProductionBoost() != Machine->GetMinProductionBoost())
                 Machine->SetPendingProductionBoost(Machine->GetMinProductionBoost());
         }
         // Not saved or replicated: clients work it out from the same rate. A Flux follows its typed rate. Generators and storage draw none.
         if (Kind.Draws() && Update(Machine->mPowerConsumption, PowerFor(Kind, Rate, RecipeMW(Machine))) && Machine->GetPowerInfo())
+            Machine->RecalculateProducingPowerConsumption();
+        // The game passes a Somersloop's extra draw on to the grid only when a machine starts, and a batch machine rarely stops.
+        if (Machine->mCanChangeProductionBoost && Machine->IsProducing() && Machine->GetPowerInfo() &&
+            !FMath::IsNearlyEqual(Machine->GetPowerInfo()->GetTargetConsumption(), Machine->GetProducingPowerConsumption(), Machine->GetProducingPowerConsumption() * 1e-3f))
             Machine->RecalculateProducingPowerConsumption();
         // A variable-power machine draws that steadily (the hook on GetProducingPowerConsumptionBase): its cycles are far shorter than a
         // frame, so the game's curve would only flicker. Its window's range and the grid's most are the same figure; the game sets them
@@ -928,6 +949,7 @@ class FHypermachinesHooks
         auto Batch = MakeShared<FBatch, ESPMode::ThreadSafe>();
         Batch->In = MoveTemp(In);
         Batch->Out = MoveTemp(Out);
+        Batch->Carry.SetNumZeroed(Batch->Out.Num());
         Batch->Recipe = Recipe;
         Batch->bCollector = Kind.Machine->Kind == EMachine::Collector && Batch->In.Num() == 1 && Batch->Out.Num() == 2;
         FWriteScopeLock Lock(BatchLock);
@@ -936,8 +958,7 @@ class FHypermachinesHooks
 
     static void BatchTick(AFGBuildableManufacturer *M, const FBatch &B, float Dt)
     {
-        // The game applies Configure's boost reset only when a machine starts, and a batch machine rarely stops. Products
-        // ignore the boost; this keeps the window's numbers right.
+        // The game applies a changed Somersloop boost only when a machine starts, and a batch machine rarely stops.
         if (M->GetPendingProductionBoost() != M->GetCurrentProductionBoost())
             M->SetCurrentProductionBoost(M->GetPendingProductionBoost());
         float Progress = M->mCurrentManufacturingProgress + Dt / FMath::Max(M->GetProductionCycleTime(), 1e-6f);
@@ -960,7 +981,13 @@ class FHypermachinesHooks
             for (const FItemAmount &A : B.In)
                 M->GetInputInventory()->Remove(A.ItemClass, int32(N * A.Amount));
             for (int32 I = 0; I < B.Out.Num(); ++I)
-                M->GetOutputInventory()->AddStackToIndex(I, FInventoryStack(int32(N * B.Out[I].Amount), B.Out[I].ItemClass), true);
+            {
+                const double Made = N * B.Out[I].Amount * double(M->GetCurrentProductionBoost()) + B.Carry[I];
+                const int32 Whole = FMath::FloorToInt32(Made);
+                B.Carry[I] = Made - Whole;
+                if (Whole > 0)
+                    M->GetOutputInventory()->AddStackToIndex(I, FInventoryStack(Whole, B.Out[I].ItemClass), true);
+            }
             Progress -= N;
         }
         // Starved or blocked: wait with at most one cycle ready, as the game does, rather than bank time for a burst.
@@ -1255,12 +1282,16 @@ class FHypermachinesHooks
                                        [Pasted](const bool &, AFGBuildableGenerator *Self, UFGFactoryClipboardSettings *Settings, AFGPlayerController *Player) {
                                            Pasted(Real<IFGFactoryClipboardInterface>(Self), Settings, Player);
                                        });
-        // A clipboard copied from a vanilla machine carries its clock and shards: a Hypermachine takes only the recipe.
+        // A clipboard copied from a vanilla machine carries its clock and shards: a Hypermachine takes only the recipe, and the Somersloops
+        // where it has room for them.
         SUBSCRIBE_METHOD_VIRTUAL(UFGManufacturerClipboardRCO::Server_PasteSettings_Implementation, GetMutableDefault<UFGManufacturerClipboardRCO>(),
                                  [](auto &Scope, UFGManufacturerClipboardRCO *Self, AFGBuildableManufacturer *M, AFGCharacterPlayer *By, TSubclassOf<UFGRecipe> Recipe, float,
-                                    float, TSubclassOf<UFGPowerShardDescriptor>, TSubclassOf<UFGPowerShardDescriptor>) {
+                                    float Boost, TSubclassOf<UFGPowerShardDescriptor>, TSubclassOf<UFGPowerShardDescriptor> Sloop) {
                                      if (const FKind *Kind = KindOf(M))
-                                         Scope(Self, M, By, Kind->Machine->Recipe ? Kind->Machine->Recipe : Recipe, 1.f, 1.f, nullptr, nullptr);
+                                     {
+                                         const bool bSloops = TakesSloops(*Kind, M);
+                                         Scope(Self, M, By, Kind->Machine->Recipe ? Kind->Machine->Recipe : Recipe, 1.f, bSloops ? Boost : 1.f, nullptr, bSloops ? Sloop : TSubclassOf<UFGPowerShardDescriptor>());
+                                     }
                                  });
         SUBSCRIBE_METHOD_VIRTUAL(UFGResourceExtractorClipboardRCO::Server_PasteSettings_Implementation, GetMutableDefault<UFGResourceExtractorClipboardRCO>(),
                                  [](auto &Scope, UFGResourceExtractorClipboardRCO *Self, AFGBuildableResourceExtractorBase *X, AFGCharacterPlayer *By, float, float,
@@ -1789,9 +1820,76 @@ void AHypermachinesSubsystem::SetFluxRate(AFGBuildableFactory *Machine, float Pe
     UE_LOG(LogHypermachines, Display, TEXT("%s set to %.0f a minute"), *Machine->GetName(), PerMinute);
 }
 
+namespace
+{
+/** The machine windows' overclock panel (the game's Widget_Overclock) still shows its shard slots, and vanilla's rate, on a machine that
+ * takes no shards. On ours it shows the game's own locked plate, as before overclocking is researched, with a line saying why. Clients,
+ * every frame: a panel is found by its class, and only an open window has one. */
+void CoverShardSlots(const UWorld *World)
+{
+    static const FName LabelName(TEXT("HypermachinesNoShards"));
+    UClass *Class = FindObject<UClass>(nullptr, TEXT("/Game/FactoryGame/Interface/UI/InGame/-Shared/Widget_Overclock.Widget_Overclock_C"));
+    if (!Class) // no such window opened yet
+        return;
+    TArray<UObject *> Panels;
+    GetObjectsOfClass(Class, Panels, true, RF_ClassDefaultObject | RF_ArchetypeObject, EInternalObjectFlags::Garbage);
+    for (UObject *Object : Panels)
+    {
+        auto *Panel = Cast<UUserWidget>(Object);
+        if (!Panel || Panel->GetWorld() != World || !Panel->WidgetTree)
+            continue;
+        const auto Get = [&](const TCHAR *Name) -> UObject * {
+            const auto *Property = FindFProperty<FObjectPropertyBase>(Class, Name);
+            return Property ? Property->GetObjectPropertyValue_InContainer(Panel) : nullptr;
+        };
+        const auto *Machine = Cast<AFGBuildableFactory>(Get(TEXT("mBuildableFactory")));
+        auto *Slots = Cast<UWidget>(Get(TEXT("mOverClockPanel"))), *Locked = Cast<UWidget>(Get(TEXT("mOverClockPanelLocked")));
+        auto *Over = Locked ? Cast<UOverlay>(Locked->GetParent()) : nullptr;
+        if (!Machine || !Slots || !Over)
+            continue;
+        UWidget *Label = nullptr;
+        for (UWidget *Child : Over->GetAllChildren())
+            if (Child && Child->GetFName() == LabelName)
+                Label = Child;
+        if (!KindOf(Machine) || Machine->GetCanChangePotential())
+        {
+            // A panel used again for another machine: the game's own choice back.
+            if (Label)
+            {
+                Label->RemoveFromParent();
+                if (UFunction *Check = Panel->FindFunction(TEXT("CheckIsOverclockUnlocked")))
+                    Panel->ProcessEvent(Check, nullptr);
+            }
+            continue;
+        }
+        Slots->SetVisibility(ESlateVisibility::Collapsed);
+        Locked->SetVisibility(ESlateVisibility::HitTestInvisible);
+        if (Label)
+            continue;
+        auto *Text = NewObject<UTextBlock>(Panel->WidgetTree, LabelName);
+        Text->SetText(NSLOCTEXT("Hypermachines", "NoShards", "Power shards aren't available on higher tiers"));
+        if (const auto *Game = Cast<UTextBlock>(Get(TEXT("mTargetProductionRateText")))) // the window's own font
+            Text->SetFont(Game->GetFont());
+        Text->SetColorAndOpacity(FLinearColor(.87f, .87f, .87f));
+        Text->SetJustification(ETextJustify::Center);
+        Text->SetAutoWrapText(true);
+        Text->SetVisibility(ESlateVisibility::HitTestInvisible);
+        if (UOverlaySlot *Slot = Over->AddChildToOverlay(Text))
+        {
+            // Under the plate's keyhole.
+            Slot->SetHorizontalAlignment(HAlign_Fill);
+            Slot->SetVerticalAlignment(VAlign_Bottom);
+            Slot->SetPadding(FMargin(28, 0, 28, 48));
+        }
+    }
+}
+} // namespace
+
 void AHypermachinesSubsystem::Tick(float DeltaSeconds)
 {
     Super::Tick(DeltaSeconds);
+    if (GetNetMode() != NM_DedicatedServer)
+        CoverShardSlots(GetWorld());
     if (HasAuthority())
         Rates.RemoveAll([](const FHypermachinesRate &Rate) { return !IsValid(Rate.Machine); });
     // ponytail: every Hypermachine every frame, found by class; fine for hundreds, a registry if saves grow to thousands.

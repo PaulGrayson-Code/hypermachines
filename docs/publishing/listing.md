@@ -42,6 +42,7 @@ Every production machine, extractor and generator in the game, from the Construc
 
 - **Power Storage:** holds 1,000 to 25,000 MWh, 10 to 250 times a vanilla battery, and charges at as many MW, so every tier fills in an hour. From Mk.2 it's a cluster of batteries: build it on foundations, and run the power line to the mast with the glowing ring.
 - **The Flux:** use a placed one and type a rate (MWh for Power Storage). Copy and paste carry it (not on the Sink or Power Storage), and the save keeps it.
+- **Somersloops on Mk.1 to Mk.4:** a full set doubles a production machine's output for four times the power, as in vanilla (not the Packager). The output may then need a faster belt: up to 120,000 a minute from a Mk.4. No Somersloops on Mk.5, Mk.6 or the Flux, and no power shards in any Hypermachine.
 - **Power that scales well:** bigger machines cost less per item. A Hyperminer Flux at 240,000 a minute draws 2,839 MW, against 45,000 MW for the 1,000 Miner Mk.3s it replaces.
 
 Unlocks through the **Hypermachines** research tree in the MAM, one research per tier.
