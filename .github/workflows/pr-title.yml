@@ -1,0 +1,23 @@
+name: PR title
+
+# pull_request_target so it also runs on first-time contributors' forks without approval.
+# Safe here: it never checks out or runs the PR's code. Keep it that way.
+on:
+  pull_request_target:
+    types: [opened, edited, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  pr-title:
+    name: Conventional PR title
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          re='^(feat|fix|docs|chore|refactor|perf|test|build|ci|style|revert)(\([^)]+\))?!?: [^ ].*$'
+          if [[ ! $TITLE =~ $re ]]; then
+            echo "::error::PR titles need a conventional prefix, e.g. 'fix(l10n): update German translation'"
+            exit 1
+          fi
