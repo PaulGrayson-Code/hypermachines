@@ -373,7 +373,7 @@ shards, and "Target production rate" shows vanilla's figure. `CoverShardSlots` (
 `mOverClockPanel`, shows the game's own `mOverClockPanelLocked` plate and adds a line of text to it. Somersloops have a panel
 of their own (`BPW_AlienOverclocking`), which follows `mCanChangeProductionBoost`.
 
-**Measured** (self-test, 709 checks passed before a save and load, 1,341 after, 0 failed; the same rates after the load):
+**Measured** (self-test, 712 checks passed before a save and load, 1,344 in all after, 0 failed; the same rates after the load):
 
 | Machine | Somersloops | Want | Got |
 | --- | --- | --- | --- |
@@ -385,4 +385,6 @@ of their own (`BPW_AlienOverclocking`), which follows `mCanChangeProductionBoost
 | Hyper Particle Accelerator Mk.1, Diamonds | 4 (2×) | 240 | 240 |
 | Hypersmelter Mk.5 and Hyperpackager Mk.1, boost forced | none taken | 90,000 and 1,200 | 90,000 and 1,200 |
 
-Both panels checked in a real client by Josh (2026-12-22). Not confirmed: pasting Somersloops from another machine.
+Both panels checked in a real client by Josh (2026-12-22). The self-test copies a slooped
+Hypersmelter Mk.4 and pastes it as the server gets it, by a player carrying three sloops: a Mk.4 takes one and the 2× boost, a
+Mk.5 neither. The copy and paste keys themselves were not pressed in a client.

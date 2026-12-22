@@ -319,6 +319,37 @@ struct FHypermachinesSelfTest
         return S ? S->GetOutputInventory() : nullptr;
     }
 
+    static inline TWeakObjectPtr<AFGBuildableManufacturer> SloopFrom, SloopOnMk4, SloopOnMk5;
+    /** A slooped Hypersmelter Mk.4 copied and pasted as the server gets it, by a player carrying three sloops: a Mk.4 takes one of
+     * them and the boost, a Mk.5 neither. The copy key and the window are the client's. */
+    static void CheckSloopPaste(UWorld *World)
+    {
+        AFGBuildableManufacturer *From = SloopFrom.Get(), *Mk4 = SloopOnMk4.Get(), *Mk5 = SloopOnMk5.Get();
+        UClass *Body = LoadClass<AFGCharacterPlayer>(nullptr, TEXT("/Game/FactoryGame/Character/Player/Char_Player.Char_Player_C"));
+        const TSubclassOf<UFGItemDescriptor> Sloop = LoadClass<UFGItemDescriptor>(nullptr, TEXT("/Game/FactoryGame/Prototype/WAT/Desc_WAT1.Desc_WAT1_C"));
+        FActorSpawnParameters Params;
+        Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+        auto *Player = From && Body ? World->SpawnActor<AFGCharacterPlayer>(Body, From->GetActorLocation() + FVector(0, 0, 1500), FRotator::ZeroRotator, Params) : nullptr;
+        UFGInventoryComponent *Bag = Player ? Player->GetInventory() : nullptr;
+        auto *Copy = From ? Cast<UFGManufacturerClipboardSettings>(IFGFactoryClipboardInterface::Execute_CopySettings(From)) : nullptr;
+        if (!Mk4 || !Mk5 || !Bag || !Copy)
+            return Check(false, FString::Printf(TEXT("sloop paste: machines %d %d, player's inventory %d, copy %d"), Mk4 != nullptr, Mk5 != nullptr, Bag != nullptr, Copy != nullptr));
+        Bag->AddStack(FInventoryStack(3, Sloop), true);
+        const int32 Had = Bag->GetNumItems(Sloop);
+        Check(Had == 3 && Copy->mTargetProductionBoost == 2.f && Copy->mProductionBoostShardDescriptor,
+              FString::Printf(TEXT("sloop paste: carries %d, the copy holds a boost of %.2f from %s"), Had, Copy->mTargetProductionBoost, *GetNameSafe(Copy->mProductionBoostShardDescriptor)));
+        const auto Paste = [&](AFGBuildableManufacturer *On, int32 Sloops, float Boost, int32 Left) {
+            GetMutableDefault<UFGManufacturerClipboardRCO>()->Server_PasteSettings_Implementation(On, Player, Copy->mRecipe, Copy->mTargetPotential, Copy->mTargetProductionBoost,
+                                                                                              Copy->mOverclockingShardDescriptor, Copy->mProductionBoostShardDescriptor);
+            const int32 In = On->GetPotentialInventory()->GetNumItems(Sloop), Now = Bag->GetNumItems(Sloop);
+            Check(In == Sloops && On->GetPendingProductionBoost() == Boost && Now == Left && On->GetCurrentRecipe() == Copy->mRecipe,
+                  FString::Printf(TEXT("sloop paste on %s: %d in, boost %.2f, player keeps %d; want %d, %.2f, %d"), *On->GetName(), In, On->GetPendingProductionBoost(), Now, Sloops, Boost, Left));
+        };
+        Paste(Mk4, 1, 2.f, 2);
+        Paste(Mk5, 0, 1.f, 2);
+        Player->Destroy();
+    }
+
     /** A loaded save: every rig again, found by its actors' names, for one more report window over the state a load rebuilds (batches,
      * generators' MW, a half-burnt rod's waste, wells, grown slots). Its report ends with "SELFTEST loaded". */
     static void Reload(UWorld *World)
@@ -786,7 +817,11 @@ struct FHypermachinesSelfTest
             const TArray<FItemAmount> Out = UFGRecipe::GetProducts(Recipe);
             FRig &Rig = AddRig(Name, M, CyclesPerMinute(UFGRecipe::GetIngredients(M, Recipe), Out, Kind->TierRate(), PipeRateOf(*Kind, Kind->TierRate())) * Units(Out[0]) * C.Boost);
             Rig.bStock = true, Rig.Boost = C.Boost;
+            if (C.Tier == 3 && FCString::Strcmp(C.Asset, TEXT("Hypersmelter")) == 0)
+                SloopFrom = M;
         }
+        SloopOnMk4 = Cast<AFGBuildableManufacturer>(Machine(World, TEXT("HypersmelterMk4"), Up + FVector(-16000, 0, 6000), nullptr, nullptr));
+        SloopOnMk5 = Cast<AFGBuildableManufacturer>(Machine(World, TEXT("HypersmelterMk5"), Up + FVector(-16000, 5000, 6000), nullptr, nullptr));
 
         // 16. Water Extractors on the nearest lake (a water volume: no purity), emptied by hand: vanilla's 120 m³, Mk.1, Mk.6, and a Flux
         // typed past its most (a pipe's 60,000). Placed in the air: a pump only needs its water volume set.
@@ -1968,6 +2003,7 @@ struct FHypermachinesSelfTest
                 if (!bReloaded)
                 {
                     CheckRefunds();
+                    CheckSloopPaste(World);
                     CheckSlots();
                     // Swapped back: the extractor's slot is the game's 50 m³ again (a grown size is saved).
                     const int32 Slot = SwapExtractor.IsValid() ? SwapExtractor->GetOutputInventory()->GetSlotSize(0, nullptr) : -1;
