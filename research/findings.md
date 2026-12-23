@@ -344,8 +344,10 @@ caps the result; the descriptions say "(at most 60,000)".
 
 ## 12. A Flux's starting rate and the clipboard (2026-12-17)
 
-A new Flux starts at the last rate set on a Flux **of its own machine** (`AHypermachinesSubsystem::LastRates`, saved and
-replicated, keyed by the machine's asset name), else at its Mk.1 rate. One shared "last typed" figure mixed units: items,
+A new Flux starts at the last rate its builder gave a Flux **of its own machine** (`AHypermachinesSubsystem::LastRates`, saved
+and replicated, keyed by player and the machine's asset name; the entry with no player is the fallback), else at its Mk.1 rate.
+One from a blueprint keeps its own: a Flux holds its rate, negated, in `mMinimumProducingTime`, marked as saved
+(`FHypermachinesHooks::OwnRate`). One shared "last typed" figure mixed units: items,
 m³, coal or rods a minute and MW. On a fresh save every Nuclear Flux started at 50 rods (625 GW), and setting a Nuclear Flux
 to 2 rods made every later Hyperminer Flux start at 2 a minute. The build menu's figure follows the same rate. A copied Flux
 rate carries its machine and pastes only onto a Flux of the same machine (generators share one clipboard settings class).

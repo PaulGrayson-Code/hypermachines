@@ -119,7 +119,7 @@ All generic, keyed by the row's `Asset`; a new kind needs only its unit right.
 
 - A Flux's typed rate lives in `AHypermachinesSubsystem::Rates` (`Hypermachines.h:114-115`, `SaveGame, Replicated`), set
   by `SetFluxRate` (`.cpp:1294-1309`), which clamps to `FluxMin` (1, `:79`) and `Most()`.
-- `LastRates` (`.h:116-118`) keeps the last rate set on a Flux of each machine; `StartRate` (`.cpp:219-223`) gives a new Flux
+- `LastRates` keeps the last rate each player gave a Flux of each machine; `StartRate` (`.cpp:219-223`) gives a new Flux
   that, else its Mk.1 rate. `Tick` adds a new Flux to `Rates` at that rate (`:1329-1330`) and keeps the Flux's build menu
   figure current (`:1322-1323`). The rate is in the kind's own units (items, m³, fuel, MW): `findings.md` section 12 is why
   it is per machine.

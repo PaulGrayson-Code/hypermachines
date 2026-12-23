@@ -246,12 +246,19 @@ AHypermachinesSubsystem *Store(const UObject *Context)
     USubsystemActorManager *Manager = World ? World->GetSubsystem<USubsystemActorManager>() : nullptr;
     return Manager ? Manager->GetSubsystemActor<AHypermachinesSubsystem>() : nullptr;
 }
-// What a new Flux of a machine starts at: the last rate set on a Flux of that machine (rates are in its own units: items, m³, rods,
-// MW), else its Mk.1's.
-float StartRate(const AHypermachinesSubsystem *Subsystem, const FKind &Kind)
+// What a new Flux of a machine starts at: the last rate its builder gave a Flux of that machine (rates are in its own units: items, m³,
+// rods, MW), else its Mk.1's.
+float StartRate(const AHypermachinesSubsystem *Subsystem, const FKind &Kind, const FPlayerInfoHandle &Player = FPlayerInfoHandle())
 {
-    const float Last = Subsystem ? Subsystem->LastRate(Kind.Machine->Asset) : 0.f;
+    const float Last = Subsystem ? Subsystem->LastRate(Kind.Machine->Asset, Player) : 0.f;
     return FMath::Min(Last > 0.f ? Last : Kind.RateOf(0), Kind.Most());
+}
+float ClampRate(const FKind &Kind, float PerMinute) { return FMath::Clamp(FMath::RoundToFloat(PerMinute), FluxMin, Kind.Most()); }
+// The handle the game marks what a player builds with (AFGBuildable::BuiltBy).
+FPlayerInfoHandle HandleOf(const APlayerController *Player)
+{
+    const auto *Character = Player ? Cast<AFGCharacterPlayer>(Player->GetPawn()) : nullptr;
+    return Character ? Character->GetPlayerInfoHandle() : FPlayerInfoHandle();
 }
 
 // Somersloops go in Mk.1 to Mk.4 of the machines that take them in the game (not the Packager, so not the collectors built on it). Doubled,
@@ -427,12 +434,33 @@ template <typename Interface = IFGUseableInterface, typename T> T *Real(T *Recei
 class FHypermachinesHooks
 {
   public:
+    /** The rate a Flux itself holds, 0 for none: what a blueprint keeps, as it has only what its buildings save, not our records. It sits
+     * below 0 in the least time a machine goes on producing (marked as saved in SetUp): the game only checks whether that has passed, so
+     * it does nothing there, and no other building has one below 0. Blueprint files are shared between players, so it is held to what the
+     * rate box allows. */
+    static float OwnRate(const AFGBuildableFactory *Flux, const FKind &Kind)
+    {
+        const float Rate = -Flux->mMinimumProducingTime;
+        return FMath::IsFinite(Rate) && Rate > 0.f ? ClampRate(Kind, Rate) : 0.f;
+    }
+
+    /** A machine's new figure to the grid. The game's call asks for the producing draw whether or not the machine is producing: an idle one
+     * takes only its new most, and goes on asking for its idle draw. */
+    static void UpdateDraw(AFGBuildableFactory *Machine)
+    {
+        if (Machine->IsProducing())
+            Machine->RecalculateProducingPowerConsumption();
+        else
+            Machine->GetPowerInfo()->SetMaximumTargetConsumption(Machine->GetProducingPowerConsumption());
+    }
+
     /** Game thread, every frame, on server and clients (whose machine windows show the rate). */
     static void Configure(AFGBuildableFactory *Machine, const FKind &Kind, float Rate)
     {
         // The game keeps a stopped machine stopped for a while, and a started one going; a machine faster than its belts stops
-        // and starts every frame and would spend that time idle.
-        Machine->mMinimumProducingTime = Machine->mMinimumStoppedTime = 0.f;
+        // and starts every frame and would spend that time idle. A Flux's holds its rate as well (OwnRate).
+        Machine->mMinimumProducingTime = Kind.Tier == Tiers ? -Rate : 0.f;
+        Machine->mMinimumStoppedTime = 0.f;
         // No clock (CoverShardSlots covers the shard slots), and Somersloops only where TakesSloops: a tier runs at its rate, the Flux at the
         // typed one. Shards or sloops already in a machine stay in its slots and come back when it is dismantled.
         Machine->mCanChangePotential = false;
@@ -446,7 +474,7 @@ class FHypermachinesHooks
         }
         // Not saved or replicated: clients work it out from the same rate. A Flux follows its typed rate. Generators and storage draw none.
         if (Kind.Draws() && Update(Machine->mPowerConsumption, PowerFor(Kind, Rate, RecipeMW(Machine))) && Machine->GetPowerInfo())
-            Machine->RecalculateProducingPowerConsumption();
+            UpdateDraw(Machine);
         // The game passes a Somersloop's extra draw on to the grid only when a machine starts, and a batch machine rarely stops.
         if (Machine->mCanChangeProductionBoost && Machine->IsProducing() && Machine->GetPowerInfo() &&
             !FMath::IsNearlyEqual(Machine->GetPowerInfo()->GetTargetConsumption(), Machine->GetProducingPowerConsumption(), Machine->GetProducingPowerConsumption() * 1e-3f))
@@ -456,9 +484,11 @@ class FHypermachinesHooks
         // to the curve's again on a recipe change.
         if (auto *V = Cast<AFGBuildableManufacturerVariablePower>(Machine))
         {
-            V->mMinPowerConsumption = V->mMaxPowerConsumption = V->mPowerConsumption;
+            // With the Somersloops' extra, as the game's own limits; its window adds the save's power multiplier.
+            V->mMinPowerConsumption = V->mMaxPowerConsumption =
+                AFGBuildableFactory::CalcProductionBoostPowerConsumption(V->mPowerConsumption, V->GetCurrentProductionBoost(), V->mProductionBoostPowerConsumptionExponent);
             if (V->GetPowerInfo() && V->GetPowerInfo()->GetMaximumTargetConsumption() != V->GetProducingPowerConsumption())
-                V->RecalculateProducingPowerConsumption();
+                UpdateDraw(V);
         }
         WidenPorts(Machine);
         switch (Kind.Machine->Kind)
@@ -995,6 +1025,11 @@ class FHypermachinesHooks
     }
 
 #if HYPERMACHINES_SELFTEST
+    static void SetOwnRate(AFGBuildableFactory *Flux, float PerMinute)
+    {
+        if (Flux)
+            Flux->mMinimumProducingTime = -PerMinute;
+    }
     static void ForcePotential(AFGBuildableFactory *Machine, float Potential)
     {
         if (Machine)
@@ -1351,7 +1386,10 @@ class FHypermachinesHooks
         if (Self->HasAuthority())
         {
             if (AHypermachinesSubsystem *Subsystem = Store(Self))
+            {
+                Subsystem->Remember(HandleOf(Player), Self, CopiedRate);
                 Subsystem->SetFluxRate(Self, CopiedRate);
+            }
         }
         else if (auto *Remote = Player ? Player->GetRemoteCallObjectOfClass<UHypermachinesRemoteCallObject>() : nullptr)
             Remote->Server_SetRate(Self, CopiedRate);
@@ -1601,6 +1639,8 @@ void SetUp()
                                           FText::AsNumber(Tier + 1), Names, FText::AsNumber(int32(TierRates[Tier])), FText::AsNumber(int32(PipeRates[Tier]))))),
             Research[Tier], Icon(Tier));
     }
+    if (FProperty *Field = AFGBuildableFactory::StaticClass()->FindPropertyByName(TEXT("mMinimumProducingTime")))
+        Field->SetPropertyFlags(CPF_SaveGame); // FHypermachinesHooks::OwnRate
     for (const FMachine &Machine : Machines())
         for (int32 Tier = 0; Tier <= Tiers; ++Tier)
         {
@@ -1738,6 +1778,36 @@ void UHypermachinesWorldModule::DispatchLifecycleEvent(ELifecyclePhase Phase)
     Super::DispatchLifecycleEvent(Phase);
 }
 
+namespace
+{
+// A typed number to the nearest whole one, 0 if it isn't one. Thousands separators differ by language: spaces and apostrophes are ignored, and
+// so is a dot or comma with exactly three digits up to the next one or the end. One other dot or comma is the decimal point.
+double ParseRate(const FString &Typed)
+{
+    FString Text, Number;
+    for (const TCHAR Char : Typed)
+        if (!FChar::IsWhitespace(Char) && !(Char >= 0x2000 && Char <= 0x200B) && !FString(TEXT("\u00A0\u202F\u205F\u3000'\u2019")).Contains(FString::Chr(Char)))
+            Text.AppendChar(Char);
+    const auto IsDigit = [&](int32 I) { return Text.IsValidIndex(I) && Text[I] >= '0' && Text[I] <= '9'; };
+    const auto IsSeparator = [&](int32 I) { return Text.IsValidIndex(I) && (Text[I] == '.' || Text[I] == ','); };
+    bool bPoint = false, bDigits = false;
+    for (int32 I = 0; I < Text.Len(); ++I)
+    {
+        if (IsDigit(I))
+            Number.AppendChar(Text[I]), bDigits = true;
+        else if (!IsSeparator(I))
+            return 0;
+        else if (!IsDigit(I + 1) || !IsDigit(I + 2) || !IsDigit(I + 3) || IsDigit(I + 4)) // past three digits: the end, a separator, or something invalid
+        {
+            if (bPoint)
+                return 0;
+            Number.AppendChar('.'), bPoint = true;
+        }
+    }
+    return bDigits ? FMath::RoundToDouble(FCString::Atod(*Number)) : 0;
+}
+} // namespace
+
 #if HYPERMACHINES_SELFTEST
 #include "SelfTest.inl"
 #endif
@@ -1769,7 +1839,7 @@ void AHypermachinesSubsystem::BeginPlay()
 
 void AHypermachinesSubsystem::PostLoadGame_Implementation(int32 SaveVersion, int32 GameVersion)
 {
-    UE_LOG(LogHypermachines, Display, TEXT("%d Flux rates loaded, last set on %d machines"), Rates.Num(), LastRates.Num());
+    UE_LOG(LogHypermachines, Display, TEXT("%d Flux rates loaded, %d last given"), Rates.Num(), LastRates.Num());
 }
 
 void AHypermachinesSubsystem::Unlock()
@@ -1794,29 +1864,48 @@ float AHypermachinesSubsystem::FluxRate(const AFGBuildableFactory *Machine) cons
 {
     const FHypermachinesRate *Found = Rates.FindByPredicate([Machine](const FHypermachinesRate &Rate) { return Rate.Machine == Machine; });
     const FKind *Kind = Found ? nullptr : KindOf(Machine);
-    return Found ? Found->PerMinute : Kind ? StartRate(this, *Kind) : 0.f;
+    if (!Kind)
+        return Found ? Found->PerMinute : 0.f;
+    const float Own = FHypermachinesHooks::OwnRate(Machine, *Kind);
+    return Own > 0.f ? Own : StartRate(this, *Kind, Machine->BuiltBy);
 }
 
-float AHypermachinesSubsystem::LastRate(FName Machine) const
+float AHypermachinesSubsystem::LastRate(FName Machine, const FPlayerInfoHandle &Player) const
 {
-    const FHypermachinesLastRate *Found = LastRates.FindByPredicate([Machine](const FHypermachinesLastRate &Last) { return Last.Machine == Machine; });
-    return Found ? Found->PerMinute : 0.f;
+    float Shared = 0.f;
+    for (const FHypermachinesLastRate &Last : LastRates)
+        if (Last.Machine == Machine)
+        {
+            if (Last.Player.IsSameAccount(Player))
+                return Last.PerMinute;
+            if (!Last.Player.IsValid())
+                Shared = Last.PerMinute;
+        }
+    return Shared;
+}
+
+void AHypermachinesSubsystem::Remember(const FPlayerInfoHandle &Player, const AFGBuildableFactory *Machine, float PerMinute)
+{
+    if (!HasAuthority() || !IsValid(Machine) || !IsFlux(Machine) || !FMath::IsFinite(PerMinute))
+        return;
+    const FName Row = KindOf(Machine)->Machine->Asset;
+    FHypermachinesLastRate *Last = LastRates.FindByPredicate([&](const FHypermachinesLastRate &Entry) {
+        return Entry.Machine == Row && (Player.IsValid() ? Entry.Player.IsSameAccount(Player) : !Entry.Player.IsValid());
+    });
+    if (!Last)
+        Last = &LastRates.Add_GetRef({Row, 0.f, Player});
+    Last->PerMinute = ClampRate(*KindOf(Machine), PerMinute);
 }
 
 void AHypermachinesSubsystem::SetFluxRate(AFGBuildableFactory *Machine, float PerMinute)
 {
     if (!HasAuthority() || !IsValid(Machine) || !IsFlux(Machine) || !FMath::IsFinite(PerMinute))
         return;
-    PerMinute = FMath::Clamp(FMath::RoundToFloat(PerMinute), FluxMin, KindOf(Machine)->Most());
+    PerMinute = ClampRate(*KindOf(Machine), PerMinute);
     if (FHypermachinesRate *Found = Rates.FindByPredicate([Machine](const FHypermachinesRate &Rate) { return Rate.Machine == Machine; }))
         Found->PerMinute = PerMinute;
     else
         Rates.Add({Machine, PerMinute});
-    const FName Row = KindOf(Machine)->Machine->Asset;
-    if (FHypermachinesLastRate *Last = LastRates.FindByPredicate([Row](const FHypermachinesLastRate &Entry) { return Entry.Machine == Row; }))
-        Last->PerMinute = PerMinute;
-    else
-        LastRates.Add({Row, PerMinute});
     UE_LOG(LogHypermachines, Display, TEXT("%s set to %.0f a minute"), *Machine->GetName(), PerMinute);
 }
 
@@ -1892,6 +1981,8 @@ void AHypermachinesSubsystem::Tick(float DeltaSeconds)
         CoverShardSlots(GetWorld());
     if (HasAuthority())
         Rates.RemoveAll([](const FHypermachinesRate &Rate) { return !IsValid(Rate.Machine); });
+    // Whose last rates the build menu shows: this player's (nobody's on a dedicated server).
+    const FPlayerInfoHandle Local = HandleOf(GEngine->GetFirstLocalPlayerController(GetWorld()));
     // ponytail: every Hypermachine every frame, found by class; fine for hundreds, a registry if saves grow to thousands.
     TSet<const AFGBuildableFactory *> Live;
     const TSet<TWeakObjectPtr<AFGBuildableFrackingExtractor>> WasBoosted = MoveTemp(FHypermachinesHooks::Boosted);
@@ -1899,12 +1990,12 @@ void AHypermachinesSubsystem::Tick(float DeltaSeconds)
     for (const auto &[Class, Kind] : Kinds)
     {
         if (Kind.Tier == Tiers)
-            FHypermachinesHooks::SetDefaultPower(Class, Kind, StartRate(this, Kind));
+            FHypermachinesHooks::SetDefaultPower(Class, Kind, StartRate(this, Kind, Local));
         for (TActorIterator<AFGBuildableFactory> It(GetWorld(), const_cast<UClass *>(Class)); It; ++It)
             if (It->GetClass() == Class && !It->IsActorBeingDestroyed())
             {
                 Live.Add(*It);
-                // A new Flux (built, Blueprinted or pasted) starts at the last rate set on its machine, and keeps it.
+                // A new Flux (built, Blueprinted or pasted) keeps the rate it starts at.
                 if (Kind.Tier == Tiers && HasAuthority() && !Rates.ContainsByPredicate([M = *It](const FHypermachinesRate &Rate) { return Rate.Machine == M; }))
                     Rates.Add({*It, FluxRate(*It)});
                 FHypermachinesHooks::Configure(*It, Kind, Kind.Tier == Tiers ? FluxRate(*It) : Kind.TierRate());
@@ -1922,7 +2013,10 @@ void UHypermachinesRemoteCallObject::GetLifetimeReplicatedProps(TArray<FLifetime
 void UHypermachinesRemoteCallObject::Server_SetRate_Implementation(AFGBuildableFactory *Machine, float PerMinute)
 {
     if (AHypermachinesSubsystem *Subsystem = Store(this))
+    {
+        Subsystem->Remember(HandleOf(GetOwnerPlayerController()), Machine, PerMinute);
         Subsystem->SetFluxRate(Machine, PerMinute);
+    }
 }
 
 // --- The rate box: Hyperbelt's Flux window, same colours, font, buttons and close path -------------------------------
@@ -2063,6 +2157,8 @@ TSharedRef<SWidget> UHypermachinesRateWidget::RebuildWidget()
                                                                    .Style(&InputStyle())
                                                                    .Text(FText::FromString(FString::FromInt(PerMinute())))
                                                                    .SelectAllTextWhenFocused(true)
+                                                                   // The Use key, still held from opening the window, repeats into the field, and a letter makes the number unreadable.
+                                                                   .OnKeyCharHandler_Lambda([](const FGeometry &, const FCharacterEvent &Key) { return FChar::IsAlpha(Key.GetCharacter()) ? FReply::Handled() : FReply::Unhandled(); })
                                                                    .OnTextCommitted_Lambda([this](const FText &, ETextCommit::Type Type) {
                                                                        if (Type == ETextCommit::OnEnter)
                                                                            Apply();
@@ -2101,12 +2197,8 @@ void UHypermachinesRateWidget::ReleaseSlateResources(bool ReleaseChildren)
 
 FReply UHypermachinesRateWidget::Apply()
 {
-    FString Digits;
-    for (const TCHAR Char : Field ? Field->GetText().ToString() : FString())
-        if (FChar::IsDigit(Char))
-            Digits.AppendChar(Char);
     // Nothing usable, or over the most: say so and keep the box open, the field showing what would be set.
-    const double Typed = Digits.IsEmpty() ? 0 : FCString::Atod(*Digits);
+    const double Typed = ParseRate(Field ? Field->GetText().ToString() : FString());
     const FKind *Kind = KindOf(mInteractObject);
     const float Most = Kind ? Kind->Most() : FluxMax;
     if (Field && (Typed < FluxMin || Typed > Most))

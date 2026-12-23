@@ -83,7 +83,8 @@ Mk.5, Mk.6 and the Flux take no Somersloops. **Power shards** don't work in any 
 The Flux has no fixed rate. Use a placed one (the interact key) and type a rate: items a minute for its busiest belt, m³ for a pump, fuel a minute for a generator, MW for the Geothermal, or MWh for Power Storage. Enter sets it; E or Esc closes the window.
 
 - **Copy and paste** carry the rate to another Flux of the same machine (not the AWESOME Sink or Power Storage, which have none).
-- **A new Flux** starts at the last rate you gave that machine.
+- **A new Flux** starts at the last rate you gave that machine (each player has their own).
+- **Blueprints** keep the rate of each Flux in them.
 - **The save** keeps each one's rate.
 
 ## Get started

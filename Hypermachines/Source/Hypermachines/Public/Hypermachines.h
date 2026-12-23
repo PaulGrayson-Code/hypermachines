@@ -6,6 +6,7 @@
 #include "FGSchematic.h"
 #include "Module/GameInstanceModule.h"
 #include "Module/GameWorldModule.h"
+#include "Online/PlayerInfoCache.h"
 #include "Resources/FGBuildingDescriptor.h"
 #include "Subsystem/ModSubsystem.h"
 #include "UI/FGInteractWidget.h"
@@ -111,7 +112,8 @@ struct FHypermachinesRate
     float PerMinute = 0.f;
 };
 
-/** The last rate set on a Flux of one machine (its Machines() asset name): what a new Flux of that machine starts at. */
+/** The last rate a player gave a Flux of one machine (its Machines() asset name): what their new Flux of that machine starts at. With no
+ * player it is what one who has given none, or whom the game can't identify, starts at: saves up to 0.2.0 hold the last anyone set. */
 USTRUCT()
 struct FHypermachinesLastRate
 {
@@ -120,6 +122,8 @@ struct FHypermachinesLastRate
     FName Machine;
     UPROPERTY(SaveGame)
     float PerMinute = 0.f;
+    UPROPERTY(SaveGame)
+    FPlayerInfoHandle Player;
 };
 
 /** Keeps the Flux rates (saved, and sent to clients for the window) and sets every Hypermachine's rate on the game thread. */
@@ -135,19 +139,21 @@ class HYPERMACHINES_API AHypermachinesSubsystem : public AModSubsystem, public I
     virtual bool ShouldSave_Implementation() const override { return true; }
     virtual void PostLoadGame_Implementation(int32 SaveVersion, int32 GameVersion) override;
 
-    /** A Flux machine's rate, or for one not yet seen what a new one of its machine starts at. */
+    /** A Flux machine's rate, or for one not yet seen what it starts at: its own from a blueprint, else its builder's last. */
     float FluxRate(const class AFGBuildableFactory *Machine) const;
-    /** The last rate set on a Flux of a machine (its Machines() asset name), 0 if none. */
-    float LastRate(FName Machine) const;
+    /** The last rate Player gave a Flux of a machine (its Machines() asset name), else the one kept for no player, 0 if none. */
+    float LastRate(FName Machine, const FPlayerInfoHandle &Player) const;
     /** Server. */
     void SetFluxRate(class AFGBuildableFactory *Machine, float PerMinute);
+    /** Server: Player's new Flux of Machine's kind start at PerMinute from now on. */
+    void Remember(const FPlayerInfoHandle &Player, const class AFGBuildableFactory *Machine, float PerMinute);
 
   private:
     void Unlock();
     FTimerHandle Retry;
     UPROPERTY(SaveGame, Replicated)
     TArray<FHypermachinesRate> Rates;
-    /** Per machine, the last rate set on one of its Flux: what a new one starts at. */
+    /** Per player and machine, the last rate they gave one of its Flux: what a new one starts at. */
     UPROPERTY(SaveGame, Replicated)
     TArray<FHypermachinesLastRate> LastRates;
 };

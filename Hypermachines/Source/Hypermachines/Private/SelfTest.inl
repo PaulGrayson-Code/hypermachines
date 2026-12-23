@@ -9,6 +9,7 @@
 #include "Buildables/FGBuildableConveyorBelt.h"
 #include "Buildables/FGBuildablePipeline.h"
 #include "Containers/Ticker.h"
+#include "FGBlueprintSubsystem.h"
 #include "FGDismantleInterface.h"
 #include "FGPipeConnectionComponent.h"
 #include "FGPowerInfoComponent.h"
@@ -96,6 +97,13 @@ struct FHypermachinesSelfTest
     static inline TWeakObjectPtr<AFGBuildableResourceExtractor> SwapExtractor; // the extractor on it
     // Flux rates set, by machine name (names survive a save), to check after a load.
     static inline TMap<FString, float> SetRates;
+    /** Machines with nothing to do: each must ask the grid for its idle draw only. The Flux gets another rate when the warm-up ends. */
+    struct FIdle
+    {
+        FString Name, Actor;
+        TWeakObjectPtr<AFGBuildableFactory> Machine;
+    };
+    static inline TArray<FIdle> Idles;
     /** An AWESOME Sink at the end of a belt from a Hyperminer Flux (section 24). A Hyper Sink's items and points are counted by its collect
      * hook (FSinkBudget); the vanilla one's are the game's point total less every Hyper Sink's. */
     struct FSinkRig
@@ -163,6 +171,7 @@ struct FHypermachinesSelfTest
     }
     static void SetRate(AHypermachinesSubsystem *Store, AFGBuildableFactory *M, float PerMinute)
     {
+        Store->Remember(FPlayerInfoHandle(), M, PerMinute);
         Store->SetFluxRate(M, PerMinute);
         if (M)
             SetRates.Add(M->GetName(), PerMinute);
@@ -403,8 +412,13 @@ struct FHypermachinesSelfTest
                 Rig.bStopped = Rig.bStopChecked = true, Rig.Cells[0].bCheckRate = true, Rig.Cells[0].Want = -Rig.LoadMW / 60.0;
             Back += bAll;
         }
+        for (FIdle &Idle : Idles)
+        {
+            Idle.Machine = Cast<AFGBuildableFactory>(Find(Idle.Actor));
+            Back += Idle.Machine.IsValid();
+        }
         IdleSince = 0;
-        const int32 All = Rigs.Num() + Gens.Num() + Sinks.Num() + Batteries.Num();
+        const int32 All = Rigs.Num() + Gens.Num() + Sinks.Num() + Batteries.Num() + Idles.Num();
         Check(Back == All, FString::Printf(TEXT("loaded: %d of %d rigs found again"), Back, All));
         bReloaded = true, bWarm = bDone = false;
         Started = WindowStart = World->GetTimeSeconds();
@@ -492,6 +506,96 @@ struct FHypermachinesSelfTest
         const float Got = CyclesPerMinute({}, UFGRecipe::GetProducts(Iron), 2400, 1200);
         Check(Got == 2400, FString::Printf(TEXT("a recipe with no ingredients, 1 ingot a cycle at 2,400: %.0f cycles a minute"), Got));
     }
+    /** What the rate box makes of what is typed. */
+    static void CheckTyping()
+    {
+        const TPair<const TCHAR *, double> Cases[] = {
+            {TEXT("2400"), 2400}, {TEXT("2.5"), 3}, {TEXT("2,4"), 2}, {TEXT("12.5"), 13}, {TEXT("1,200"), 1200}, {TEXT("1.200"), 1200}, {TEXT(" 1 200 "), 1200},
+            {TEXT("1\u00A0200"), 1200}, {TEXT("1\u202F200"), 1200}, {TEXT("1'200"), 1200}, {TEXT("1\u2019200"), 1200}, {TEXT("1,234,567"), 1234567}, {TEXT("1.200,5"), 1201},
+            {TEXT("1.2345"), 1}, {TEXT(".6"), 1}, {TEXT("5."), 5}, {TEXT("-5"), 0}, {TEXT("1.2.3"), 0}, {TEXT("1,200x"), 0}, {TEXT("1e5"), 0}, {TEXT("."), 0}, {TEXT(""), 0}};
+        for (const auto &[Typed, Want] : Cases)
+            Check(ParseRate(Typed) == Want, FString::Printf(TEXT("typed \"%s\": %.0f, want %.0f (0: not a number)"), Typed, ParseRate(Typed), Want));
+    }
+
+    /** The game only makes handles for players who joined: this lays one out by hand (service, index into its player table). */
+    static FPlayerInfoHandle Player(int32 Number)
+    {
+        struct { uint8 Service; int32 Index; } Raw{1, Number};
+        static_assert(sizeof(Raw) == sizeof(FPlayerInfoHandle));
+        FPlayerInfoHandle Handle;
+        FMemory::Memcpy(&Handle, &Raw, sizeof(Raw));
+        return Handle;
+    }
+    static void Later(AHypermachinesSubsystem *Store, TFunction<void()> Then)
+    {
+        FTimerHandle Timer;
+        Store->GetWorldTimerManager().SetTimer(Timer, FTimerDelegate::CreateWeakLambda(Store, MoveTemp(Then)), 1.f, false);
+    }
+    /** Each player's new Flux starts at the last rate they gave that machine, and a blueprint's at the rate of the one it was made from. */
+    static void CheckPlayers(AHypermachinesSubsystem *Store, const FVector &At)
+    {
+        UWorld *World = Store->GetWorld();
+        const auto Flux = [=](const TCHAR *Asset, int32 Spot, const FPlayerInfoHandle &By) {
+            AFGBuildableFactory *M = Machine(World, Asset, At + FVector(0, 3000 * Spot, 0), nullptr, nullptr);
+            if (M)
+                M->BuiltBy = By; // the build gun marks it after it is built too
+            return TWeakObjectPtr<AFGBuildableFactory>(M);
+        };
+        const auto Runs = [=](const TWeakObjectPtr<AFGBuildableFactory> &M, float Want, const TCHAR *What) {
+            const float Is = M.IsValid() ? Store->FluxRate(M.Get()) : -1.f;
+            Check(Is == Want, FString::Printf(TEXT("%s: %.0f a minute, want %.0f"), What, Is, Want));
+            if (M.IsValid())
+                SetRates.Add(M->GetName(), Want); // checked again on the loaded save
+        };
+        const FPlayerInfoHandle A = Player(101), B = Player(102), C = Player(103);
+        const float Shared = Store->LastRate(TEXT("Hypersmelter"), FPlayerInfoHandle()), OtherShared = Store->LastRate(TEXT("Hyperfoundry"), FPlayerInfoHandle());
+        const TWeakObjectPtr<AFGBuildableFactory> ByA = Flux(TEXT("HypersmelterFlux"), 0, A), ByB = Flux(TEXT("HypersmelterFlux"), 1, B), ByC = Flux(TEXT("HypersmelterFlux"), 2, C);
+        const TWeakObjectPtr<AFGBuildableFactory> Other = Flux(TEXT("HyperfoundryFlux"), 3, A), Bad = Flux(TEXT("HypersmelterFlux"), 4, A), Worse = Flux(TEXT("HypersmelterFlux"), 5, A);
+        const TWeakObjectPtr<AFGBuildableFactory> Typed = Flux(TEXT("HypersmelterFlux"), 6, A), Battery = Flux(TEXT("HyperPowerStorageFlux"), 7, A);
+        Store->Remember(A, ByA.Get(), 6000.f);
+        Store->Remember(B, ByB.Get(), 200000.f);
+        // Rates no rate box gives, as an edited blueprint file could hold.
+        FHypermachinesHooks::SetOwnRate(Bad.Get(), 9e9f);
+        FHypermachinesHooks::SetOwnRate(Worse.Get(), INFINITY);
+        Store->SetFluxRate(Typed.Get(), 77700.f);
+        Store->SetFluxRate(Battery.Get(), 5432.f);
+        Later(Store, [=] {
+            Check(Shared > 0.f && Shared != 6000.f && Shared != 200000.f, FString::Printf(TEXT("the rate kept for no player: %.0f"), Shared));
+            Runs(ByA, 6000, TEXT("player A's new Flux"));
+            Runs(ByB, 200000, TEXT("player B's new Flux"));
+            Runs(ByC, Shared, TEXT("new Flux of a player who gave none"));
+            Runs(Other, OtherShared, TEXT("player A's new Flux of another machine"));
+            Runs(Bad, 240000, TEXT("Flux holding 9e9"));
+            Runs(Worse, 6000, TEXT("Flux holding infinity"));
+            auto *Blueprints = AFGBlueprintSubsystem::Get(World);
+            FBlueprintRecord Record;
+            Record.BlueprintName = TEXT("HypermachinesSelfTest");
+            FBlueprintHeader Header = Blueprints->WriteBlueprintToArchive(Record, FTransform(At), {ByA.Get(), ByB.Get(), Typed.Get(), Battery.Get()}, FIntVector(4, 4, 4));
+            Blueprints->EnumerateBlueprints(); // or the game doesn't know the file it just wrote
+            UFGBlueprintDescriptor *Descriptor = Blueprints->CreateBlueprintDescriptor(Record, Header);
+            TArray<AFGBuildable *> Placed;
+            Blueprints->LoadStoredBlueprint(Descriptor, FTransform(At + FVector(0, 40000, 0)), Placed);
+            TArray<TWeakObjectPtr<AFGBuildableFactory>> Copies;
+            for (AFGBuildable *Buildable : Placed)
+            {
+                Buildable->BuiltBy = B; // placed by B: their own last rate has no say
+                Copies.Add(Cast<AFGBuildableFactory>(Buildable));
+            }
+            Later(Store, [=] {
+                TArray<int32> Got;
+                for (const auto &Copy : Copies)
+                    if (Copy.IsValid())
+                    {
+                        Got.Add(FMath::RoundToInt(Store->FluxRate(Copy.Get())));
+                        SetRates.Add(Copy->GetName(), Store->FluxRate(Copy.Get()));
+                    }
+                Got.Sort();
+                Check(Got == TArray<int32>{5432, 6000, 77700, 200000},
+                      TEXT("blueprint's Flux rates (want 5432, 6000, 77700, 200000): ") + FString::JoinBy(Got, TEXT(", "), [](int32 Rate) { return FString::FromInt(Rate); }));
+            });
+        });
+    }
+
     /** CyclesPossible on an empty machine: a recipe with no ingredients runs, one with ingredients waits. */
     static void CheckNoIngredients(AFGBuildableFactory *Empty)
     {
@@ -572,10 +676,13 @@ struct FHypermachinesSelfTest
         {
             UE_LOG(LogHypermachines, Display, TEXT("Self-test: loaded save, %d Flux rates checked; one more report window over the rigs"), Loaded);
             LoadedRates = Loaded;
+            const float A = Store->LastRate(TEXT("Hypersmelter"), Player(101)), B = Store->LastRate(TEXT("Hypersmelter"), Player(102));
+            Check(A == 6000.f && B == 200000.f, FString::Printf(TEXT("loaded: last rates of players A and B %.0f and %.0f, want 6000 and 200000"), A, B));
             Reload(World);
             return;
         }
-        Rigs.Reset(), Gens.Reset(), Sinks.Reset(), Batteries.Reset(); // from an earlier world
+        Rigs.Reset(), Gens.Reset(), Sinks.Reset(), Batteries.Reset(), Idles.Reset(); // from an earlier world
+        CheckTyping();
         Research(World);
         TSubclassOf<UFGRecipe> Ingot = LoadClass<UFGRecipe>(nullptr, TEXT("/Game/FactoryGame/Recipes/Smelter/Recipe_IngotIron.Recipe_IngotIron_C"));
         UClass *Ore = LoadClass<UFGItemDescriptor>(nullptr, TEXT("/Game/FactoryGame/Resource/RawResources/OreIron/Desc_OreIron.Desc_OreIron_C"));
@@ -1386,6 +1493,16 @@ struct FHypermachinesSelfTest
             Cell(Big, TEXT("HyperPowerStorageMk6"), nullptr, 0, 12500).bCheckRate = false;
         }
 
+        // 26. Machines with nothing to do draw their idle figure: with no recipe, and a Flux with one but no ore.
+        const FVector Side = Up + FVector(-20000, 30000, 2000);
+        for (const TCHAR *Asset : {TEXT("HyperconverterMk1"), TEXT("HyperParticleAcceleratorMk1"), TEXT("HyperQuantumEncoderMk6"), TEXT("HyperconverterFlux"), TEXT("HypersmelterFlux")})
+        {
+            AFGBuildableFactory *M = Machine(World, Asset, Side + FVector(8000 * Idles.Num(), 0, 0), nullptr, Idles.Num() == 4 ? Ingot : nullptr);
+            Idles.Add({Asset, GetNameSafe(M), M});
+        }
+        // 27. Each player's own last rate, and blueprints'.
+        CheckPlayers(Store, Side + FVector(0, 10000, 0));
+
         for (FRig &Rig : Rigs)
             Rig.Actor = GetNameSafe(Rig.Machine.Get()), Rig.SinkActor = Rig.Sink.IsValid() ? Rig.Sink->GetName() : FString();
         for (FSinkRig &Rig : Sinks)
@@ -1531,13 +1648,26 @@ struct FHypermachinesSelfTest
             const UFGPowerInfoComponent *Info = M->GetPowerInfo();
             Check(M->GetProducingPowerConsumption() == Want,
                   FString::Printf(TEXT("%s draws %.0f MW, want %.0f (grid target %.1f)"), *Rig.Name, M->GetProducingPowerConsumption(), Want, Info ? Info->GetTargetConsumption() : -1.f));
+            // What it asks the grid for: that while it produces, else its idle draw.
+            const float Asks = M->IsProducing() ? Want : M->GetIdlePowerConsumption();
+            Check(Info && FMath::IsNearlyEqual(Info->GetTargetConsumption(), Asks, Asks * 1e-3f),
+                  FString::Printf(TEXT("%s, %s: asks the grid for %.1f MW, want %.1f"), *Rig.Name, M->IsProducing() ? TEXT("producing") : TEXT("idle"), Info ? Info->GetTargetConsumption() : -1.f, Asks));
             if (Rig.Boost > 1.f)
                 Check(Info && FMath::IsNearlyEqual(Info->GetTargetConsumption(), Want, Want * 1e-3f), FString::Printf(TEXT("%s: the grid gives %.1f MW, want %.1f"), *Rig.Name, Info ? Info->GetTargetConsumption() : -1.f, Want));
             // A variable-power machine's peak is its average: the grid's most is the same figure.
-            if (Cast<AFGBuildableManufacturerVariablePower>(M))
-                Check(Info && Info->GetTargetConsumption() == Want && Info->GetMaximumTargetConsumption() == Want,
-                      FString::Printf(TEXT("%s: grid target %.1f, most %.1f MW, want %.0f"), *Rig.Name, Info ? Info->GetTargetConsumption() : -1.f,
-                                      Info ? Info->GetMaximumTargetConsumption() : -1.f, Want));
+            if (const auto *V = Cast<AFGBuildableManufacturerVariablePower>(M))
+                Check(Info && Info->GetTargetConsumption() == Want && Info->GetMaximumTargetConsumption() == Want && V->GetMinPowerConsumption() == Want && V->GetMaxPowerConsumption() == Want,
+                      FString::Printf(TEXT("%s: grid target %.1f, most %.1f MW, window %.1f to %.1f, want %.0f"), *Rig.Name, Info ? Info->GetTargetConsumption() : -1.f,
+                                      Info ? Info->GetMaximumTargetConsumption() : -1.f, V->GetMinPowerConsumption(), V->GetMaxPowerConsumption(), Want));
+        }
+        for (const FIdle &Idle : Idles)
+        {
+            const AFGBuildableFactory *M = Idle.Machine.Get();
+            const UFGPowerInfoComponent *Info = M ? M->GetPowerInfo() : nullptr;
+            const float Full = M ? M->GetProducingPowerConsumption() : -1.f, Asks = Info ? Info->GetTargetConsumption() : -1.f;
+            Check(Info && !M->IsProducing() && Asks == M->GetIdlePowerConsumption() && Asks < Full && Info->GetMaximumTargetConsumption() == Full,
+                  FString::Printf(TEXT("idle %s: asks the grid for %.1f MW (most %.0f), want %.1f (%.0f)"), *Idle.Name, Asks, Info ? Info->GetMaximumTargetConsumption() : -1.f,
+                                  M ? M->GetIdlePowerConsumption() : -1.f, Full));
         }
     }
 
@@ -1933,6 +2063,9 @@ struct FHypermachinesSelfTest
                 M->GetInputInventory()->Empty(), M->GetOutputInventory()->Empty();
                 M->SetRecipe(SwitchTo);
             }
+            for (const FIdle &Idle : Idles)
+                if (IsFlux(Idle.Machine.Get()))
+                    SetRate(Store(World), Idle.Machine.Get(), bReloaded ? 90000.f : 60000.f);
             for (FRig &Rig : Rigs)
                 Rig.Counted = Rig.PowerSum = Rig.PowerTime = 0;
             for (FGenRig &Rig : Gens)
