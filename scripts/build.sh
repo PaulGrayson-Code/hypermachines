@@ -4,6 +4,7 @@
 # ~/development/satisfactory/.toolchains (see that repo's scripts/build-linux.sh).
 set -euo pipefail
 ulimit -c 0
+unset HYPERMACHINES_SELFTEST # a release never holds the in-game checks (Hypermachines.Build.cs)
 root=$(cd "$(dirname "$0")/.." && pwd)
 plugin=${1:-Hypermachines}
 T=${TOOLCHAINS:-$HOME/development/satisfactory/.toolchains}
@@ -34,6 +35,16 @@ bash "$engine/Engine/Build/BatchFiles/RunUAT.sh" "-ScriptsForProject=$project" P
 # Release set, as Teleport Logistics ships it: combined zip (SMM and ficsit), one per platform, source, checksums.
 version=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["SemVersion"])' "$root/$plugin/$plugin.uplugin")
 archived="$T/sml-project/Saved/ArchivedPlugins/$plugin"
+# Whatever the environment said: every build with the checks holds their log marker, in UTF-16 as all the game's text.
+binaries=$(mktemp -d)
+trap 'rm -rf "$binaries"' EXIT
+unzip -qo "$archived/$plugin.zip" '*.dll' '*.so' -d "$binaries"
+while IFS= read -r -d '' binary; do
+    if { strings "$binary"; strings -e l "$binary"; } | grep SELFTEST >/dev/null; then
+        echo "Self-test build: ${binary#"$binaries"/} holds SELFTEST. Not a release." >&2
+        exit 1
+    fi
+done < <(find "$binaries" -type f -print0)
 mkdir -p "$root/dist"
 cd "$root/dist"
 cp "$archived/$plugin.zip" "$plugin-$version.zip"
