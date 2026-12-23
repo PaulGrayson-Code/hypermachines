@@ -1,19 +1,23 @@
 # Hypermachines German translation.
-# 
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: Hypermachines\n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
 "Language-Team: \n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Poedit 3.10\n"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,Assembler"
 msgid "Hyperassembler"
-msgstr "Hyperassembler"
+msgstr "Hyper-Fabrikator"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,AwesomeSink"
@@ -23,7 +27,7 @@ msgstr "Hyper AWESOME Sink"
 #: Hypermachines.cpp
 msgctxt "Hypermachines,Blender"
 msgid "Hyperblender"
-msgstr "Hyperblender"
+msgstr "Hyper-Mixer"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,BoxCancel"
@@ -93,7 +97,7 @@ msgstr "RATE (GEGENSTÄNDE PRO MINUTE)"
 #: Hypermachines.cpp
 msgctxt "Hypermachines,BoxLabelFluidManufacturer"
 msgid "RATE (ITEMS OR M³ PER MINUTE)"
-msgstr "RATE (GEGENSTÄNDE ODER M³ PRO MINUTE)"
+msgstr "RATE (GEGENSTÄNDE ODER m³ PRO MINUTE)"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,BoxLabelGeothermal"
@@ -103,12 +107,12 @@ msgstr "LEISTUNG (MW)"
 #: Hypermachines.cpp
 msgctxt "Hypermachines,BoxLabelPump"
 msgid "RATE (M³ PER MINUTE)"
-msgstr "RATE (M³ PRO MINUTE)"
+msgstr "RATE (m³ PRO MINUTE)"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,BoxLabelStorage"
 msgid "CAPACITY (MWH)"
-msgstr "KAPAZITÄT (MWH)"
+msgstr "KAPAZITÄT (MWh)"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,BoxMachine"
@@ -128,7 +132,7 @@ msgstr "Gib eine Rate von {0} bis {1} ein."
 #: Hypermachines.cpp
 msgctxt "Hypermachines,BoxRate"
 msgid "{0} / MIN"
-msgstr "{0} / MIN"
+msgstr "{0} / min"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,BoxRateMW"
@@ -148,7 +152,7 @@ msgstr "Rate festlegen"
 #: Hypermachines.cpp
 msgctxt "Hypermachines,CoalGenerator"
 msgid "Hyper Coal Generator"
-msgstr "Hyper Coal Generator"
+msgstr "Hyper-Kohlegenerator"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,CollectorFluxInfo"
@@ -168,12 +172,12 @@ msgstr "Abfüllen: Mit {0} über das Förderband erhältst du {1}, die zuerst ge
 #: Hypermachines.cpp
 msgctxt "Hypermachines,Constructor"
 msgid "Hyperconstructor"
-msgstr "Hyperconstructor"
+msgstr "Hyper-Konstruktor"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,Converter"
 msgid "Hyperconverter"
-msgstr "Hyperconverter"
+msgstr "Hyper-Konverter"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,FluidManufacturerFluxInfo"
@@ -193,12 +197,12 @@ msgstr "{0} Flux"
 #: Hypermachines.cpp
 msgctxt "Hypermachines,Foundry"
 msgid "Hyperfoundry"
-msgstr "Hyperfoundry"
+msgstr "Hyper-Gießerei"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,FuelGenerator"
 msgid "Hyper Fuel Generator"
-msgstr "Hyper Fuel Generator"
+msgstr "Hyper-Treibstoffgenerator"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,GeneratorFluxInfo"
@@ -218,7 +222,7 @@ msgstr "Erzeugt die Leistung, die du eingibst, im Schnitt bis zu {0} MW auf eine
 #: Hypermachines.cpp
 msgctxt "Hypermachines,GeothermalGenerator"
 msgid "Hyper Geothermal Generator"
-msgstr "Hyper Geothermal Generator"
+msgstr "Hyper-Geothermie-Generator"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,GeothermalInfo"
@@ -238,7 +242,7 @@ msgstr "{0}, {1}"
 #: Hypermachines.cpp
 msgctxt "Hypermachines,Manufacturer"
 msgid "Hypermanufacturer"
-msgstr "Hypermanufacturer"
+msgstr "Hyper-Manufaktor"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,ManufacturerFluxInfo"
@@ -253,7 +257,7 @@ msgstr "Verarbeitet sein Rezept so schnell, dass sein meistbelasteter Ein- oder 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,Miner"
 msgid "Hyperminer"
-msgstr "Hyperminer"
+msgstr "Hyper-Miner"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,MinerFluxInfo"
@@ -268,7 +272,7 @@ msgstr "Baut auf einem normalen Rohstoffvorkommen {0} pro Minute ab: auf einem u
 #: Hypermachines.cpp
 msgctxt "Hypermachines,NitrogenCollector"
 msgid "Hyper Nitrogen Collector"
-msgstr "Hyper Nitrogen Collector"
+msgstr "Hyper-Stickstoffsammler"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,NoShards"
@@ -278,27 +282,27 @@ msgstr "Energiesplitter sind auf höheren Stufen nicht verfügbar"
 #: Hypermachines.cpp
 msgctxt "Hypermachines,NuclearPowerPlant"
 msgid "Hyper Nuclear Power Plant"
-msgstr "Hyper Nuclear Power Plant"
+msgstr "Hyper-Atomkraftwerk"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,OilExtractor"
 msgid "Hyper Oil Extractor"
-msgstr "Hyper Oil Extractor"
+msgstr "Hyper-Ölpumpe"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,Packager"
 msgid "Hyperpackager"
-msgstr "Hyperpackager"
+msgstr "Hyper-Umfüllanlage"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,ParticleAccelerator"
 msgid "Hyper Particle Accelerator"
-msgstr "Hyper Particle Accelerator"
+msgstr "Hyper-Teilchenbeschleuniger"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,PowerStorage"
 msgid "Hyper Power Storage"
-msgstr "Hyper Power Storage"
+msgstr "Hyper-Energiespeicher"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,PressurizerFluxInfo"
@@ -323,12 +327,12 @@ msgstr "Pumpt {0} m³ pro Minute aus Wasser oder einem normalen Vorkommen: auf e
 #: Hypermachines.cpp
 msgctxt "Hypermachines,QuantumEncoder"
 msgid "Hyper Quantum Encoder"
-msgstr "Hyper Quantum Encoder"
+msgstr "Hyper-Quantenkodierer"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,Refinery"
 msgid "Hyperrefinery"
-msgstr "Hyperrefinery"
+msgstr "Hyper-Raffinerie"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,ResearchEarlier"
@@ -343,7 +347,7 @@ msgstr "Schaltet den Flux von {0} frei: mit der Rate, die du eingibst, bis zu {1
 #: Hypermachines.cpp
 msgctxt "Hypermachines,ResearchFluxName"
 msgid "Hypermachines Flux"
-msgstr "Hypermachines Flux"
+msgstr "Hypermaschinen Flux"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,ResearchGenerators"
@@ -363,12 +367,12 @@ msgstr "Schaltet Mk.{0} von {1} frei: {2} pro Minute durch das meistbelastete F�
 #: Hypermachines.cpp
 msgctxt "Hypermachines,ResearchName"
 msgid "Hypermachines Mk.{0}"
-msgstr "Hypermachines Mk.{0}"
+msgstr "Hypermaschinen Mk.{0}"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,ResearchTree"
 msgid "Hypermachines"
-msgstr "Hypermachines"
+msgstr "Hypermaschinen"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,ResearchTreeInfo"
@@ -383,7 +387,7 @@ msgstr "Hyper Resource Well Pressurizer"
 #: Hypermachines.cpp
 msgctxt "Hypermachines,Schematic"
 msgid "Hypermachines"
-msgstr "Hypermachines"
+msgstr "Hypermaschinen"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,SinkFluxInfo"
@@ -398,7 +402,7 @@ msgstr "Entsorgt bis zu {0} Gegenstände pro Minute von seinem Förderband, für
 #: Hypermachines.cpp
 msgctxt "Hypermachines,Smelter"
 msgid "Hypersmelter"
-msgstr "Hypersmelter"
+msgstr "Hyper-Schmelzofen"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,StorageFluxInfo"
@@ -418,10 +422,9 @@ msgstr "{0} Mk.{1}"
 #: Hypermachines.cpp
 msgctxt "Hypermachines,WaterCollector"
 msgid "Hyper Water Collector"
-msgstr "Hyper Water Collector"
+msgstr "Hyper-Wassersammler"
 
 #: Hypermachines.cpp
 msgctxt "Hypermachines,WaterExtractor"
 msgid "Hyper Water Extractor"
-msgstr "Hyper Water Extractor"
-
+msgstr "Hyper-Wasserextraktor"
