@@ -38,7 +38,11 @@ def tidy(text):
     text = text.replace("# Fill out your copyright notice in the Description page of Project Settings.\n", "")
     text = re.sub(r'^"(POT-Creation|PO-Revision)-Date:.*\n', "", text, flags=re.M)
     text = re.sub(r"^#\. (Key|SourceLocation):.*\n", "", text, flags=re.M)
-    return re.sub(r"^#: .*?([^/\\]+)\(\d+\)$", r"#: \1", text, flags=re.M)
+    text = re.sub(r"^#: .*?([^/\\]+)\(\d+\)$", r"#: \1", text, flags=re.M)
+    # Unreal's entry order changes between runs: keep the entries in key order, after the header.
+    header, *entries = text.rstrip("\n").split("\n\n")
+    entries.sort(key=lambda entry: re.search(r"^msgctxt .*", entry, flags=re.M).group())
+    return "\n\n".join([header, *entries]) + text[len(text.rstrip("\n")):]
 
 
 with tempfile.TemporaryDirectory(prefix="localize-") as scratch:
